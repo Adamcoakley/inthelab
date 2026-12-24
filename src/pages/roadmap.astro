@@ -23,7 +23,6 @@ const typeTag = {
     <h1>Roadmap</h1>
     <p>Twelve phases, in order. Each one builds on the last.</p>
     <div class="rm-you">
-      <p class="rm-done" id="rmDone" hidden><span></span><progress max={all.length} value="0" aria-label="Labs done"></progress></p>
       <a class="btn-primary" id="rmGo" href={`/labs/${all[0].id}`}>Start with Lab {labLabel(all[0])}</a>
     </div>
   </header>
@@ -70,7 +69,6 @@ const typeTag = {
                   labs.map((lab) => (
                     <a href={`/labs/${lab.id}`} class="lab-row" data-lab={lab.id}>
                       <span class="lr-num mono">{labLabel(lab)}</span>
-                      <span class="lr-done sr-only"></span>
                       <div class="lr-main">
                         <div class="lr-title">{lab.data.title}</div>
                         <div class="lr-sub">{lab.data.summary}</div>
@@ -90,46 +88,17 @@ const typeTag = {
   </div>
 
   <script is:inline>
-    // Progress: tick the labs marked as done (stored by each lab page), and count them per phase.
+    // The button goes back to the last lab they opened (each lab page stores it).
     (function () {
-      var done = [];
-      try { done = JSON.parse(localStorage.getItem('inthelab_done')) || []; } catch (e) {}
       try {
         var last = JSON.parse(localStorage.getItem('bp_last_lab') || 'null');
-        var rows = [].slice.call(document.querySelectorAll('.lab-row'));
-        var isDone = function (r) { return done.indexOf(r.dataset.lab) !== -1; };
-        // the lab they had open, or the first one after it that isn't done yet
-        var from = last ? rows.findIndex(function (r) { return r.dataset.lab === last.id; }) : -1;
-        var lastRow = from >= 0 || done.length
-          ? rows.slice(Math.max(from, 0)).filter(function (r) { return !isDone(r); })[0]
-          : null;
-        if (lastRow) {
-          var go = document.getElementById('rmGo');
-          document.documentElement.classList.add('started');
-          go.href = lastRow.getAttribute('href');
-          go.textContent = 'Continue with Lab ' + lastRow.querySelector('.lr-num').textContent;
-        }
+        var row = last && [].slice.call(document.querySelectorAll('.lab-row')).filter(function (r) { return r.dataset.lab === last.id; })[0];
+        if (!row) return;
+        var go = document.getElementById('rmGo');
+        document.documentElement.classList.add('started');
+        go.href = row.getAttribute('href');
+        go.textContent = 'Continue with Lab ' + row.querySelector('.lr-num').textContent;
       } catch (e) {}
-      if (!done.length) return;
-      document.querySelectorAll('.lab-row').forEach(function (row) {
-        if (done.indexOf(row.dataset.lab) === -1) return;
-        row.classList.add('is-done');
-        row.querySelector('.lr-done').textContent = '(done)';
-      });
-      var count = document.querySelectorAll('.lab-row.is-done').length;
-      if (count) {
-        var box = document.getElementById('rmDone'), bar = box.querySelector('progress');
-        box.querySelector('span').textContent = count + ' of ' + bar.max + ' labs done';
-        requestAnimationFrame(function () { requestAnimationFrame(function () { bar.value = count; }); }); // so it fills up
-        box.hidden = false;
-      }
-      document.querySelectorAll('.phase.ready').forEach(function (ph) {
-        var total = ph.querySelectorAll('.lab-row').length;
-        var n = ph.querySelectorAll('.lab-row.is-done').length;
-        if (!n) return;
-        ph.querySelector('.ph-count').textContent = n + ' of ' + total + ' done';
-        if (n === total) ph.classList.add('complete');
-      });
     })();
   </script>
 
@@ -173,11 +142,6 @@ const typeTag = {
     /* on a phone this appears once you've started, so new learners get straight to the list */
     .rm-you{display:none;margin-top:24px}
     :global(.started) .rm-you{display:block}
-    .rm-done{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:18px}
-    .rm-done progress{appearance:none;display:block;width:100%;height:8px;margin-top:8px;border:0;border-radius:4px;overflow:hidden;background:var(--panel-2)}
-    .rm-done progress::-webkit-progress-bar{background:var(--panel-2)}
-    .rm-done progress::-webkit-progress-value{transition:inline-size .6s ease-out;background:var(--accent);border-radius:4px}
-    .rm-done progress::-moz-progress-bar{background:var(--accent);border-radius:4px}
     .rm-head h1{font-size:clamp(38px,5.4vw,64px);text-wrap:balance;letter-spacing:-.02em;font-stretch:118%;font-variation-settings:"wdth" 118;margin-bottom:14px}
     .rm-head p{color:var(--ink-body);font-size:18px;max-width:46ch}
 
@@ -196,10 +160,6 @@ const typeTag = {
     .ph-head:hover h2{color:var(--accent)}
     .ph-sub{font-size:15px;color:var(--ink-dim)}
     .ph-count{font-size:14px;color:var(--ink-faint);flex:none}
-    .lab-row.is-done .lr-num{color:transparent;position:relative}
-    .lab-row.is-done .lr-num::after{content:"";position:absolute;left:2px;top:50%;width:16px;height:16px;margin-top:-9px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
-    .lab-row.is-done .lr-title{color:var(--ink-dim)}
-    .phase.complete .ph-count{color:var(--ok);font-weight:600}
     .phase.ready .ph-count{color:var(--ink-dim)}
     .ph-chev{color:var(--ink-faint);transition:transform .25s;flex:none}
     .phase.open .ph-chev{transform:rotate(180deg)}
@@ -222,7 +182,7 @@ const typeTag = {
     .lab-row.last .lr-num{color:var(--accent)}
     .empty{font-size:15px;color:var(--ink-faint);padding:10px 0}
 
-    /* wide screens: the title, your progress and the next step stay beside the list */
+    /* wide screens: the title and the button stay beside the list */
     @media (min-width:1100px){
       .rm-page{display:grid;grid-template-columns:300px minmax(0,1fr);gap:72px;align-items:start}
       .rm-head{position:sticky;top:64px;padding-top:56px}

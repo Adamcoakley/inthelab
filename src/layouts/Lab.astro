@@ -80,45 +80,21 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
         </section>
       )}
 
-      <div class="done-row">
-        <button type="button" class="done-btn" id="doneBtn" aria-pressed="false" data-lab={lab.id}>
-          <span class="done-box" aria-hidden="true"></span>
-          <span class="done-label">Mark this lab as done</span>
-        </button>
-        <span class="done-note">Saved in this browser only.</span>
-      </div>
-      {contactEmail && (
-        <p class="feedback">Stuck, or did something look different on AWS? <a href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Lab ${label}: ${d.title}`)}`}>Tell me about this lab</a>.</p>
-      )}
-
       <nav class="lab-foot" aria-label="Previous and next lab">
-        {prev ? <a href={prev.href} class="foot-prev"><span>Previous</span>{prev.text}</a> : <a href="/roadmap" class="foot-prev"><span>Back to</span>The roadmap</a>}
-        {next && <a href={next.href} class="foot-next"><span>{next.kind === 'phase' ? 'Next phase' : 'Next'}</span>{next.text.replace(/^Next( phase)?: /, '')}</a>}
+        <a href={prev ? prev.href : '/roadmap'} class="foot-prev">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5" /></svg>
+          <span><small>{prev ? 'Previous' : 'Back to'}</small>{prev ? prev.text : 'The roadmap'}</span>
+        </a>
+        <a href={next ? next.href : '/roadmap'} class="foot-next">
+          <span><small>{!next ? 'That was the last lab' : next.kind === 'phase' ? 'Next phase' : 'Next'}</small>{next ? next.text.replace(/^Next( phase)?: /, '') : 'See the whole roadmap'}</span>
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
+        </a>
       </nav>
+      {contactEmail && (
+        <p class="feedback">Stuck, or did something look different? <a href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Lab ${label}: ${d.title}`)}`}>Tell me about this lab</a>.</p>
+      )}
     </article>
   </div>
-
-  <!-- "Mark as done": a list of finished lab ids in localStorage, read by the roadmap and home page -->
-  <script is:inline>
-    (function () {
-      var KEY = 'inthelab_done';
-      var btn = document.getElementById('doneBtn');
-      if (!btn) return;
-      var id = btn.dataset.lab;
-      function read() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
-      function show(done) {
-        btn.setAttribute('aria-pressed', String(done));
-        btn.querySelector('.done-label').textContent = done ? 'Done' : 'Mark this lab as done';
-      }
-      show(read().indexOf(id) !== -1);
-      btn.addEventListener('click', function () {
-        var list = read(), i = list.indexOf(id);
-        if (i === -1) list.push(id); else list.splice(i, 1);
-        try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
-        show(i === -1);
-      });
-    })();
-  </script>
 
   <script is:inline>
     (function () {
@@ -138,7 +114,7 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
   </script>
 
   <dialog class="zoom" id="zoom" aria-label="Larger picture">
-    <div class="zoom-bar"><span>Scroll to look around</span><button type="button" class="zoom-close">Close</button></div>
+    <div class="zoom-bar"><span id="zoomHint">Scroll to look around</span><button type="button" class="zoom-close">Close</button></div>
     <div class="zoom-stage" id="zoomStage" tabindex="0"></div>
   </dialog>
 
@@ -351,26 +327,42 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
           ['tabindex', 'role', 'aria-expanded', 'aria-label'].forEach(function (n) { t.removeAttribute(n); });
         });
         if (isSvg) big.setAttribute('role', 'img');
-        // wide enough to read on a phone, and never wider than a screenshot really is
-        var room = window.innerWidth - 48;
-        big.style.width = (isSvg ? Math.max(980, Math.min(room, 1500)) : Math.min(pic.naturalWidth || 1200, Math.max(room, 1100))) + 'px';
+        var room = window.innerWidth - 48, box = pic.getBoundingClientRect(), width;
+        if (room < 900) {
+          width = isSvg ? 980 : Math.min(pic.naturalWidth || 1100, 1100); // phones: big enough to read, and you scroll around
+        } else {
+          // bigger screens: as large as fits without scrolling, but never smaller than it already was
+          var tall = window.innerHeight - 170;
+          width = Math.min(room - 60, tall * box.width / box.height, isSvg ? 1700 : pic.naturalWidth || 1700);
+          width = Math.max(width, Math.min(box.width, room - 60));
+        }
+        big.style.width = Math.round(width) + 'px';
         var frame = document.createElement('div');
         frame.className = isSvg ? 'diagram' : 'zoom-shot';
         frame.append(big);
         stage.replaceChildren(frame);
         zoom.showModal();
         stage.scrollTo(0, 0);
+        // the hint, and closing by clicking the picture, depend on whether all of it fits on the screen
+        var fits = stage.scrollWidth <= stage.clientWidth && stage.scrollHeight <= stage.clientHeight;
+        zoom.classList.toggle('fits', fits);
+        document.getElementById('zoomHint').textContent = fits ? '' : 'Scroll to look around';
       }
-      zoom.addEventListener('click', function (e) { if (e.target === zoom || e.target.closest('.zoom-close')) zoom.close(); });
+      // close with the button, Escape, a click beside the picture, or a click on it when it all fits
+      zoom.addEventListener('click', function (e) {
+        if (e.target.closest('.zoom-close') || !e.target.closest('#zoomStage > *, .zoom-bar') || (zoom.classList.contains('fits') && e.target.closest('#zoomStage'))) zoom.close();
+      });
       zoom.addEventListener('close', function () { stage.replaceChildren(); });
-      function zoomButtons() {
+      // The whole picture can be clicked. The small icon shows that, and is what the keyboard uses.
+      function zoomable() {
         document.querySelectorAll('.lab-body .diagram, .lab-body figure.screenshot').forEach(function (fig) {
           if (fig.querySelector('.zoom-btn') || !fig.querySelector('img,svg')) return;
-          var b = document.createElement('button');
-          b.type = 'button'; b.className = 'zoom-btn'; b.textContent = 'View larger';
           var pic = fig.querySelector('img,svg'), alt = pic.getAttribute('alt') || pic.getAttribute('aria-label');
-          if (alt) b.setAttribute('aria-label', 'View larger: ' + alt);
-          b.addEventListener('click', function () { openZoom(fig); });
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'zoom-btn';
+          b.setAttribute('aria-label', alt ? 'View larger: ' + alt : 'View larger');
+          b.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          fig.classList.add('zoomable');
           fig.append(b);
         });
       }
@@ -379,13 +371,19 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
         document.querySelectorAll('.lab-body .diagram > img').forEach(inline);
         document.querySelectorAll('.lab-body .diagram svg.dg').forEach(terms_for);
         copyButtons();
-        zoomButtons();
+        zoomable();
       }
       var body = document.querySelector('.lab-body');
       // Filling in the learner's name redraws the lab from a saved copy of its text. Save that copy now,
       // before adding anything, or the redraw brings back buttons that no longer do anything.
       if (body && !body.dataset.tpl) body.dataset.tpl = body.innerHTML;
       run();
+      if (body) body.addEventListener('click', function (e) {
+        var fig = e.target.closest('.zoomable');
+        // labels in a diagram open their own explanation, and a click that closes one shouldn't also enlarge
+        if (!fig || e.target.closest('.dg-term, .term-tip, figcaption, .dcap') || document.querySelector('.term-tip')) return;
+        openZoom(fig);
+      });
       if (body) new MutationObserver(run).observe(body, { childList: true, subtree: true });
     })();
   </script>
@@ -408,6 +406,26 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
       .toc-side a,.toc-title{font-size:15px}
     }
     @media (max-width:1239px){.toc-side{display:none}}
+    /* the end of a lab: Next is the main thing to do, Previous is quieter */
+    .lab-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;margin-top:56px}
+    .lab-foot a{display:flex;align-items:center;gap:16px;min-height:84px;padding:16px 22px;border-radius:var(--rad-lg);font-weight:600;font-size:17px;line-height:1.35;color:var(--ink)}
+    .lab-foot small{display:block;margin-bottom:3px;font-size:14px;font-weight:500}
+    .lab-foot svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .foot-prev{border:1px solid var(--line)}
+    .foot-prev small,.foot-prev svg{color:var(--ink-dim)}
+    .foot-prev:hover{border-color:var(--ink-faint);background:var(--panel)}
+    .lab-foot .foot-next{justify-content:space-between;background:var(--accent);color:#fff}
+    :global([data-theme="dark"]) .lab-foot .foot-next{color:#0E1424}
+    .lab-foot .foot-next:hover{background:var(--accent-ink)}
+    .lab-foot a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    @media (prefers-reduced-motion:no-preference){
+      .lab-foot svg{transition:transform .18s ease-out}
+      .foot-next:hover svg{transform:translateX(4px)}
+      .foot-prev:hover svg{transform:translateX(-4px)}
+    }
+    .feedback{margin-top:22px;font-size:15.5px;color:var(--ink-dim)}
+    .feedback a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+    @media (max-width:700px){.lab-foot{grid-template-columns:1fr}.lab-foot .foot-next{order:-1}.lab-foot a{min-height:72px}}
     .toc-title{font-size:13px;font-weight:600;color:var(--ink-faint);margin-bottom:8px}
     .toc-side ol,.toc-inline ol{list-style:none;display:grid;gap:2px}
     .toc-side a{display:block;font-size:14px;line-height:1.4;color:var(--ink-dim);padding:5px 10px;border-left:2px solid var(--line)}
@@ -426,23 +444,8 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
     .further a{color:var(--accent-ink);text-underline-offset:3px;text-decoration:underline}
     :global([data-theme="dark"]) .further a{color:var(--accent)}
 
-    .done-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
-    .done-btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:15px;padding:11px 16px;border-radius:var(--rad);border:1px solid var(--line);background:var(--canvas);color:var(--ink);cursor:pointer}
-    @media (prefers-reduced-motion:no-preference){
-      .done-btn[aria-pressed="true"] .done-box{animation:tick .28s ease-out}
-      .zoom[open]{animation:zoom-in .16s ease-out}
-    }
-    @keyframes tick{50%{transform:scale(1.3)}}
-    @keyframes zoom-in{from{opacity:0}}
-    .done-btn:hover{border-color:var(--ink-faint)}
-    .done-box{width:18px;height:18px;border-radius:5px;border:2px solid var(--ink-faint);display:grid;place-items:center}
-    .done-btn[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
-    .done-btn[aria-pressed="true"] .done-box{background:var(--ok);border-color:var(--ok)}
-    .done-btn[aria-pressed="true"] .done-box::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-    .done-note{font-size:14px;color:var(--ink-faint)}
-    .feedback{margin-top:16px;font-size:15px;color:var(--ink-dim)}
-    .feedback a{color:var(--accent-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-    :global([data-theme="dark"]) .feedback a{color:var(--accent)}
+    @media (prefers-reduced-motion:no-preference){.zoom[open]{animation:zoom-in .16s ease-out}}
+    @keyframes zoom-in{from{opacity:0;transform:scale(.98)}}
 
     .lab-body :global(table){display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:16px 0;font-size:15px}
     .lab-body :global(th),.lab-body :global(td){text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-bottom:1px solid var(--line)}
@@ -503,14 +506,6 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
     .lab-body :global(blockquote){border-left:3px solid var(--accent);background:var(--panel);border-radius:0 9px 9px 0;padding:12px 16px;margin:14px 0;color:var(--ink-dim);font-size:14.5px}
     .lab-body :global(blockquote.note){border-left-color:var(--accent)}
     .lab-body :global(hr){border:none;border-top:1px solid var(--line);margin:26px 0}
-    .lab-foot{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .lab-foot a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--rad);color:var(--ink);font-weight:600;font-size:15.5px;line-height:1.35}
-    .lab-foot a span{font-weight:500;font-size:13.5px;color:var(--ink-faint)}
-    .lab-foot a:hover{border-color:var(--ink-faint)}
-    .foot-next{grid-column:2;text-align:right;background:var(--accent-soft);border-color:transparent !important}
-    .foot-next span{color:var(--accent-ink) !important}
-    :global([data-theme="dark"]) .foot-next span{color:var(--accent) !important}
-    @media (max-width:560px){.lab-foot{grid-template-columns:1fr}.foot-next{grid-column:1;grid-row:1;text-align:left}}
 
     /* screenshots / images added in Markdown with ![alt](/images/x.png) */
     .lab-body :global(img){display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:11px;margin:16px 0;box-shadow:var(--sh-sm)}
@@ -521,14 +516,27 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
 
     /* on a phone the button gets its own row, so it never covers the command */
     @media (max-width:700px){.lab-body :global(.has-copy pre){padding-top:50px!important}}
-    .lab-body :global(.zoom-btn){display:block;position:relative;z-index:1;margin:12px auto 0;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--ink-body);background:var(--canvas-2);border:1px solid var(--line);border-radius:var(--rad);cursor:pointer}
-    .lab-body :global(.zoom-btn:hover){border-color:var(--accent);color:var(--ink)}
-    /* wide screens can already read the diagrams, so only screenshots keep the button */
-    @media (min-width:900px){.lab-body :global(.diagram .zoom-btn){display:none}}
+    .lab-body :global(.zoomable){position:relative;cursor:zoom-in}
+    .lab-body :global(.zoomable :is(figcaption,.dcap,.term-tip)){cursor:auto}
+    .lab-body :global(.zoom-btn){position:absolute;z-index:2;right:8px;bottom:8px;display:grid;place-items:center;width:34px;height:34px;padding:0;color:var(--ink);background:var(--canvas-2);border:1px solid var(--line);border-radius:8px;cursor:zoom-in;opacity:.92}
+    .lab-body :global(.zoom-btn svg){width:16px;height:16px}
+    .lab-body :global(figure.screenshot .zoom-btn){top:16px;right:16px;bottom:auto}
+    /* with a mouse, the icon and the lift appear when you point at a picture. On a touch screen the icon is always there */
+    @media (hover:hover){
+      .lab-body :global(.zoom-btn){opacity:0}
+      .lab-body :global(.zoomable:hover .zoom-btn),.lab-body :global(.zoom-btn:focus-visible){opacity:1}
+      .lab-body :global(.zoomable:hover){border-color:var(--accent);box-shadow:0 10px 28px rgba(10,14,24,.22)}
+    }
+    @media (hover:hover) and (prefers-reduced-motion:no-preference){
+      .lab-body :global(.zoomable){transition:transform .18s ease-out,box-shadow .18s ease-out,border-color .18s}
+      .lab-body :global(.zoom-btn){transition:opacity .18s}
+      .lab-body :global(.zoomable:hover){transform:translateY(-3px)}
+    }
     .zoom{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--canvas);color:var(--ink)}
     .zoom[open]{display:flex;flex-direction:column}
     .zoom-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink-dim)}
     .zoom-close{font:inherit;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:9px 18px;cursor:pointer}
+    .zoom.fits .zoom-stage{cursor:zoom-out}
     .zoom-stage{flex:1;overflow:auto;padding:24px;display:flex}
     .zoom-stage > :global(*){margin:auto;flex:none}
     .zoom-stage :global(img){display:block;height:auto;border-radius:8px}

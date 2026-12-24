@@ -124,24 +124,20 @@ const costs = [
 
   <script type="application/json" id="labNames" set:html={JSON.stringify(labNames)} />
   <script is:inline>
-    // Returning learners: the main buttons carry on from the lab they had open,
-    // or the next one if they've marked that one as done.
+    // Returning learners: the main buttons go back to the last lab they opened.
     (function () {
       try {
         var last = JSON.parse(localStorage.getItem('bp_last_lab') || 'null');
-        var done = JSON.parse(localStorage.getItem('inthelab_done') || '[]');
         var names = JSON.parse(document.getElementById('labNames').textContent);
-        var ids = Object.keys(names);
         if (!last || !names[last.id]) return;
-        var id = ids.slice(ids.indexOf(last.id)).filter(function (i) { return done.indexOf(i) === -1; })[0];
-        if (!id) return;
+        var id = last.id;
         var get = function (el) { return document.getElementById(el); };
         var label = 'Continue with Lab ' + names[id].split(' ')[0];
         [get('heroGo'), get('endGo')].forEach(function (a) { a.href = '/labs/' + id; a.textContent = label; });
-        get('resume').textContent = 'Welcome back. Your next lab is ' + names[id] + '.';
+        get('resume').textContent = 'Welcome back. You were last on ' + names[id] + '.';
         get('resume').hidden = false;
         get('endTitle').textContent = 'Ready to carry on?';
-        get('endText').textContent = 'Your next lab is ' + names[id] + '.';
+        get('endText').textContent = 'You were last on ' + names[id] + '.';
       } catch (e) {}
     })();
   </script>
