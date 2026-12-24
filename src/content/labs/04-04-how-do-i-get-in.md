@@ -7,12 +7,14 @@ time: ~35 min
 cost: ~$0.03 an hour while running
 buildsOn: Lab 4.3
 summary: Reach your private server through a bastion host, using a security group as the source of a rule.
+docs:
+  - title: "Security group rules"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html
 draft: false
 questions:
-  - kind: recall
-    q: "What is a <b>bastion host</b>?"
+  - q: "What is a <b>bastion host</b>?"
     options:
-      - "A server in a public subnet whose only job is to be the way in to private servers"
+      - "The one way in to private servers"
       - "A backup of your private server"
       - "A type of security group"
       - "The internet gateway's other name"
@@ -20,19 +22,17 @@ questions:
     hint: "Which server did you SSH to first?"
     explain: "A bastion host sits in a public subnet and accepts SSH from a small set of addresses. You connect to it, and from there to private servers. It's the one controlled way in."
 
-  - kind: cause
-    q: "Why does the rule on <code>app-sg</code> use <code>bastion-sg</code> as its source, instead of the bastion's private IP?"
+  - q: "Why does the rule on <code>app-sg</code> use <code>bastion-sg</code> as its source, instead of the bastion's private IP?"
     options:
       - "Security groups can't use private IPs"
       - "It's faster"
-      - "The rule follows any server in the group, so it keeps working if the bastion is replaced and gets a new IP"
+      - "The rule still works if the bastion is replaced"
       - "Private IPs change every minute"
     correct: 2
     hint: "What happens to the rule if you launch a new bastion?"
     explain: "A rule with a group as its source allows any server in that group, whatever its IP. Replace the bastion, or add a second one, and the rule still works without being edited."
 
-  - kind: predict
-    q: "You launch a second server and put it in <code>bastion-sg</code>. Can it SSH to <code>app-1</code> without changing <code>app-sg</code>?"
+  - q: "You launch a second server and put it in <code>bastion-sg</code>. Can it SSH to <code>app-1</code> without changing <code>app-sg</code>?"
     options:
       - "No, you need to add its IP to app-sg"
       - "Yes, any server in bastion-sg is allowed"
@@ -76,18 +76,15 @@ The bastion only needs SSH, so it uses the standard Amazon Linux image, not your
     2. **Subnet:** `{{ns}}-public-a`
     3. **Auto-assign public IP:** **Enable**
     4. **Firewall:** **Create security group**, named `{{ns}}-bastion-sg`, with the description `Bastion host security group`.
-    5. Keep the SSH rule AWS adds, but change its **Source type** to **My IP**.
+    5. Keep the SSH rule AWS adds, but change its **Source type** to **My IP**. Check the address it fills in: if it has colons in it (like `2001:db8:…`), your connection is using IPv6, and your bastion only has an IPv4 address. Change **Source type** to **Custom** and enter your IPv4 address with `/32` on the end instead. [checkip.amazonaws.com](https://checkip.amazonaws.com) shows it.
 7. Choose **Launch instance**.
 
-<div class="callout shot">screenshot: the bastion's network settings with public-a, a public IP, and an SSH rule from My IP<br>save as <code>/images/labs/04-04/bastion-network.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/04-04/bastion-network.png"
     alt="The bastion's network settings with public-a, a public IP, and an SSH rule from My IP."
   />
 </figure>
--->
 
 When it's running, note down its **Public IPv4 address**.
 
@@ -155,6 +152,8 @@ Host 10.0.*
 </div>
 </div>
 
+The first command stores the IP in a **variable** called `BASTION_IP`, so the second command can use it. The second command adds everything between the two `EOF` markers to the end of `~/.ssh/config`, creating the file if it doesn't exist.
+
 <div class="callout why"><b>Already have an SSH config file?</b> These commands add to the end of it. Nothing already in it is changed.</div>
 
 Here's what the two entries mean:
@@ -217,15 +216,12 @@ A security group rule can name **another security group** as its source instead.
 4. **Source:** **Custom**. Click in the box next to it, and choose `{{ns}}-bastion-sg` from the list. Its ID starts with `sg-`.
 5. Choose **Save rules**.
 
-<div class="callout shot">screenshot: the app-sg inbound rule allowing SSH with bastion-sg as the source<br>save as <code>/images/labs/04-04/app-sg-rule.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/04-04/app-sg-rule.png"
     alt="The app-sg inbound rule allowing SSH with bastion-sg as the source."
   />
 </figure>
--->
 
 ## Step 6: Connect, and check the app
 

@@ -7,10 +7,12 @@ time: ~15 min
 cost: Free
 buildsOn: Lab 4.1
 summary: Create a second subnet with no route to the internet, and see why it was private from the start.
+docs:
+  - title: "Configure route tables"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
 draft: false
 questions:
-  - kind: recall
-    q: "Which route does <code>public-rt</code> have that <code>private-rt</code> doesn't?"
+  - q: "Which route does <code>public-rt</code> have that <code>private-rt</code> doesn't?"
     options:
       - "10.0.0.0/16 → local"
       - "10.0.2.0/24 → local"
@@ -20,19 +22,17 @@ questions:
     hint: "Both have the local route. What's the other one?"
     explain: "Both route tables have the local route, which connects every subnet in the VPC. Only public-rt has 0.0.0.0/0 to the internet gateway. That one route is the whole difference between public and private."
 
-  - kind: cause
-    q: "<code>private-a</code> was already private the moment you created it. Why?"
+  - q: "<code>private-a</code> was already private the moment you created it. Why?"
     options:
       - "New subnets are always private"
-      - "It used the main route table, which only has the local route"
+      - "It used the main route table, with no way out"
       - "Its name starts with private"
       - "It's in a different Availability Zone"
     correct: 1
     hint: "Which route table does a subnet use before you associate it with one?"
     explain: "A subnet with no route table of its own uses the main route table. Yours only has the local route, so every new subnet starts with no way out. That's why you kept the main route table closed."
 
-  - kind: predict
-    q: "Someone adds <code>0.0.0.0/0 → igw</code> to <code>private-rt</code>. What happens to <code>private-a</code>?"
+  - q: "Someone adds <code>0.0.0.0/0 → igw</code> to <code>private-rt</code>. What happens to <code>private-a</code>?"
     options:
       - "Nothing, because its name is private-a"
       - "AWS refuses the change"
@@ -56,19 +56,16 @@ You'll put `private-a` in the same Availability Zone as `public-a`, using the ne
 1. In the VPC console, choose **Subnets**, then **Create subnet**.
 2. **VPC ID:** `{{ns}}-vpc`
 3. **Subnet name:** `{{ns}}-private-a`
-4. **Availability Zone:** **Europe (Ireland) / eu-west-1a**
+4. **Availability Zone:** the option ending in **(eu-west-1a)**. It looks like **Europe (Ireland) / euw1-az2 (eu-west-1a)**; the `euw1-az…` part is an internal ID and can be different in your account.
 5. **IPv4 subnet CIDR block:** `10.0.2.0/24`
 6. Choose **Create subnet**.
 
-<div class="callout shot">screenshot: the Create subnet form with private-a, eu-west-1a and 10.0.2.0/24 filled in<br>save as <code>/images/labs/04-02/create-private-subnet.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/04-02/create-private-subnet.png"
     alt="The Create subnet form with private-a, eu-west-1a and 10.0.2.0/24 filled in."
   />
 </figure>
--->
 
 ## Step 2: Check its routes
 
@@ -95,15 +92,12 @@ It's private already, but you'll still give it a route table of its own. In the 
 
 Open the **Routes** tab. It has only the `local` route.
 
-<div class="callout shot">screenshot: the Routes tab of private-rt showing only the local route<br>save as <code>/images/labs/04-02/private-rt-routes.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/04-02/private-rt-routes.png"
     alt="The Routes tab of private-rt showing only the local route."
   />
 </figure>
--->
 
 ## Public and private, side by side
 

@@ -5,30 +5,30 @@ title: What actually is "the cloud"?
 type: concept
 time: ~15 min
 summary: Servers are just computers. Everything else follows from that one idea.
+docs:
+  - title: "AWS Regions and Availability Zones"
+    url: https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions-availability-zones.html
 draft: false
 questions:
-  - kind: recall
-    q: "What does <b>virtualisation</b> let you do?"
+  - q: "What does <b>virtualisation</b> let you do?"
     options:
       - "Make a physical server run faster"
-      - "Split one physical computer into several independent virtual ones"
+      - "Split one physical computer into several"
       - "Copy files between two servers"
       - "Connect a server to the internet"
     correct: 1
     hint: "Think about how AWS can rent you a small server without buying a small computer."
     explain: "Virtualisation divides one physical machine's CPU, memory and disk between several virtual machines, each behaving like its own computer. That is what makes renting a slice of a server possible, and why you can start one in seconds instead of buying hardware."
-  - kind: cause
-    q: "A company buys enough servers to handle its busiest day of the year. What is the problem with that?"
+  - q: "A company buys enough servers to handle its busiest day of the year. What is the problem with that?"
     options:
       - "The servers will be too slow on the busy day"
-      - "They pay for that much capacity every day, even when almost none of it is used"
+      - "They pay for that capacity on every quiet day"
       - "The servers cannot be connected to the internet"
       - "They will run out of IP addresses"
     correct: 1
     hint: "Look at the gap between the flat line and the curve."
     explain: "Owning hardware means sizing for your peak and paying for that peak permanently. Every gap between the flat capacity line and the demand curve is money spent on idle machines. Renting on demand lets capacity follow the curve instead."
-  - kind: predict
-    q: "You rent an EC2 virtual machine from AWS. A security update is released for its operating system. Who installs it?"
+  - q: "You rent an EC2 virtual machine from AWS. A security update is released for its operating system. Who installs it?"
     options:
       - "AWS, automatically"
       - "Nobody, it is not needed in the cloud"
@@ -45,7 +45,7 @@ questions:
 
 ## A server is just a computer
 
-Strip away the word "cloud" for a moment. A server is a computer, the same as the one in front of you. It has a processor, memory, a disk, and a network connection. It is simply built to run continuously and be used by other machines rather than by a person sitting at it.
+Strip away the word "cloud" for a moment. A server is a computer, the same as the one in front of you. It has a processor, memory, a disk, and a network connection. It is built to run continuously and be used by other machines rather than by a person sitting at it.
 
 <div class="diagram">
   <img
@@ -55,6 +55,13 @@ Strip away the word "cloud" for a moment. A server is a computer, the same as th
   />
   <div class="dcap">a server and four of its core parts</div>
 </div>
+
+- **Processor (CPU):** does the actual work, running a program's instructions very quickly. More CPUs means more work can happen at the same time.
+- **Memory (RAM):** short-term space for whatever is running right now. It's fast, but it's emptied when the machine turns off.
+- **Disk (storage):** long-term space for files, programs and settings. It keeps everything through a restart.
+- **Network connection:** how the server talks to other machines. The next lab is all about this.
+
+On top of the hardware runs an **operating system (OS)**, like Windows, macOS or Linux. It's the software that shares the CPU, memory and disk between the programs running on the machine. Most servers run Linux, and so will yours.
 
 ## Buying versus renting
 
@@ -84,7 +91,18 @@ If AWS had to hand you a whole physical machine every time you asked for a small
   <div class="dcap">one real machine underneath, three independent computers on top</div>
 </div>
 
-When you launch an EC2 instance later, this is what you are getting: a slice of a machine in a building you will never visit.
+Each slice is called a **virtual machine (VM)**. It gets its own share of CPU, memory and disk, and runs its own operating system, without knowing or caring that other VMs share the same hardware.
+
+## What AWS actually is
+
+**AWS** (Amazon Web Services) owns huge numbers of these machines and rents them out by the second. It doesn't rent them as one big product, though. It splits what it offers into separate **services**, each with its own name and its own part of the console. This course uses a handful of them:
+
+- **EC2** (Elastic Compute Cloud): virtual machines. When you launch an "EC2 instance", you get a slice of a machine in a building you will never visit.
+- **VPC** (Virtual Private Cloud): your own private network, where those machines live.
+- **IAM** (Identity and Access Management): who is allowed to do what in your account.
+- **S3** (Simple Storage Service): storage for files.
+
+You'll meet each one properly when you first need it.
 
 ## How much do you want to manage?
 
@@ -116,7 +134,7 @@ This course starts with virtual machines (EC2). AWS looks after the physical har
   <div class="dcap">a Region contains several separate Availability Zones</div>
 </div>
 
-When you create a resource in AWS, you choose a Region - a part of the world where AWS has infrastructure, such as Ireland.
+When you create a resource in AWS, you choose a Region, which is a part of the world where AWS has infrastructure, such as Ireland.
 
 Each Region is split into several Availability Zones (AZs). These are separate locations within the Region, designed so that a problem in one does not necessarily affect the others.
 

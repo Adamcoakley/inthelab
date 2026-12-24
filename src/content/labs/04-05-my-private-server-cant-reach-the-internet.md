@@ -7,12 +7,16 @@ time: ~20 min
 cost: ~$0.03 an hour while running
 buildsOn: Lab 4.4
 summary: Try to install updates on your private server, watch it fail, and work out why.
+docs:
+  - title: "Example: VPC with servers in private subnets and NAT"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html
+  - title: "Enable internet access for a VPC using an internet gateway"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html
 draft: false
 questions:
-  - kind: recall
-    q: "In the <code>curl -v</code> output, which line shows that DNS worked?"
+  - q: "In the <code>curl -v</code> output, which line shows that DNS worked?"
     options:
-      - "Trying 18.239.83.48:443..."
+      - "Trying 18.65.194.48:443..."
       - "Connection timed out"
       - "curl: (28)"
       - "None, DNS failed"
@@ -20,23 +24,21 @@ questions:
     hint: "To try an address, curl must already know it."
     explain: "curl only tries an IP address once DNS has turned the name into one. So DNS worked, and the connection failed after that."
 
-  - kind: cause
-    q: "<code>app-sg</code> allows all outbound traffic. Why can't <code>dnf</code> reach the internet?"
+  - q: "<code>app-sg</code> allows all outbound traffic. Why can't <code>dnf</code> reach the internet?"
     options:
       - "dnf is blocked on Amazon Linux"
       - "The security group's outbound rules are ignored"
       - "DNS is broken"
-      - "private-rt has no route out of the VPC, so the traffic has nowhere to go"
+      - "private-rt has no route out of the VPC"
     correct: 3
     hint: "The firewall allowed it. Which stop comes after the firewall on the way out?"
     explain: "The security group let the traffic leave the server, but the subnet's route table only has the local route. Nothing tells the traffic how to get beyond the VPC, so it goes nowhere."
 
-  - kind: predict
-    q: "You add <code>0.0.0.0/0 → igw</code> to <code>private-rt</code>. Can <code>app-1</code> download updates now?"
+  - q: "You add <code>0.0.0.0/0 → igw</code> to <code>private-rt</code>. Can <code>app-1</code> download updates now?"
     options:
       - "Yes, it now has a route out"
       - "Yes, but only from the bastion"
-      - "No, it has no public IP, and the internet gateway only passes traffic for servers that have one"
+      - "No, app-1 has no public IP"
       - "No, because of DNS"
     correct: 2
     hint: "What does the internet gateway swap for the private IP on the way out?"
@@ -69,16 +71,24 @@ sudo dnf check-update --refresh
 
 `--refresh` makes it ask the update servers for the latest list, instead of using a saved one.
 
-It shows `Amazon Linux 2023 repository` and then sits there. Give it 30 seconds, then press `Ctrl+C`.
+Nothing appears. It sits there. Give it 30 seconds, then press <kbd>Ctrl</kbd> + <kbd>C</kbd> to stop it. dnf then says what it was stuck on:
+
+```text
+Errors during downloading metadata for repository 'amazonlinux':
+  - Curl error (28): Timeout was reached for https://al2023-repos-eu-west-1-de612dc2.s3.dualstack.eu-west-1.amazonaws.com/...
+```
+
+It was trying to download the list of updates, and timed out. Notice the `s3` in that address: Amazon Linux keeps its updates in S3. That will matter in Phase 5.
 
 ## Step 3: Try a simpler request
 
 Ask for a web page, and show what happens along the way:
 
 ```bash
-curl -m 10 -v -o /dev/null https://aws.amazon.com
+curl -4 -m 10 -v -o /dev/null https://aws.amazon.com
 ```
 
+- `-4` uses IPv4 only. Your VPC has no IPv6, so this keeps the output short.
 - `-m 10` gives up after 10 seconds.
 - `-v` shows each step curl takes.
 - `-o /dev/null` throws the page away, since you only care whether it arrives.
@@ -86,22 +96,25 @@ curl -m 10 -v -o /dev/null https://aws.amazon.com
 You'll see something like:
 
 ```text
-*   Trying 18.239.83.48:443...
-* Connection timed out after 10002 milliseconds
-curl: (28) Connection timed out after 10002 milliseconds
+* Host aws.amazon.com:443 was resolved.
+* IPv6: (none)
+* IPv4: 18.65.194.48, 18.65.194.84, 18.65.194.21, 18.65.194.128
+*   Trying 18.65.194.48:443...
+*   Trying 18.65.194.84:443...
+*   Trying 18.65.194.21:443...
+*   Trying 18.65.194.128:443...
+* Connection timed out after 10001 milliseconds
+curl: (28) Connection timed out after 10001 milliseconds
 ```
 
-Your address will be different.
+Your addresses will be different. curl got the addresses, tried each one, and heard nothing back from any of them.
 
-<div class="callout shot">screenshot: the terminal showing curl trying an address and timing out<br>save as <code>/images/labs/04-05/curl-timeout.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/04-05/curl-timeout.png"
     alt="The terminal showing curl trying an address and timing out."
   />
 </figure>
--->
 
 ## Step 4: Check the stops in order
 
@@ -113,15 +126,12 @@ Work through it the same way as any connection that fails: one stop at a time.
 
 The traffic left the server, but the route table has nowhere to send anything outside your VPC.
 
-<div class="callout shot">screenshot: the outbound rules of app-sg allowing all traffic<br>save as <code>/images/labs/04-05/app-sg-outbound.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/04-05/app-sg-outbound.png"
     alt="The outbound rules of app-sg allowing all traffic."
   />
 </figure>
--->
 
 ## Private works both ways
 
@@ -170,6 +180,8 @@ notepad $HOME\.ssh\config
 
 </div>
 </div>
+
+In **nano**, use the arrow keys to move to the line, change the IP, then press <kbd>Ctrl</kbd> + <kbd>O</kbd> and <kbd>Enter</kbd> to save, and <kbd>Ctrl</kbd> + <kbd>X</kbd> to close it. In **Notepad**, save as normal.
 
 ## Summary
 

@@ -7,10 +7,16 @@ time: ~30 min
 cost: ~$0.02 an hour while running
 buildsOn: Lab 2.3
 summary: Launch your first EC2 server into your own subnet, try to connect, and find out why you can't.
+docs:
+  - title: "Reference for Amazon EC2 instance configuration parameters"
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-launch-parameters.html
+  - title: "Amazon EC2 key pairs and Amazon EC2 instances"
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html
+  - title: "Connect to your Linux instance using an SSH client"
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-linux-inst-ssh.html
 draft: false
 questions:
-  - kind: recall
-    q: "What is an <b>AMI</b>?"
+  - q: "What is an <b>AMI</b>?"
     options:
       - "The amount of CPU and memory a server has"
       - "The firewall around a server"
@@ -20,10 +26,9 @@ questions:
     hint: "It decides which operating system your server runs."
     explain: "An AMI (Amazon Machine Image) is the starting image: the operating system and anything pre-installed. CPU and memory come from the instance type, the firewall is the security group, and the file you log in with is the key pair."
 
-  - kind: cause
-    q: "You launch a server without enabling <b>Auto-assign public IP</b>. Why can't anyone on the internet reach it?"
+  - q: "You launch a server without enabling <b>Auto-assign public IP</b>. Why can't anyone on the internet reach it?"
     options:
-      - "It only has a private IP, which the internet can't route to"
+      - "It only has a private IP address"
       - "The instance type is too small"
       - "Private IPs are blocked by the security group"
       - "The AMI doesn't support the internet"
@@ -31,13 +36,12 @@ questions:
     hint: "Which kind of address works across the internet?"
     explain: "A private IP like 10.0.1.23 only has meaning inside your VPC. Without a public IP, there's no address on the internet that leads to your server at all."
 
-  - kind: predict
-    q: "You lose your <code>.pem</code> key file. What happens the next time you try to SSH in?"
+  - q: "You lose your <code>.pem</code> key file. What happens the next time you try to SSH in?"
     options:
       - "You can download it again from the EC2 console"
       - "AWS emails you a copy"
       - "SSH works without it from the same laptop"
-      - "You can't log in with that key pair, because AWS never kept a copy"
+      - "You can't log in with that key pair"
     correct: 3
     hint: "AWS shows a warning when you download it."
     explain: "AWS only keeps the public half of the key pair, which sits on the server. The private half exists only in the file you downloaded. Lose it, and that key pair can't be used to log in again."
@@ -75,7 +79,7 @@ A server running in AWS is called an **instance**. The service is **EC2** (Elast
 2. Search for **EC2** and open it.
 3. Choose **Instances** in the left menu, then **Launch instances**.
 4. **Name:** `{{ns}}-web-1`
-5. **Application and OS Images:** leave **Amazon Linux 2023** selected. It's marked **Free tier eligible**. Leave the architecture as **64-bit (x86)**.
+5. **Application and OS Images:** leave **Amazon Linux 2023** selected. Leave the architecture as **64-bit (x86)**.
 6. **Instance type:** `t3.micro`
 
 <figure class="screenshot">
@@ -134,7 +138,7 @@ Subnets you create yourself don't give out public IPs by default. Without one, y
 
 The private IP is from your subnet's range. The public IP is the address the internet will use.
 
-<div class="callout why"><b>This server costs money while it runs.</b> About $0.02 an hour, which comes out of your Free plan credits. If you're taking a break between labs, select it and choose <b>Instance state</b>, then <b>Stop instance</b>. Its public IP will change when you start it again, and Lab 3.7 shows why.</div>
+<div class="callout break"><b>This server costs money while it runs.</b> About $0.02 an hour, which comes out of your Free plan credits. If you're taking a break between labs, select it and choose <b>Instance state</b>, then <b>Stop instance</b>. Its public IP will change when you start it again, and Lab 3.7 shows why.</div>
 
 ## Step 5: Try to connect
 
@@ -144,7 +148,7 @@ The private IP is from your subnet's range. The public IP is the address the int
 <div class="os-tabs"><button type="button" data-os-pick="mac">macOS / Linux</button><button type="button" data-os-pick="windows">Windows</button></div>
 <div class="os-panel" data-os="mac">
 
-1. Open **Terminal**.
+1. Open **Terminal**, the app for typing commands. Press <kbd>Cmd</kbd> + <kbd>Space</kbd> and search for it.
 2. Lock down the key file. SSH refuses to use a key that other users can read:
 
 ```bash
@@ -160,17 +164,24 @@ ssh -o ConnectTimeout=10 -i ~/Downloads/{{ns}}-key.pem ec2-user@PUBLIC_IP
 </div>
 <div class="os-panel" data-os="windows">
 
-1. Open **PowerShell**.
+1. Open **PowerShell**, the app for typing commands. Search for it in the Start menu.
 2. Connect, replacing `PUBLIC_IP` with your server's public IP:
 
 ```powershell
 ssh -o ConnectTimeout=10 -i $HOME\Downloads\{{ns}}-key.pem ec2-user@PUBLIC_IP
 ```
 
-<div class="callout why"><b>Windows says the key is unprotected?</b> Run this in PowerShell, then try again:<br><code>icacls $HOME\Downloads\{{ns}}-key.pem /inheritance:r /grant:r "$($env:USERNAME):(R)"</code></div>
+<div class="callout why"><b>Windows says the key is unprotected?</b> Run this in PowerShell, then try again. It removes everyone else's access to the file, so only you can read it:<br><code>icacls $HOME\Downloads\{{ns}}-key.pem /inheritance:r /grant:r "$($env:USERNAME):(R)"</code></div>
 
 </div>
 </div>
+
+Here's what each part of that command means:
+
+- `ssh` is the program that opens the connection.
+- `-o ConnectTimeout=10` tells it to give up after 10 seconds, instead of waiting for minutes.
+- `-i` points at your private key, the file from Step 2. (`~` and `$HOME` both mean your home folder.)
+- `ec2-user@PUBLIC_IP` is who to log in as, and where. Amazon Linux creates a user called `ec2-user` for you.
 
 After 10 seconds, it gives up:
 

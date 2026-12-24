@@ -7,10 +7,14 @@ time: ~25 min
 cost: ~$0.02 an hour while running
 buildsOn: Lab 3.5
 summary: Look around inside your server, find the app's process and port, and see why the server doesn't know its own public IP.
+docs:
+  - title: "Use instance metadata to manage your EC2 instance"
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html
+  - title: "Instances and AMIs"
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instances-and-amis.html
 draft: false
 questions:
-  - kind: recall
-    q: "Which command shows which programs are listening on which ports?"
+  - q: "Which command shows which programs are listening on which ports?"
     options:
       - "df -h"
       - "sudo ss -tlnp"
@@ -20,21 +24,19 @@ questions:
     hint: "The IP finds the machine; the port finds the service. This command shows which service is on which port."
     explain: "ss lists network connections. -t is TCP, -l is listening, -n shows numbers instead of names, and -p shows the program. sudo lets it see every program's name."
 
-  - kind: cause
-    q: "Why does <code>ip addr</code> show <code>10.0.1.23</code> but not your server's public IP?"
+  - q: "Why does <code>ip addr</code> show <code>10.0.1.23</code> but not your server's public IP?"
     options:
       - "The public IP is hidden for security"
       - "ip addr only shows private addresses"
-      - "The internet gateway swaps the public IP for the private one, so the public IP is never on the server"
+      - "The internet gateway holds the public IP, not the server"
       - "The public IP changes too often to show"
     correct: 2
     hint: "Where does the address get swapped?"
     explain: "The public IP only exists at the internet gateway. It swaps the public address for the private one on the way in, and back again on the way out. The server only ever sees its private address."
 
-  - kind: predict
-    q: "You reload your website, then run <code>journalctl -u hello</code>. The newest line starts with <code>86.44.12.7</code>. Whose address is that?"
+  - q: "You reload your website, then run <code>journalctl -u hello</code>. The newest line starts with <code>86.44.12.7</code>. Whose address is that?"
     options:
-      - "Yours: your network's public IP"
+      - "Yours, as the internet sees it"
       - "The internet gateway's"
       - "The server's public IP"
       - "AWS's DNS server"

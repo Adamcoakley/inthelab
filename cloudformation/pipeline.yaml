@@ -1,0 +1,311 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: inthelab.ie - CodePipeline that builds and deploys the site on every merge into main
+
+# Create it in us-east-1, after the site stack.
+# The GitHub connection starts as Pending, and you approve it once in the console.
+#
+# Source (GitHub) -> Scan (Amazon Inspector) -> Build (tests, build, link check) -> Deploy (S3, clear the cache, is the site up?)
+
+Parameters:
+  SiteStack:
+    Type: String
+    Default: inthelab-site
+    Description: Name of the stack made from site.yaml
+  Repository:
+    Type: String
+    Default: Adamcoakley/inthelab
+    AllowedPattern: "[^/ ]+/[^/ ]+"
+  DomainName:
+    Type: String
+    Default: inthelab.ie
+
+Resources:
+
+  # ---------- source ----------
+  GitHub:
+    Type: AWS::CodeConnections::Connection
+    Properties:
+      ConnectionName: !Ref AWS::StackName
+      ProviderType: GitHub
+
+  # Each run's code and built site. Kept 30 days, so an earlier version can be put back without rebuilding it
+  Artifacts:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: remove-old-runs
+            Status: Enabled
+            ExpirationInDays: 30
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  ArtifactsPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Artifacts
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: NoPlainHttp
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource: [!GetAtt Artifacts.Arn, !Sub "${Artifacts.Arn}/*"]
+            Condition:
+              Bool: { "aws:SecureTransport": "false" }
+
+  # ---------- scan ----------
+  # CodePipeline runs the scan itself, so there's no project here, only somewhere for its log to go
+  ScanLogs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/codepipeline/${AWS::StackName}"
+      RetentionInDays: 30
+
+  # ---------- build ----------
+  # This one runs npm packages written by other people, so its role can't touch the live site.
+  BuildLogs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/codebuild/${AWS::StackName}-build"
+      RetentionInDays: 30
+
+  BuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Builds the site. Can read the code and save the result, nothing else.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: codebuild.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { "aws:SourceAccount": !Ref AWS::AccountId }
+      Policies:
+        - PolicyName: build
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !GetAtt BuildLogs.Arn }
+              - { Effect: Allow, Action: [s3:GetObject, s3:GetObjectVersion, s3:PutObject], Resource: !Sub "${Artifacts.Arn}/*" }
+
+  Build:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub "${AWS::StackName}-build"
+      Description: Tests and builds the site. The steps are in buildspec.yml
+      ServiceRole: !GetAtt BuildRole.Arn
+      Source: { Type: CODEPIPELINE, BuildSpec: buildspec.yml }
+      Artifacts: { Type: CODEPIPELINE }
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL # the size with 100 free minutes a month
+        Image: aws/codebuild/amazonlinux-x86_64-standard:5.0
+      TimeoutInMinutes: 15
+      LogsConfig:
+        CloudWatchLogs: { Status: ENABLED, GroupName: !Ref BuildLogs }
+
+  # ---------- deploy ----------
+  DeployLogs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/codebuild/${AWS::StackName}-deploy"
+      RetentionInDays: 30
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Uploads the built site and clears the cache, nothing else.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: codebuild.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { "aws:SourceAccount": !Ref AWS::AccountId }
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !GetAtt DeployLogs.Arn }
+              - { Effect: Allow, Action: [s3:GetObject, s3:GetObjectVersion], Resource: !Sub "${Artifacts.Arn}/*" }
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub
+                  - "arn:${AWS::Partition}:s3:::${Site}"
+                  - Site: { "Fn::ImportValue": !Sub "${SiteStack}-Bucket" }
+              - Effect: Allow
+                Action: [s3:PutObject, s3:DeleteObject]
+                Resource: !Sub
+                  - "arn:${AWS::Partition}:s3:::${Site}/*"
+                  - Site: { "Fn::ImportValue": !Sub "${SiteStack}-Bucket" }
+              - Effect: Allow
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetInvalidation]
+                Resource: !Sub
+                  - "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Cdn}"
+                  - Cdn: { "Fn::ImportValue": !Sub "${SiteStack}-DistributionId" }
+
+  Deploy:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub "${AWS::StackName}-deploy"
+      Description: Uploads the site to S3, clears CloudFront's cache and checks the site is up
+      ServiceRole: !GetAtt DeployRole.Arn
+      Artifacts: { Type: CODEPIPELINE }
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/amazonlinux-x86_64-standard:5.0
+        EnvironmentVariables:
+          - { Name: BUCKET, Value: { "Fn::ImportValue": !Sub "${SiteStack}-Bucket" } }
+          - { Name: DISTRIBUTION, Value: { "Fn::ImportValue": !Sub "${SiteStack}-DistributionId" } }
+          - { Name: SITE, Value: !Sub "https://${DomainName}" }
+      TimeoutInMinutes: 15
+      LogsConfig:
+        CloudWatchLogs: { Status: ENABLED, GroupName: !Ref DeployLogs }
+      Source:
+        Type: CODEPIPELINE
+        # Kept here, not in the repo's files, so nothing that runs in the Build stage can change these steps.
+        # New files go up before the pages that use them, and old pages are removed last.
+        # Browsers always check for a new page; CloudFront keeps its copy until the cache is cleared.
+        BuildSpec: |
+          version: 0.2
+          env:
+            shell: bash
+          phases:
+            pre_build:
+              commands:
+                - test -f index.html && test -f 404.html && test -f .well-known/security.txt
+            build:
+              commands:
+                - echo "Styles, scripts and fonts. Their names change when they do, so browsers can keep them for a year"
+                - aws s3 sync _astro "s3://$BUCKET/_astro" --cache-control "public, max-age=31536000, immutable" --only-show-errors
+                - echo "Images"
+                - aws s3 sync images "s3://$BUCKET/images" --cache-control "public, max-age=86400, s-maxage=31536000" --only-show-errors
+                - echo "Lab files, shown as plain text"
+                - aws s3 cp files "s3://$BUCKET/files" --recursive --content-type "text/plain; charset=utf-8" --cache-control "public, max-age=0, s-maxage=31536000, must-revalidate" --only-show-errors
+                - echo "Pages"
+                - aws s3 sync . "s3://$BUCKET" --exclude "_astro/*" --exclude "images/*" --exclude "files/*" --cache-control "public, max-age=0, s-maxage=31536000, must-revalidate" --only-show-errors
+                - echo "Remove pages that are no longer on the site"
+                - aws s3 sync . "s3://$BUCKET" --delete --size-only --exclude "_astro/*" --only-show-errors
+                - echo "Clear the cache"
+                - |
+                  set -e
+                  id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*" --query Invalidation.Id --output text)
+                  aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$id"
+                - echo "Is the site up?"
+                - |
+                  set -e
+                  for page in / /roadmap /labs/00-01-what-is-the-cloud /files/hello-server.py; do
+                    curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null -w "%{http_code} $page\n" "$SITE$page"
+                  done
+                  curl -fsSI "$SITE/" | grep -i '^content-security-policy:' > /dev/null || { echo "The security headers are missing"; exit 1; }
+                  code=$(curl -s -o /dev/null -w "%{http_code}" "$SITE/no-such-page")
+                  [ "$code" = 404 ] || { echo "A missing page gave $code, not 404"; exit 1; }
+
+  # ---------- the pipeline ----------
+  PipelineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Moves a change from GitHub through Build and Deploy
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: codepipeline.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { "aws:SourceAccount": !Ref AWS::AccountId }
+      Policies:
+        - PolicyName: pipeline
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # AWS renamed this service, and still checks both names
+              - Effect: Allow
+                Action: [codeconnections:UseConnection, codestar-connections:UseConnection]
+                Resource:
+                  - !Ref GitHub
+                  - !Sub
+                    - "arn:${AWS::Partition}:codestar-connections:${AWS::Region}:${AWS::AccountId}:connection/${Id}"
+                    - Id: !Select [1, !Split ["/", !Ref GitHub]]
+              - { Effect: Allow, Action: [s3:GetObject, s3:GetObjectVersion, s3:PutObject], Resource: !Sub "${Artifacts.Arn}/*" }
+              - { Effect: Allow, Action: [s3:GetBucketVersioning, s3:GetBucketLocation, s3:ListBucket], Resource: !GetAtt Artifacts.Arn }
+              - { Effect: Allow, Action: [codebuild:StartBuild, codebuild:BatchGetBuilds], Resource: [!GetAtt Build.Arn, !GetAtt Deploy.Arn] }
+              # The scan. Inspector's action can't be limited to one resource
+              - { Effect: Allow, Action: inspector-scan:ScanSbom, Resource: "*" }
+              - { Effect: Allow, Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents], Resource: !GetAtt ScanLogs.Arn }
+
+  Pipeline:
+    Type: AWS::CodePipeline::Pipeline
+    DependsOn: ScanLogs
+    Properties:
+      Name: !Ref AWS::StackName
+      PipelineType: V2 # charged by the minute, with 100 free minutes a month
+      ExecutionMode: SUPERSEDED # one deploy at a time. A newer merge replaces one that's still waiting
+      RoleArn: !GetAtt PipelineRole.Arn
+      ArtifactStore: { Type: S3, Location: !Ref Artifacts }
+      Stages:
+        - Name: Source
+          Actions:
+            - Name: GitHub
+              ActionTypeId: { Category: Source, Owner: AWS, Provider: CodeStarSourceConnection, Version: "1" }
+              Configuration:
+                ConnectionArn: !Ref GitHub
+                FullRepositoryId: !Ref Repository
+                BranchName: main
+                DetectChanges: "true"
+              OutputArtifacts: [{ Name: code }]
+        # Compares the npm packages the site uses with Inspector's list of known security problems.
+        # One critical problem stops the deploy. Lower ones are listed in the results.
+        - Name: Scan
+          Actions:
+            - Name: Inspector
+              ActionTypeId: { Category: Invoke, Owner: AWS, Provider: InspectorScan, Version: "1" }
+              Configuration:
+                InspectorRunMode: SourceCodeScan
+                CriticalThreshold: "0"
+              InputArtifacts: [{ Name: code }]
+              OutputArtifacts: [{ Name: scan }]
+        - Name: Build
+          Actions:
+            - Name: TestAndBuild
+              ActionTypeId: { Category: Build, Owner: AWS, Provider: CodeBuild, Version: "1" }
+              Configuration: { ProjectName: !Ref Build }
+              InputArtifacts: [{ Name: code }]
+              OutputArtifacts: [{ Name: site }]
+        - Name: Deploy
+          # If the upload or the "is it up?" check fails, the last version that worked goes back up by itself
+          OnFailure: { Result: ROLLBACK }
+          Actions:
+            - Name: Upload
+              ActionTypeId: { Category: Build, Owner: AWS, Provider: CodeBuild, Version: "1" }
+              Configuration: { ProjectName: !Ref Deploy }
+              InputArtifacts: [{ Name: site }]
+
+Outputs:
+  PipelinePage:
+    Value: !Sub "https://${AWS::Region}.console.aws.amazon.com/codesuite/codepipeline/pipelines/${Pipeline}/view?region=${AWS::Region}"
+  ConnectionPage:
+    Description: Approve the GitHub connection here, once
+    Value: !Sub "https://${AWS::Region}.console.aws.amazon.com/codesuite/settings/connections?region=${AWS::Region}"

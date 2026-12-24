@@ -7,10 +7,14 @@ time: ~20 min
 cost: Free
 buildsOn: Lab 2.1
 summary: Split your VPC into a subnet in one Availability Zone, and see why a /24 gives you 251 addresses, not 256.
+docs:
+  - title: "How Amazon VPC works"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html
+  - title: "AWS Regions and Availability Zones"
+    url: https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions-availability-zones.html
 draft: false
 questions:
-  - kind: recall
-    q: "How many addresses can you use for your own resources in a <code>/24</code> subnet in AWS?"
+  - q: "How many addresses can you use for your own resources in a <code>/24</code> subnet in AWS?"
     options:
       - "256"
       - "254"
@@ -20,24 +24,22 @@ questions:
     hint: "Look at the Available IPv4 addresses column."
     explain: "A /24 has 256 addresses, but AWS reserves 5 in every subnet: the network address, the VPC router, DNS, one held back for future use, and the broadcast address. That leaves 251."
 
-  - kind: cause
-    q: "You tried to create a subnet with <code>10.0.1.128/25</code> and AWS refused. Why?"
+  - q: "You tried to create a subnet with <code>10.0.1.128/25</code> and AWS refused. Why?"
     options:
       - "/25 subnets aren't allowed in AWS"
-      - "It overlaps with public-a, which already uses 10.0.1.0 to 10.0.1.255"
+      - "It overlaps with public-a's range"
       - "It's outside the VPC's range"
       - "You can only have one subnet per VPC"
     correct: 1
     hint: "Each block starts where the last one ended: no gap and no overlap."
     explain: "10.0.1.128/25 covers 10.0.1.128 to 10.0.1.255, which is already part of public-a. Two subnets in the same VPC can never share addresses."
 
-  - kind: predict
-    q: "You want a server to run in <code>eu-west-1b</code>. Can you launch it into <code>public-a</code>?"
+  - q: "You want a server to run in <code>eu-west-1b</code>. Can you launch it into <code>public-a</code>?"
     options:
       - "Yes, subnets cover the whole Region"
       - "Yes, if you pick eu-west-1b during launch"
       - "Only if the VPC is in eu-west-1b"
-      - "No, public-a only exists in eu-west-1a, so you'd need a subnet in eu-west-1b"
+      - "No, public-a only exists in eu-west-1a"
     correct: 3
     hint: "Which one spans every AZ: the VPC or the subnet?"
     explain: "The VPC spans every AZ, but each subnet lives in exactly one. Choosing a subnet is how you choose where a server physically runs. You'll create a subnet in eu-west-1b in Phase 6."
@@ -73,7 +75,7 @@ You'll call this one `public-a`, even though it isn't public yet. In AWS, a subn
 1. In the VPC console, choose **Subnets** in the left menu, then **Create subnet**.
 2. **VPC ID:** choose `{{ns}}-vpc`.
 3. **Subnet name:** `{{ns}}-public-a`
-4. **Availability Zone:** **Europe (Ireland) / eu-west-1a**
+4. **Availability Zone:** the option ending in **(eu-west-1a)**. It looks like **Europe (Ireland) / euw1-az2 (eu-west-1a)**; the `euw1-az…` part is an internal ID and can be different in your account.
 5. **IPv4 VPC CIDR block:** leave it as `10.0.0.0/16`.
 6. **IPv4 subnet CIDR block:** `10.0.1.0/24`
 7. Choose **Create subnet**.
@@ -122,7 +124,14 @@ AWS checks every new subnet against two rules: it must sit inside the VPC's rang
 3. **IPv4 subnet CIDR block:** `10.1.0.0/24`
 4. Choose **Create subnet**.
 
-AWS refuses.
+AWS refuses, with a message under the box:
+
+<figure class="screenshot">
+  <img
+    src="/images/labs/02-02/outside-error.png"
+    alt="The error under the IPv4 subnet CIDR block box: CIDR Address is not within CIDR Address from VPC."
+  />
+</figure>
 
 <div class="callout break"><b>But a /24 is smaller than a /16.</b> So why doesn't it fit inside?</div>
 

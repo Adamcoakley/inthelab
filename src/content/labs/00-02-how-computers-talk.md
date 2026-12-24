@@ -5,11 +5,10 @@ title: How computers talk to each other
 type: concept
 time: ~20 min
 cost: Free
-summary: Networks, IP addresses, ports, protocols and DNS — the pieces behind a web request.
+summary: "Networks, IP addresses, ports, protocols and DNS: the pieces behind a web request."
 draft: false
 questions:
-  - kind: recall
-    q: "Which of these is a <b>private</b> IP address?"
+  - q: "Which of these is a <b>private</b> IP address?"
     options:
       - "54.239.28.85"
       - "10.0.2.15"
@@ -19,22 +18,20 @@ questions:
     hint: "One of the private ranges starts with 10."
     explain: "10.0.2.15 is inside the 10.0.0.0/8 private range. Private addresses are used inside private networks and are not routed directly across the public internet."
 
-  - kind: cause
-    q: "You can reach a server, but connections to port 80 fail. What should you check next?"
+  - q: "You can reach a server, but connections to port 80 fail. What should you check next?"
     options:
       - "Whether the IP address exists"
-      - "Whether anything is listening on port 80, and whether traffic to that port is allowed"
+      - "Whether something is listening on it"
       - "Whether DNS knows the server's name"
       - "Whether the server has enough disk space"
     correct: 1
     hint: "The IP got you to the machine. What does the port select?"
     explain: "The IP identifies the machine; the port identifies the service. If port 80 is not accepting traffic, there may be no web server listening there or a firewall may be blocking it."
 
-  - kind: predict
-    q: "You type <code>inthelab.ie</code> into a browser. What does DNS do?"
+  - q: "You type <code>inthelab.ie</code> into a browser. What does DNS do?"
     options:
       - "It sends you the web page"
-      - "It helps your computer find the IP address to connect to"
+      - "It finds the IP address for the name"
       - "It encrypts the connection"
       - "It opens port 443 on the server"
     correct: 1
@@ -88,6 +85,8 @@ The three IPv4 ranges reserved for private networks are:
 
 Home networks often use `192.168.x.x`. In AWS, you will see `10.x.x.x` a lot.
 
+<div class="callout why"><b>What about addresses with colons in them?</b> Addresses like <code>10.0.2.15</code> are <b>IPv4</b>. There's a newer kind, <b>IPv6</b>, which looks like <code>2001:db8:1b2::7</code> and exists because the world ran out of IPv4 addresses. Your phone may already use both. This course uses IPv4 throughout, so if you see colons, you're looking at the other kind.</div>
+
 ## An IP finds the machine. A port finds the service.
 
 A server can run several services at the same time. It might serve a website, accept SSH connections, and run a database.
@@ -123,7 +122,8 @@ An IP address gets data to the right machine and a port gets it to the right ser
 
 A single web request uses several at once. For the labs ahead, this simplified picture is enough:
 
-- **HTTP / HTTPS** → the web conversation
+- **HTTP** → the web conversation: the browser asks for a page, and the server answers
+- **HTTPS** → the same conversation inside an encrypted connection, so nobody in between can read or change it
 - **TCP** → reliable delivery
 - **IP** → addressing
 
@@ -135,6 +135,14 @@ A single web request uses several at once. For the labs ahead, this simplified p
   />
   <div class="dcap">one request, wrapped by each protocol in turn</div>
 </div>
+
+Every HTTP answer starts with a three-digit **status code** that says how it went. You'll see a few of these in the labs:
+
+- **200**: here's the page
+- **301**: it has moved, go to this address instead
+- **403**: you're not allowed
+- **404**: there's no page at that address
+- **5xx** (like 502): something went wrong on the server's side
 
 ## TCP and UDP
 
@@ -153,7 +161,7 @@ Two transport protocols you will hear about often are **TCP** and **UDP**. They 
   <div class="dcap">same loss, two different reactions</div>
 </div>
 
-Neither is "better" - they solve different problems.
+Neither is "better". They solve different problems.
 
 ## DNS turns names into addresses
 

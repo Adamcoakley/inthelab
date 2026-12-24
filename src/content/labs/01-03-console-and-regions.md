@@ -7,10 +7,12 @@ time: ~20 min
 cost: Free
 buildsOn: Lab 1.2
 summary: The parts of the AWS console you'll use most, and how Regions affect what you see.
+docs:
+  - title: "AWS Regions and Availability Zones"
+    url: https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions-availability-zones.html
 draft: false
 questions:
-  - kind: recall
-    q: "What is <code>eu-west-1</code>?"
+  - q: "What is <code>eu-west-1</code>?"
     options:
       - "The code for the Ireland Region"
       - "An Availability Zone in Ireland"
@@ -20,8 +22,7 @@ questions:
     hint: "Look at the Region selector in the top-right corner."
     explain: "eu-west-1 is the code for the Ireland Region. Availability Zones inside it add a letter on the end, like eu-west-1a and eu-west-1b. You'll choose one of those when you create a subnet in Phase 2."
 
-  - kind: cause
-    q: "You launched a server yesterday. Today the EC2 page shows no servers at all. What's the most likely reason?"
+  - q: "You launched a server yesterday. Today the EC2 page shows no servers at all. What's the most likely reason?"
     options:
       - "AWS deleted it overnight"
       - "The console is showing a different Region"
@@ -31,8 +32,7 @@ questions:
     hint: "Servers are regional. What does the top-right corner say?"
     explain: "EC2 only shows the servers in the Region you've selected. Switch back to eu-west-1 and it'll be there."
 
-  - kind: predict
-    q: "You create an IAM user while the console shows eu-west-1. Can that user sign in if you later switch to us-east-1?"
+  - q: "You create an IAM user while the console shows eu-west-1. Can that user sign in if you later switch to us-east-1?"
     options:
       - "No, the user only exists in eu-west-1"
       - "Yes, IAM is global"
@@ -71,7 +71,7 @@ AWS is split into **Regions**, each with its own data centres. Each Region has a
 - `eu-west-2`: London
 - `us-east-1`: N. Virginia
 
-All labs in this course use **`eu-west-1`** (Ireland). It's the closest Region and has every service the course uses.
+All labs in this course use **`eu-west-1`** (Ireland). It has every service the course uses. If you live somewhere else, use it anyway: your screens will match the screenshots, and being further away only adds a fraction of a second.
 
 <div class="callout why"><b>How do companies choose a Region?</b> Mainly by distance to their users, legal requirements on where data is stored, which services are available, and cost, which varies slightly between Regions.</div>
 

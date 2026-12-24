@@ -7,10 +7,14 @@ time: ~20 min
 cost: Free
 buildsOn: Lab 1.4
 summary: What costs money in AWS, how to track your spending, and how Phase 0 concepts map to AWS services.
+docs:
+  - title: "Identify AWS resources with Amazon Resource Names (ARNs)"
+    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference-arns.html
+  - title: "Tagging AWS resources"
+    url: https://docs.aws.amazon.com/en_us/general/latest/gr/aws_tagging.html
 draft: false
 questions:
-  - kind: recall
-    q: "You <b>stop</b> an EC2 server. What do you still pay for?"
+  - q: "You <b>stop</b> an EC2 server. What do you still pay for?"
     options:
       - "Nothing at all"
       - "The server's running time"
@@ -20,19 +24,17 @@ questions:
     hint: "Stopping turns the computer off. Does its storage disappear?"
     explain: "A stopped server doesn't charge for compute time, but its disk still exists and storage is still billed."
 
-  - kind: cause
-    q: "Your budget email arrives, but you're sure you deleted everything. Where should you look first?"
+  - q: "Your budget email arrives, but you're sure you deleted everything. Where should you look first?"
     options:
       - "In the IAM users list"
-      - "In other Regions, and on the Bills page to see which service is charging"
+      - "In other Regions, and on the Bills page"
       - "In the root user's password settings"
       - "Nowhere, budget emails are often wrong"
     correct: 1
     hint: "Most things in AWS live in one Region."
     explain: "The Bills page shows which services and Regions are costing money. A forgotten resource may be in a Region you weren't looking at."
 
-  - kind: predict
-    q: "Which of these keeps costing money even when nobody is using it?"
+  - q: "Which of these keeps costing money even when nobody is using it?"
     options:
       - "An IAM user"
       - "A security group"
@@ -53,7 +55,7 @@ Most AWS pricing is based on usage: how long something runs, how much you store,
 
 That's what makes it flexible: you only pay for what you use. It also means a resource you forget about can keep costing money until you delete it.
 
-- **Running time:** servers are charged while they're running. Some services like load balancers and NAT gateways are charged for every hour they exist, busy or not.
+- **Running time:** servers are charged while they're running. Some services, like load balancers and NAT gateways, are charged for every hour they exist, busy or not. You'll meet both later in the course, and the labs will tell you when one starts costing money.
 - **Storage:** disks, snapshots and files are charged based on how much storage you use. Disks are charged for their allocated size, even if they're mostly empty.
 - **Data out:** data sent from AWS to the internet can be charged per GB. Incoming data is generally free.
 - **Public IPv4 addresses:** charged by the hour for each one, even if it isn't being used.
@@ -82,9 +84,24 @@ The **Home** page gives you a quick view of your AWS spending. This is a useful 
   />
 </figure>
 
+## What this course costs
+
+Nothing here needs more than your Free plan credits, as long as you clean up. Roughly, in Ireland:
+
+| What | About | First used |
+|---|---|---|
+| A small server (`t3.micro`) with a public IP | $0.02 an hour | Phase 3 |
+| A NAT gateway | $0.05 an hour | Phase 5 |
+| A load balancer | $0.03 an hour | Phase 6 |
+| A small database | $0.02 an hour | Phase 7 |
+
+An evening on any of these costs well under a dollar. Left running for a month, the same load balancer, database and NAT gateway would come to about $80. **Forgetting is what costs money, not learning.** Every lab shows its cost before you start and tells you what to delete at the end.
+
+Lost track of what's running? The [clean-up checklist](/reference#clean-up) lists everything the course creates, in the order to delete it.
+
 ## Names and tags
 
-Everything you create in this course should be created with your name first, like `{{ns}}-vpc` or `{{ns}}-webserver-1`, so it's easy to tell what each resource is.
+Everything you create in this course should be created with your name first, like `{{ns}}-vpc` or `{{ns}}-web-1`, so it's easy to tell what each resource is.
 
 AWS resources can have tags: simple key-value labels that help you organise and identify them.
 

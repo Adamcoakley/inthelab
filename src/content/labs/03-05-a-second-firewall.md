@@ -7,32 +7,34 @@ time: ~25 min
 cost: ~$0.02 an hour while running
 buildsOn: Lab 3.4
 summary: Break your website with a network ACL, and see what it means for a firewall to be stateless.
+docs:
+  - title: "Infrastructure security in Amazon VPC (security groups compared with network ACLs)"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html
+  - title: "Example: control access to instances in a subnet"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/nacl-examples.html
 draft: false
 questions:
-  - kind: recall
-    q: "Where does a <b>network ACL</b> apply?"
+  - q: "Where does a <b>network ACL</b> apply?"
     options:
       - "To one server"
       - "To the whole VPC"
-      - "At the edge of a subnet, to every server in it"
+      - "At the edge of a subnet"
       - "To your laptop"
     correct: 2
     hint: "What did you associate it with?"
     explain: "A network ACL is attached to a subnet, so it checks all traffic going in or out of that subnet. A security group is attached to individual servers."
 
-  - kind: cause
-    q: "Your network ACL allows inbound port 80, but the page still doesn't load. Why?"
+  - q: "Your network ACL allows inbound port 80, but the page still doesn't load. Why?"
     options:
       - "Network ACLs don't support port 80"
-      - "The reply goes out to your browser's temporary port, and no outbound rule allows it"
+      - "No outbound rule lets the reply out"
       - "The security group overrides the network ACL"
       - "The rule number is too low"
     correct: 1
     hint: "Network ACLs don't remember connections."
     explain: "Network ACLs are stateless: they check every packet on its own, in each direction. The request gets in, but the reply goes out to a temporary high port on your laptop, and with no outbound rule allowing it, it's blocked."
 
-  - kind: predict
-    q: "The security group allows port 80, but the network ACL blocks all inbound traffic. Does the page load?"
+  - q: "The security group allows port 80, but the network ACL blocks all inbound traffic. Does the page load?"
     options:
       - "Yes, the security group is closer to the server"
       - "Yes, the more permissive rule wins"
@@ -72,15 +74,12 @@ Network ACLs also have **deny** rules and rule numbers. They check rules from th
 
 Select it and look at its **Inbound rules** and **Outbound rules**. Each has one rule, numbered `*`, that denies everything. A new network ACL blocks all traffic until you add rules.
 
-<div class="callout shot">screenshot: the new network ACL's inbound rules, showing only the deny-all rule<br>save as <code>/images/labs/03-05/nacl-deny-all.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/03-05/nacl-deny-all.png"
     alt="The new network ACL's inbound rules, showing only the deny-all rule."
   />
 </figure>
--->
 
 ## Step 2: Put it on your subnet
 
@@ -135,15 +134,12 @@ These temporary ports are called **ephemeral ports**. Different operating system
 
 Reload the page. It loads. Check the time at the bottom of the page changes, to make sure it isn't an old copy.
 
-<div class="callout shot">screenshot: the network ACL's outbound rules with the 1024-65535 allow rule<br>save as <code>/images/labs/03-05/nacl-outbound.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/03-05/nacl-outbound.png"
     alt="The network ACL's outbound rules with the 1024-65535 allow rule."
   />
 </figure>
--->
 
 ## Step 5: Put the default back
 

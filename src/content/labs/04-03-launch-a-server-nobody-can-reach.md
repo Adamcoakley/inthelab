@@ -7,34 +7,34 @@ time: ~20 min
 cost: ~$0.01 an hour while running
 buildsOn: Lab 4.2
 summary: Launch your app from your AMI into the private subnet, and find out that nobody can reach it, including you.
+docs:
+  - title: "Configuration for internet access"
+    url: https://docs.aws.amazon.com/en_us/vpc/latest/userguide/vpc-igw-internet-access.html
 draft: false
 questions:
-  - kind: recall
-    q: "Why does <code>app-1</code> show no <b>Public IPv4 address</b>?"
+  - q: "Why does <code>app-1</code> show no <b>Public IPv4 address</b>?"
     options:
       - "Private subnets delete public IPs"
-      - "You disabled Auto-assign public IP when you launched it"
+      - "You turned it off at launch"
       - "AMIs can't have public IPs"
       - "The security group hides it"
     correct: 1
     hint: "Look at the network settings you chose."
     explain: "You set Auto-assign public IP to Disable, so the server only has a private IP from private-a's range. That's half of what makes it private. The other half is the subnet's route table."
 
-  - kind: cause
-    q: "You try to SSH to <code>10.0.2.37</code> from your laptop, and it times out. Why?"
+  - q: "You try to SSH to <code>10.0.2.37</code> from your laptop, and it times out. Why?"
     options:
       - "The address is wrong"
       - "SSH is blocked on private servers"
-      - "10.0.2.37 is a private address, so nothing on the internet knows how to reach it"
+      - "It's an address the internet can't reach"
       - "The key file only works on public servers"
     correct: 2
     hint: "Where does your laptop send traffic for an address outside your home network?"
     explain: "Your laptop sends it to your home router, which sends it to your internet provider. Private addresses aren't routed across the internet, so it goes nowhere. Inside your VPC, 10.0.2.37 is reachable. Outside it, the address means nothing."
 
-  - kind: predict
-    q: "Is the hello app running on <code>app-1</code> right now, even though nobody can reach it?"
+  - q: "Is the hello app running on <code>app-1</code> right now, even though nobody can reach it?"
     options:
-      - "Yes, it was on the AMI and starts on its own when the server boots"
+      - "Yes, it's on the AMI and starts at boot"
       - "No, you need to log in and start it"
       - "No, apps don't run on private servers"
       - "Only once a public IP is added"
@@ -78,15 +78,12 @@ Your AMI already has the app installed and set to start on boot. That matters he
 8. Choose **Remove** next to the SSH rule AWS adds, so the security group has no inbound rules.
 9. Choose **Launch instance**.
 
-<div class="callout shot">screenshot: the network settings with private-a selected, Auto-assign public IP disabled and app-sg with no rules<br>save as <code>/images/labs/04-03/network-settings.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/04-03/network-settings.png"
     alt="The network settings with private-a selected, Auto-assign public IP disabled and app-sg with no rules."
   />
 </figure>
--->
 
 ## Step 3: Look at its addresses
 
@@ -97,15 +94,12 @@ Wait until `{{ns}}-app-1` is **Running**, then select it.
 
 Note down the private IP. You'll use it for the rest of this phase.
 
-<div class="callout shot">screenshot: the instance details showing a private IP and no public IPv4 address<br>save as <code>/images/labs/04-03/no-public-ip.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/04-03/no-public-ip.png"
     alt="The instance details showing a private IP and no public IPv4 address."
   />
 </figure>
--->
 
 ## Step 4: Try to connect
 

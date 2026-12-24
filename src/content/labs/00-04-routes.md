@@ -8,8 +8,7 @@ cost: Free
 summary: How a computer decides where to send traffic, and what happens when the destination is on another network.
 draft: false
 questions:
-  - kind: recall
-    q: "What does a <b>route</b> tell a device?"
+  - q: "What does a <b>route</b> tell a device?"
     options:
       - "Which application should open the traffic"
       - "Where to send traffic for a destination next"
@@ -19,19 +18,17 @@ questions:
     hint: "A route is about the next step in the journey."
     explain: "A route is a rule: for addresses in this range, send the traffic here next."
 
-  - kind: cause
-    q: "Your laptop sends something to a printer on the same subnet. Why doesn't it go through the router?"
+  - q: "Your laptop sends something to a printer on the same subnet. Why doesn't it go through the router?"
     options:
       - "Local traffic doesn't use IP addresses"
-      - "The printer is on the same network, so the laptop can reach it directly"
+      - "The laptop can reach it directly"
       - "Routers can't handle private IP addresses"
       - "The firewall redirects it"
     correct: 1
     hint: "Does the traffic need to leave your network?"
     explain: "Devices on the same subnet can talk to each other directly. The router is only needed when traffic has to leave for a different network."
 
-  - kind: predict
-    q: "A routing table has a route for <code>10.0.0.0/8</code> and a default route <code>0.0.0.0/0</code>. Traffic is going to <code>10.20.30.40</code>. Which route is used?"
+  - q: "A routing table has a route for <code>10.0.0.0/8</code> and a default route <code>0.0.0.0/0</code>. Traffic is going to <code>10.20.30.40</code>. Which route is used?"
     options:
       - "The default route"
       - "The 10.0.0.0/8 route"
@@ -48,7 +45,7 @@ questions:
 
 ## What is routing?
 
-Let's say your laptop wants to send a document to a printer on the network. It already knows the destination IP address, now it just needs to figure out how to reach it.
+Say your laptop wants to send a document to a printer on the same network. It already knows the printer's IP address. Now it needs to work out how to reach it.
 
 So before sending anything, your laptop asks one question: is this destination IP on my own network, or somewhere else?
 
@@ -75,7 +72,7 @@ This means the laptop can send the document straight to the printer. No router n
 
 ## Different network? Hand it to the router
 
-Let's say your laptop wants to reach a server at `8.8.8.8`.
+Now say your laptop wants to reach a server at `8.8.8.8`.
 
 That IP address doesn't start with `192.168.1`, so it isn't on your network. This means your laptop has no way to reach it on its own.
 
@@ -132,7 +129,7 @@ The router picks the **most specific** one, meaning the smallest range that stil
   <div class="dcap">all three match, the smallest range wins</div>
 </div>
 
-Several routes can match the same destination. The router chooses the most specific match - the smallest network that still contains the destination IP.
+Several routes can match the same destination. The router chooses the most specific match, which is the smallest network that still contains the destination IP.
 
 Remember from the last lab: a bigger number after the slash means a smaller, more specific range. You may hear this called **longest prefix match**. You don't need to remember the name, just the idea.
 

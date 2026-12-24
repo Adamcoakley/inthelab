@@ -1,0 +1,22 @@
+# What CodeBuild runs in the pipeline's Build stage (cloudformation/pipeline.yaml).
+# If any line fails, the pipeline stops here and the live site isn't touched.
+version: 0.2
+env:
+  variables:
+    ASTRO_TELEMETRY_DISABLED: "1"
+phases:
+  install:
+    runtime-versions:
+      nodejs: 24
+    commands:
+      - npm ci
+  build:
+    commands:
+      - npm test
+      - npm run build
+      - npm run check
+artifacts:
+  base-directory: dist
+  files:
+    - "**/*"
+    - ".well-known/**/*"

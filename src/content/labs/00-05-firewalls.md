@@ -8,8 +8,7 @@ cost: Free
 summary: How firewalls decide which traffic gets through and which gets blocked.
 draft: false
 questions:
-  - kind: recall
-    q: "What is the main job of a <b>firewall</b>?"
+  - q: "What is the main job of a <b>firewall</b>?"
     options:
       - "Give devices IP addresses"
       - "Choose the shortest route across the internet"
@@ -19,21 +18,19 @@ questions:
     hint: "A firewall is a gatekeeper."
     explain: "A firewall checks each piece of traffic against its rules and decides whether to let it through or block it."
 
-  - kind: cause
-    q: "A web server is running fine on port 443, but the firewall blocks inbound TCP 443. What does a visitor see?"
+  - q: "A web server is running fine on port 443, but the firewall blocks inbound TCP 443. What does a visitor see?"
     options:
       - "The website works, because the server is running"
-      - "The connection fails, because the traffic never reaches the service"
+      - "The connection fails before it reaches the server"
       - "DNS switches to another port"
       - "The server receives the request over UDP instead"
     correct: 1
     hint: "A working service is no use if traffic can't reach it."
     explain: "The server may be healthy, but if the firewall blocks port 443 the request never gets to it. To the visitor, the site just looks broken."
 
-  - kind: predict
-    q: "You want a public web server to accept HTTPS from everyone, but not allow SSH from the whole internet. Which rules make sense?"
+  - q: "You want a public web server to accept HTTPS from everyone, but not allow SSH from the whole internet. Which rules make sense?"
     options:
-      - "Allow TCP 443 from anywhere, allow TCP 22 only from a trusted IP"
+      - "Allow TCP 443 from anywhere, TCP 22 from one IP"
       - "Allow every port from anywhere"
       - "Block TCP 443 and allow TCP 22 from anywhere"
       - "Allow UDP 443 only and remove all other rules"
@@ -165,4 +162,4 @@ If any one of these fails, the page doesn't load. That's why you'll always check
 
 Networks, IP addresses, routes and firewalls were around long before the cloud. AWS uses those same networking ideas, just with its own tools and services.
 
-Next, you’ll start seeing how they are set up in AWS.
+Before you sign up for anything, the next lab shows you all of this on your own computer.

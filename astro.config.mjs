@@ -1,10 +1,16 @@
 import { defineConfig } from 'astro/config';
+import cspHashes from './tools/csp-hashes.mjs';
 
-// Static site — outputs plain HTML/CSS/JS into ./dist, which Cloudflare Pages
-// (or any static host) serves for free. No server, no database.
+// A static site: plain HTML, CSS and JS go into ./dist, which is uploaded to S3
+// and served by CloudFront. No server, no database.
 export default defineConfig({
   output: 'static',
-  // If you later use a custom domain, set `site` to it, e.g. 'https://training.yourdomain.com'
-  // For Cloudflare Pages on the default *.pages.dev subdomain, you can leave this as-is.
-  site: 'https://inthelab.pages.dev',
+  // The public address. Used for canonical links, Open Graph tags and the sitemap.
+  site: 'https://inthelab.ie',
+  integrations: [cspHashes()],
+  // Build /labs/x as labs/x.html, so the host serves the address without a redirect to /labs/x/.
+  build: { format: 'file' },
+  trailingSlash: 'never',
+  // Never turn small fonts into data: addresses. The Content-Security-Policy in cloudformation/site.yaml blocks them.
+  vite: { build: { assetsInlineLimit: 0 } },
 });

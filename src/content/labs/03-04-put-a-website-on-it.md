@@ -7,34 +7,34 @@ time: ~30 min
 cost: ~$0.02 an hour while running
 buildsOn: Lab 3.3
 summary: Download and run the course's test app, open it in your browser, and keep it running as a service.
+docs:
+  - title: "Security group rules"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html
 draft: false
 questions:
-  - kind: recall
-    q: "Why does the app need <code>sudo</code> to listen on port 80?"
+  - q: "Why does the app need <code>sudo</code> to listen on port 80?"
     options:
       - "Because Python always needs sudo"
-      - "Ports below 1024 can only be opened by the root user"
+      - "Only root can open ports below 1024"
       - "Because port 80 is encrypted"
       - "So the security group allows it"
     correct: 1
     hint: "Try it with port 8000 and you won't need sudo."
     explain: "On Linux, ports below 1024 are reserved for the root user. sudo runs the command as root. The security group is a separate thing, outside the server."
 
-  - kind: cause
-    q: "The page was working. You stop the app and reload, and an error appears instantly instead of spinning. What does that tell you?"
+  - q: "The page was working. You stop the app and reload, and an error appears instantly instead of spinning. What does that tell you?"
     options:
       - "The security group has blocked you"
       - "The route to the internet has been removed"
-      - "Your traffic reached the server, but nothing is listening on port 80"
+      - "You reached the server, but nothing is listening"
       - "DNS has failed"
     correct: 2
     hint: "A firewall drops traffic silently. Who sent the error?"
     explain: "A fast \"refused\" means the server itself answered: the route and firewall are fine, but nothing is listening on that port. A slow timeout means something dropped the traffic on the way."
 
-  - kind: predict
-    q: "You start the app with <code>sudo python3 hello-server.py</code>, then close your SSH window. What happens to the website?"
+  - q: "You start the app with <code>sudo python3 hello-server.py</code>, then close your SSH window. What happens to the website?"
     options:
-      - "It stops, because the app was tied to your SSH session"
+      - "It stops with your session"
       - "It keeps running forever"
       - "It restarts automatically"
       - "It moves to port 8000"
@@ -82,6 +82,12 @@ sudo mkdir -p /opt/hello
 sudo curl -fsSL https://inthelab.ie/files/hello-server.py -o /opt/hello/hello-server.py
 ```
 
+What those two commands do:
+
+- `sudo` runs a command as **root**, Linux's administrator account. `/opt` is a system folder, so your normal user can't write to it.
+- `mkdir -p /opt/hello` makes a folder (`mkdir` is short for "make directory"). `-p` means it's fine if the folder already exists.
+- `curl` downloads whatever is at a web address. `-fsSL` makes it stop with a clear error if something goes wrong, stay quiet otherwise, and follow redirects. `-o` says where to save the file.
+
 That download worked because `public-a` has a route to the internet, and the security group allows all outbound traffic. Remember that in Phase 4.
 
 ## Step 2: Run it
@@ -90,7 +96,7 @@ That download worked because `public-a` has a route to the internet, and the sec
 sudo python3 /opt/hello/hello-server.py
 ```
 
-You'll see:
+`python3` runs a program written in Python. Amazon Linux comes with it installed. You'll see:
 
 ```text
 hello-server listening on port 80

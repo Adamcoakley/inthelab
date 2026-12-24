@@ -7,36 +7,38 @@ time: ~20 min
 cost: Free
 buildsOn: Lab 1.5
 summary: Create a VPC, your own private network inside AWS, and see that it only exists in one Region.
+docs:
+  - title: "What is Amazon VPC?"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html
+  - title: "How Amazon VPC works"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html
 draft: false
 questions:
-  - kind: recall
-    q: "What is a <b>VPC</b>?"
+  - q: "What is a <b>VPC</b>?"
     options:
       - "A virtual server"
-      - "Your own private network inside AWS, in one Region"
+      - "Your own private network in AWS"
       - "A type of firewall rule"
       - "A backup of your AWS account"
     correct: 1
     hint: "The N stands for something you learned about all through Phase 0."
     explain: "A VPC (Virtual Private Cloud) is a private network that belongs to you, inside one AWS Region. Every server you launch in this course lives inside one."
 
-  - kind: cause
-    q: "Why give your VPC a <code>/16</code> range instead of a <code>/24</code>?"
+  - q: "Why give your VPC a <code>/16</code> range instead of a <code>/24</code>?"
     options:
       - "A /16 is cheaper"
       - "AWS only accepts /16 ranges"
       - "A /16 is more secure"
-      - "It leaves plenty of room to carve out many subnets later"
+      - "It leaves room for more subnets"
     correct: 3
     hint: "A smaller slash number means a bigger network."
     explain: "A /16 holds 65,536 addresses, so you can split it into lots of /24 subnets. A /24 VPC would only have room for one /24 subnet, and changing a VPC's range later is awkward."
 
-  - kind: predict
-    q: "Another learner also creates a VPC with <code>10.0.0.0/16</code>, in their own account. What happens?"
+  - q: "Another learner also creates a VPC with <code>10.0.0.0/16</code>, in their own account. What happens?"
     options:
       - "AWS refuses, because the range is already taken"
       - "Both VPCs share the same network"
-      - "Nothing, because private ranges only have meaning inside each network"
+      - "Nothing, because the two networks are separate"
       - "Your VPC gets renamed automatically"
     correct: 2
     hint: "Two homes can both use 192.168.1.10."
@@ -102,12 +104,13 @@ You'll see one VPC already there, with **Default VPC** set to **Yes** and the ra
 4. **IPv4 CIDR block:** choose **IPv4 CIDR manual input**, then enter `10.0.0.0/16`.
 5. **IPv6 CIDR block:** **No IPv6 CIDR block**
 6. **Tenancy:** **Default**
-7. Choose **Create VPC**.
+7. **VPC encryption control:** **None**. The other options cost extra, and you don't need them here.
+8. Choose **Create VPC**.
 
 <figure class="screenshot">
   <img
     src="/images/labs/02-01/create-vpc.png"
-    alt="The Create VPC form with VPC only selected and 10.0.0.0/16 entered."
+    alt="The Create VPC form with VPC only selected, a name tag and 10.0.0.0/16 entered."
   />
 </figure>
 

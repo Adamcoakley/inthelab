@@ -6,21 +6,26 @@ type: lab
 time: ~30 min
 cost: Free
 summary: Create an AWS account, secure the root user, and set up a budget alert.
+docs:
+  - title: "Choosing an AWS Free Tier plan"
+    url: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html
+  - title: "Multi-factor authentication for the AWS account root user"
+    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/enable-mfa-for-root.html
+  - title: "Using a budget template (simplified)"
+    url: https://docs.aws.amazon.com/cost-management/latest/userguide/budget-templates.html
 draft: false
 questions:
-  - kind: recall
-    q: "What is the <b>root user</b>?"
+  - q: "What is the <b>root user</b>?"
     options:
       - "Any user with admin permissions"
-      - "The login created with the account, which can do anything and can't be restricted"
+      - "The login that created the account"
       - "A user that only AWS staff can access"
       - "The first server you launch"
     correct: 1
     hint: "Think about the very first email and password you used."
     explain: "The root user is the email and password you signed up with. It owns the account and can do everything, including closing it, so you protect it with MFA and barely use it."
 
-  - kind: cause
-    q: "Someone steals your root password, but MFA is turned on. Why can't they sign in?"
+  - q: "Someone steals your root password, but MFA is turned on. Why can't they sign in?"
     options:
       - "AWS blocks every login from a new country"
       - "They also need the second factor, which only you have"
@@ -30,8 +35,7 @@ questions:
     hint: "MFA means something you know plus something you have."
     explain: "A password is only half of the sign-in. Without your passkey, phone app or security key, the stolen password on its own is useless."
 
-  - kind: predict
-    q: "You set a $10 monthly budget and forget a server running for a week. What happens?"
+  - q: "You set a $10 monthly budget and forget a server running for a week. What happens?"
     options:
       - "AWS turns the server off automatically"
       - "Nothing, budgets only work on the Paid plan"
@@ -65,7 +69,14 @@ For everything else, you'll use an IAM user. An IAM user is a separate login tha
 
 ## Step 1: Sign up
 
-Go to `aws.amazon.com` and choose **Create account**.
+AWS has two kinds of sign-up, and it matters which one you pick:
+
+- **Sign up for AWS (new):** you sign in with Google, GitHub, Apple or Amazon, and AWS sets most things up for you. There's no root user, and you can't create IAM users who sign in to the console. The next lab wouldn't work.
+- **Sign up for AWS (advanced):** the standard AWS account, where you set everything up yourself. That's what companies use, and what this course teaches.
+
+<div class="callout break"><b>Choose the advanced sign-up.</b> If the page only offers "Continue with Google" and similar buttons, look for a link or banner to the <b>advanced</b> sign-up before you go any further.</div>
+
+Go to `aws.amazon.com`, choose **Create account**, and pick the advanced sign-up.
 
 You’ll be asked for an email address, password and account name.
 
@@ -82,10 +93,12 @@ AWS will email you a code to verify the address.
 
 AWS asks you to pick a plan.
 
-- **Free plan:** you get credits to spend on AWS services and can't be charged. It ends after six months or when the credits run out, whichever is first.
-- **Paid plan:** same starting credits, but once they're used up, your card is billed.
+- **Free plan:** you get $100 of credits straight away, and can earn up to $100 more by trying out AWS services. You can't be charged anything. The plan ends after six months or when the credits run out, whichever comes first.
+- **Paid plan:** the same credits, but once they're used up, your card is billed.
 
-Choose the **Free plan**. If you make a mistake, it costs credits rather than money. You can upgrade later.
+Choose the **Free plan**. If you make a mistake, it costs credits rather than money.
+
+<div class="callout why"><b>What happens after six months?</b> A Free plan account closes when the plan ends. AWS keeps it for 90 days, and you can reopen it by upgrading to the Paid plan. Everything in the main path of this course is built to run on the Free plan. The one thing you'd have to pay real money for is a domain name, and Phase 8 shows you how to do without one.</div>
 
 <figure class="screenshot">
   <img
@@ -96,7 +109,7 @@ Choose the **Free plan**. If you make a mistake, it costs credits rather than mo
 
 ## Step 3: Finish verification
 
-AWS asks for contact details, a payment card and a phone number for verification. For the support plan, choose **Basic support** (free).
+AWS asks for contact details, a payment card and a phone number for verification. On the Free plan, the card is only used to check who you are. For the support plan, choose **Basic support** (free).
 
 Activation usually takes a few minutes.
 
@@ -153,7 +166,7 @@ A **budget** emails you when your spending goes over an amount you set. Set one 
   <div class="dcap">you get an email when spending goes over the budget</div>
 </div>
 
-Search for **Budgets** in the console search bar and open it. Choose **Create budget**, then **Use a template**, then **Monthly cost budget**.
+Search for **Budgets** in the console search bar and open it. Choose **Create budget**, then **Use a template (simplified)**, then **Monthly cost budget**.
 
 - **Budget name:** `monthly-budget`
 - **Budgeted amount:** `10` (that's $10, yours can be lower)

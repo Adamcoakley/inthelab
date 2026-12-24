@@ -7,32 +7,36 @@ time: ~40 min
 cost: Free
 buildsOn: Lab 1.1
 summary: How AWS decides what each user is allowed to do, and creating the admin user you'll use from now on.
+docs:
+  - title: "Policies and permissions in IAM"
+    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html
+  - title: "Security best practices in IAM"
+    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+  - title: "What is IAM Identity Center?"
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html
 draft: false
 questions:
-  - kind: recall
-    q: "In IAM, what is a <b>policy</b>?"
+  - q: "In IAM, what is a <b>policy</b>?"
     options:
       - "A password rule for users"
-      - "A document that lists which actions are allowed"
+      - "A list of allowed actions"
       - "A group of users"
       - "A backup of your account"
     correct: 1
     hint: "It's the list IAM checks every request against."
     explain: "A policy is a document of rules: which actions are allowed on which resources. You attach policies to users, groups or roles."
 
-  - kind: cause
-    q: "Your viewer user tries to create a user group and gets <code>AccessDenied</code>. Why?"
+  - q: "Your viewer user tries to create a user group and gets <code>AccessDenied</code>. Why?"
     options:
       - "The IAM service is down"
       - "Read-only users must use the CLI"
-      - "No policy attached to the viewer allows that action, so it's denied by default"
+      - "No policy allows that action"
       - "Only the root user can create groups"
     correct: 2
     hint: "Like a firewall: if no rule allows it, the answer is no."
     explain: "IAM denies everything unless a policy allows it. ReadOnlyAccess allows looking, not creating, so the request is refused."
 
-  - kind: predict
-    q: "You add a new teammate to the <b>admins</b> group. What can they do?"
+  - q: "You add a new teammate to the <b>admins</b> group. What can they do?"
     options:
       - "Nothing until you attach policies to them directly"
       - "Everything the admins group's policies allow"
@@ -101,7 +105,7 @@ You don't need to write these yet. The three parts that matter are:
 - **Action:** what can be done, written as `service:action`
 - **Resource:** which things it applies to (`*` means all of them)
 
-So this policy allows listing S3 buckets, and nothing else.
+So this policy allows listing S3 buckets, and nothing else. (**S3** is AWS's file storage service. Files are kept in containers called **buckets**. You'll use it later in the course.)
 
 AWS also provides ready-made policies, called **AWS managed policies**, like `AdministratorAccess` and `ReadOnlyAccess`. You'll use those in this lab.
 
@@ -120,13 +124,12 @@ The Region selector in the top-right corner shows **Global**, because IAM isn't 
 
 ## Step 2: Create an admins group
 
-In the left menu, choose **IAM user groups**, then **Create group**.
+In the left menu, choose **User groups**, then **Create group**.
 
-Enter the below details:
+Fill in:
 - **Group name:** `admins`
 - **Attach permissions policies:** search for and tick `AdministratorAccess`
 
-See below screenshot for reference.
 
 <figure class="screenshot">
   <img
@@ -171,7 +174,10 @@ Sign out of the root user. Open your sign-in link and sign in as `admin`.
 
 Add MFA to this user as well: open the account menu in the top-right corner, choose **Security credentials**, and assign an MFA device, the same way you did for root.
 
-<div class="callout break"><b>Use this user from now on.</b> Only sign in as root for the few tasks that require it, like closing the account.</div>
+<div class="callout why"><b>Why an IAM user, when AWS recommends something else?</b> AWS's advice for companies is to give people access through <b>IAM Identity Center</b>, which signs them in with short-lived credentials that expire on their own. That's the right setup when many people share many accounts. For one person learning in one account, an IAM user with MFA is simpler and still safe, as long as you never create access keys for it. You'll see why access keys are risky in Lab 3.9.</div>
+
+<div class="callout break">
+<b>Use this user from now on.</b> Only sign in as root for the few tasks that require it, like closing the account.</div>
 
 ## Step 6: Test a user without permission
 
@@ -205,7 +211,7 @@ You'll see errors like this again during the course. They always tell you which 
 
 Sign out of `readonly-user`, and sign back in as `admin`. In IAM, click on **Users**, tick `readonly-user`, and choose **Delete**.
 
-You only needed this user to see the error. Unused logins are a security risk, even read-only ones, so delete them when you're done.
+You only needed this user to see the error. Unused logins are a security risk, even read-only ones, so delete them when you're done. Then choose **User groups**, and delete the empty `read-only` group too.
 
 ## Summary
 

@@ -7,35 +7,35 @@ time: ~20 min
 cost: Free
 buildsOn: Lab 1.3
 summary: Use the AWS CLI in CloudShell to check who you're signed in as and look at what's in your account.
+docs:
+  - title: "Manage AWS services from the CLI in CloudShell"
+    url: https://docs.aws.amazon.com/cloudshell/latest/userguide/working-with-aws-cli.html
 draft: false
 questions:
-  - kind: recall
-    q: "What does<code>aws sts get-caller-identity</code> tell you?"
+  - q: "What does<code>aws sts get-caller-identity</code> tell you?"
     options:
       - "How much you've spent this month"
-      - "Which account and which user your commands are running as"
+      - "Which account and user you are"
       - "Which Region is fastest"
       - "Your password"
     correct: 1
     hint: "It answers the question: who am I?"
     explain: "It returns your account ID and the ARN of the identity you're signed in as. It's the first command to run when something doesn't behave as expected."
 
-  - kind: cause
-    q: "The console and the CLI both go through the same AWS API. What does that mean for permissions?"
+  - q: "The console and the CLI both go through the same AWS API. What does that mean for permissions?"
     options:
       - "The CLI skips IAM checks"
       - "The CLI always has admin access"
-      - "The same IAM rules apply, whichever one you use"
+      - "The same IAM rules apply to both"
       - "Only the console checks MFA"
     correct: 2
     hint: "Both send requests to the same API."
     explain: "Every request goes to the same API, and IAM checks it the same way. If you're denied in the console, you'll be denied in the CLI too."
 
-  - kind: predict
-    q: "You switch the console to us-east-1, open CloudShell and run <code>aws ec2 describe-instances</code>. Your servers are in eu-west-1. What do you see?"
+  - q: "You switch the console to us-east-1, open CloudShell and run <code>aws ec2 describe-instances</code>. Your servers are in eu-west-1. What do you see?"
     options:
       - "Your eu-west-1 servers"
-      - "An empty list, because CloudShell uses the Region selected in the console"
+      - "An empty list"
       - "An AccessDenied error"
       - "Servers from every Region"
     correct: 1

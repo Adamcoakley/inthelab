@@ -1,0 +1,261 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: inthelab.ie - private S3 bucket behind CloudFront and WAF
+
+# Create it in us-east-1 (N. Virginia). CloudFront only accepts certificates and firewalls
+# from there, and it sends its metrics there. Visitors are still served from a location near them.
+#
+# Everything here fits CloudFront's Free flat-rate plan ($0 a month). That plan doesn't allow
+# custom cache policies or response header policies, which is why the headers are set in a function.
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: inthelab.ie
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+    Description: From the dns stack's Outputs
+
+Resources:
+
+  # ---------- the files ----------
+  Files:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      # Old copies are kept for 30 days, so a bad deploy can be undone
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: remove-old-copies
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  FilesPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Files
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: OnlyThisDistributionCanRead
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub "${Files.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Cdn}"
+          # Without this, S3 answers "forbidden" for a missing page instead of "not found"
+          - Sid: SoMissingPagesAre404
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:ListBucket
+            Resource: !GetAtt Files.Arn
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Cdn}"
+          - Sid: NoPlainHttp
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource: [!GetAtt Files.Arn, !Sub "${Files.Arn}/*"]
+            Condition:
+              Bool: { "aws:SecureTransport": "false" }
+
+  FilesAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-files"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # ---------- HTTPS ----------
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref DomainName
+      SubjectAlternativeNames: [!Sub "www.${DomainName}"]
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - { DomainName: !Ref DomainName, HostedZoneId: !Ref HostedZoneId }
+        - { DomainName: !Sub "www.${DomainName}", HostedZoneId: !Ref HostedZoneId }
+
+  # ---------- the firewall ----------
+  Firewall:
+    Type: AWS::WAFv2::WebACL
+    Properties:
+      Name: !Sub "${AWS::StackName}-firewall"
+      Scope: CLOUDFRONT
+      DefaultAction: { Allow: {} }
+      VisibilityConfig: { CloudWatchMetricsEnabled: true, SampledRequestsEnabled: true, MetricName: firewall }
+      Rules:
+        # One page is about 20 requests, and a classroom can share one address, so this is generous
+        - Name: too-many-requests
+          Priority: 0
+          Action: { Block: {} }
+          Statement:
+            RateBasedStatement: { Limit: 3000, EvaluationWindowSec: 300, AggregateKeyType: IP }
+          VisibilityConfig: { CloudWatchMetricsEnabled: true, SampledRequestsEnabled: true, MetricName: too-many-requests }
+        - Name: known-bad-addresses
+          Priority: 1
+          OverrideAction: { None: {} }
+          Statement:
+            ManagedRuleGroupStatement: { VendorName: AWS, Name: AWSManagedRulesAmazonIpReputationList }
+          VisibilityConfig: { CloudWatchMetricsEnabled: true, SampledRequestsEnabled: true, MetricName: known-bad-addresses }
+        - Name: common-attacks
+          Priority: 2
+          OverrideAction: { None: {} }
+          Statement:
+            ManagedRuleGroupStatement: { VendorName: AWS, Name: AWSManagedRulesCommonRuleSet }
+          VisibilityConfig: { CloudWatchMetricsEnabled: true, SampledRequestsEnabled: true, MetricName: common-attacks }
+
+  # ---------- the CDN ----------
+  Addresses:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub "${AWS::StackName}-addresses"
+      AutoPublish: true
+      FunctionConfig:
+        Comment: One address per page, and /roadmap finds roadmap.html
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub |
+        function handler(event) {
+          var req = event.request;
+          var uri = req.uri;
+          var host = req.headers.host ? req.headers.host.value : '';
+          var clean = uri.replace(/\/{2,}/g, '/').replace(/(\/index)?\.html$/, '').replace(/\/+$/, '') || '/';
+          if (host === 'www.${DomainName}' || clean !== uri) {
+            return {
+              statusCode: 301,
+              statusDescription: 'Moved Permanently',
+              headers: { location: { value: 'https://${DomainName}' + clean } }
+            };
+          }
+          if (uri === '/') req.uri = '/index.html';
+          else if (uri.slice(uri.lastIndexOf('/') + 1).indexOf('.') === -1) req.uri = uri + '.html';
+          return req;
+        }
+
+  Headers:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub "${AWS::StackName}-headers"
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Security headers
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var h = event.response.headers;
+          h['content-security-policy'] = { value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" };
+          h['strict-transport-security'] = { value: 'max-age=31536000; includeSubDomains' };
+          h['x-content-type-options'] = { value: 'nosniff' };
+          h['referrer-policy'] = { value: 'strict-origin-when-cross-origin' };
+          h['permissions-policy'] = { value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' };
+          h['cross-origin-opener-policy'] = { value: 'same-origin' };
+          return event.response;
+        }
+
+  Cdn:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Ref DomainName
+        Enabled: true
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        Aliases: [!Ref DomainName, !Sub "www.${DomainName}"]
+        ViewerCertificate:
+          AcmCertificateArn: !Ref Certificate
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        WebACLId: !GetAtt Firewall.Arn
+        DefaultRootObject: index.html
+        Origins:
+          - Id: files
+            DomainName: !GetAtt Files.RegionalDomainName
+            OriginAccessControlId: !GetAtt FilesAccess.Id
+            S3OriginConfig: { OriginAccessIdentity: "" }
+        DefaultCacheBehavior:
+          TargetOriginId: files
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          # AWS's own policies: CachingOptimized, and SecurityHeadersPolicy for error pages,
+          # where the Headers function doesn't run
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+          FunctionAssociations:
+            - { EventType: viewer-request, FunctionARN: !GetAtt Addresses.FunctionMetadata.FunctionARN }
+            - { EventType: viewer-response, FunctionARN: !GetAtt Headers.FunctionMetadata.FunctionARN }
+        CustomErrorResponses:
+          - { ErrorCode: 404, ResponseCode: 404, ResponsePagePath: /404.html, ErrorCachingMinTTL: 60 }
+
+  # $0 a month, with no extra charges if traffic goes over the allowance
+  Plan:
+    Type: AWS::PricingPlanManager::Subscription
+    DependsOn: [ApexA, ApexAAAA, WwwA, WwwAAAA]
+    Properties:
+      PlanFamily: CloudFront
+      PlanTier: FREE
+      ResourceArns:
+        - !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Cdn}"
+        - !GetAtt Firewall.Arn
+        - !Sub "arn:${AWS::Partition}:route53:::hostedzone/${HostedZoneId}"
+
+  # ---------- DNS: Z2FDTNDATAQYW2 is the fixed zone ID that every CloudFront address uses ----------
+  ApexA:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget: { DNSName: !GetAtt Cdn.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+  ApexAAAA:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: AAAA
+      AliasTarget: { DNSName: !GetAtt Cdn.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+  WwwA:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub "www.${DomainName}"
+      Type: A
+      AliasTarget: { DNSName: !GetAtt Cdn.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+  WwwAAAA:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub "www.${DomainName}"
+      Type: AAAA
+      AliasTarget: { DNSName: !GetAtt Cdn.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+
+Outputs:
+  # The alerts and pipeline stacks use these. CloudFormation won't let this stack be deleted while they do.
+  Bucket:
+    Value: !Ref Files
+    Export: { Name: !Sub "${AWS::StackName}-Bucket" }
+  DistributionId:
+    Value: !Ref Cdn
+    Export: { Name: !Sub "${AWS::StackName}-DistributionId" }
+  TestAddress:
+    Description: Works before the domain does
+    Value: !Sub "https://${Cdn.DomainName}"

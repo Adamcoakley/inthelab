@@ -1,68 +1,89 @@
 /* ============================================================
    inthelab design tokens
-   Ink & Paper (light, default) + Graphite (dark) themes.
-   UI is restrained/professional. Diagrams carry the vivid look.
+   Paper (light, default) + Graphite (dark).
+   Colour has jobs, so a colour always means the same thing:
+     blue   things you can use, and where you are     green  it works
+     amber  money, and "careful"                      pink   broken or wrong
+     yellow the word AWS in the home page heading, and nowhere else
+   Roughly 60% background, 30% panels and text, up to 10% colour.
+   Type: Archivo (wide) for headings, IBM Plex Sans for reading,
+   JetBrains Mono only for things you'd type or see in a terminal.
    ============================================================ */
 :root, [data-theme="light"]{
-  --canvas:#FFFFFF; --canvas-2:#FFFFFF; --panel:#F6F7F9; --panel-2:#EEF0F3;
-  --line:#E5E7EB; --line-2:#EDEEF1;
-  --ink:#16181D; --ink-dim:#5A606B; --ink-faint:#8B909B;
-  --accent:#3B62D4; --accent-soft:#EAEFFC;
-  --cost:#C43A66; --cost-soft:#FBEDF1;
-  --ok:#2E9E5B; --amber:#B4791E;
-  --sh-sm:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
-  --sh:0 1px 2px rgba(16,24,40,.04),0 4px 12px rgba(16,24,40,.05);
-  --rad:12px; --rad-lg:16px;
+  --canvas:#FFFFFF; --canvas-2:#FFFFFF; --panel:#F3F5F8; --panel-2:#EAEEF3;
+  --line:#E1E5EB; --line-2:#ECEFF3;
+  --ink:#1A1E25; --ink-body:#363D48; --ink-dim:#555D69; --ink-faint:#687080;
+  --accent:#2E5BD8; --accent-soft:#E9EFFC; --accent-ink:#2449B3;
+  --bad:#B8325E; --cost:var(--amber);
+  --ok:#16703B; --amber:#8A5508; --yellow:#B87400;
+  --sh-sm:0 1px 2px rgba(20,28,45,.05);
+  --rad:10px; --rad-lg:14px;
+  --f-display:'Archivo Variable','Archivo','IBM Plex Sans',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
 }
 [data-theme="dark"]{
-  --canvas:#17181B; --canvas-2:#1E2024; --panel:#26282E; --panel-2:#2C2F35;
-  --line:#33363D; --line-2:#2C2F35;
-  --ink:#EDEEF0; --ink-dim:#A0A4AD; --ink-faint:#6B7079;
-  --accent:#6E96F2; --accent-soft:#232A3B;
-  --cost:#E7789A; --cost-soft:#2B1F26;
-  --ok:#4ADE80; --amber:#E0A83C;
-  --sh-sm:none; --sh:none;
+  --canvas:#15171B; --canvas-2:#1B1E23; --panel:#22262C; --panel-2:#2A2E35;
+  --line:#30343C; --line-2:#292D34;
+  --ink:#ECEEF1; --ink-body:#C9CDD4; --ink-dim:#A0A5AE; --ink-faint:#8F949D;
+  --accent:#7097F2; --accent-soft:#222B3D; --accent-ink:#8FAEF5;
+  --bad:#E7789A; --cost:var(--amber);
+  --ok:#4ADE80; --amber:#E0A83C; --yellow:#FFC53D;
+  --sh-sm:none;
 }
 /* diagram palette, vivid, shared, used only inside .diagram panels */
-:root{ --d-flow:#22C7B8; --d-node:#F5A524; --d-struct:#8B7BF0; --d-add:#34D399; --d-line:#3D5170; --d-ink:#8FA0BD; }
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
+/* the menu is two rows tall on a phone, so jump links stop a little lower */
+@media (max-width:560px){html{scroll-padding-top:28px}}
 body{
   background:var(--canvas);color:var(--ink);
-  font-family:'Inter',system-ui,-apple-system,sans-serif;
-  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  font-family:var(--f-body);
+  font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased;
   transition:background .2s,color .2s;
 }
 a{color:inherit;text-decoration:none}
-h1,h2,h3,h4{font-weight:600;line-height:1.18;letter-spacing:-.015em}
-.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition:none!important}}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;line-height:1.12;letter-spacing:-.01em;font-stretch:112%;font-variation-settings:"wdth" 112}
+h1{font-weight:800}
+.mono{font-family:var(--f-mono)}
+:root{--page:1120px}
+/* large screens: use more of the width, without letting lines of text get too long to read */
+@media (min-width:1600px){:root{--page:1320px}}
+@media (min-width:2200px){:root{--page:1440px}}
+.wrap{max-width:var(--page);margin:0 auto;padding:0 24px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* motion: short, and only to show what changed. All of it is off for people who ask for less motion. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+  .btn-primary:active,.btn-ghost:active{transform:translateY(1px)}
+}
 
 /* shared building blocks reused across pages */
-.kicker{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--accent);margin-bottom:12px}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);color:var(--ink-dim);font-size:13px;padding:6px 13px;border-radius:100px}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.btn-primary{background:var(--accent);color:#fff;font-weight:600;font-size:15.5px;border:none;border-radius:11px;padding:14px 24px;cursor:pointer;font-family:inherit;transition:.14s;box-shadow:var(--sh-sm);display:inline-block}
-.btn-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.btn-ghost{background:var(--canvas-2);color:var(--ink);font-weight:500;font-size:15.5px;border:1px solid var(--line);border-radius:11px;padding:14px 22px;cursor:pointer;font-family:inherit;transition:.14s;display:inline-block}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{background:var(--accent);color:#fff;font-weight:600;font-size:15.5px;border:none;border-radius:var(--rad);padding:13px 22px;cursor:pointer;font-family:inherit;transition:background .14s;display:inline-block}
+.btn-primary:hover{background:var(--accent-ink)}
+[data-theme="dark"] .btn-primary{color:#0E1424}
+.btn-ghost{background:transparent;color:var(--ink);font-weight:500;font-size:15.5px;border:1px solid var(--line);border-radius:var(--rad);padding:13px 20px;cursor:pointer;font-family:inherit;transition:border-color .14s,color .14s;display:inline-block}
+.btn-ghost:hover{border-color:var(--ink-faint)}
 
 /* the one vivid element: diagram panels (same in both themes) */
 .diagram{background:#0C1220;border:1px solid #1B2740;border-radius:var(--rad);padding:20px;position:relative;overflow:hidden;margin:18px 0}
 .diagram::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#17233A 1px,transparent 1px),linear-gradient(90deg,#17233A 1px,transparent 1px);background-size:26px 26px;opacity:.55;-webkit-mask-image:radial-gradient(ellipse 72% 82% at 50% 42%,#000,transparent);mask-image:radial-gradient(ellipse 72% 82% at 50% 42%,#000,transparent)}
 .diagram svg{width:100%;height:auto;display:block;position:relative;z-index:1}
-.diagram .dcap{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#5B7290;text-align:center;margin-top:12px;position:relative;z-index:1}
+.diagram .dcap{font-size:13px;color:#5B7290;text-align:center;margin-top:12px;position:relative;z-index:1}
 
 /* console screenshots in labs: <figure class="screenshot"><img ...><figcaption>optional</figcaption></figure>
    selectors include .lab-body and figure so they override the default lab image style in Lab.astro */
 .lab-body figure.screenshot{margin:1.5rem 0}
 .lab-body figure.screenshot img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:6px;box-shadow:none}
 [data-theme="dark"] .lab-body figure.screenshot img{border-color:transparent}
-.lab-body figure.screenshot figcaption{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink-faint);text-align:center;margin-top:7px}
+.lab-body figure.screenshot figcaption{font-size:13px;color:var(--ink-faint);text-align:center;margin-top:7px}
 /* ============================================================
-   Diagram system v2 (see /style-guide)
+   Diagram system v2
    One SVG per diagram; its colours come from these variables, so the
    same file follows the light/dark theme once it's inlined on the page.
    ============================================================ */
@@ -72,9 +93,9 @@ h1,h2,h3,h4{font-weight:600;line-height:1.18;letter-spacing:-.015em}
 /* glows belong to the dark look; light mode stays crisp */
 :root:not([data-theme="dark"]) .dg [filter]{filter:none}
 /* diagrams get a theme-aware panel */
-.diagram:has(> svg.dg){background:var(--dg-panel);border-color:var(--dg-border)}
-.diagram:has(> svg.dg)::before{background-image:linear-gradient(var(--dg-grid) 1px,transparent 1px),linear-gradient(90deg,var(--dg-grid) 1px,transparent 1px);opacity:1}
-.diagram:has(> svg.dg) .dcap{color:var(--dg-sub)}
+.diagram:has(svg.dg){background:var(--dg-panel);border-color:var(--dg-border)}
+.diagram:has(svg.dg)::before{background-image:linear-gradient(var(--dg-grid) 1px,transparent 1px),linear-gradient(90deg,var(--dg-grid) 1px,transparent 1px);opacity:1}
+.diagram:has(svg.dg) .dcap{color:var(--dg-sub)}
 .diagram > svg.dg{width:100%;height:auto;display:block;position:relative;z-index:1}
 /* hide new diagrams for the moment before they're inlined, to avoid a flash */
 .js .lab-body .diagram > img[src$=".svg"]:not(.dg-done){visibility:hidden}
@@ -83,3 +104,10 @@ h1,h2,h3,h4{font-weight:600;line-height:1.18;letter-spacing:-.015em}
 .lab-body figure.screenshot{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
 .lab-body figure.screenshot img{border:1px solid var(--line);border-radius:6px}
 [data-theme="dark"] .lab-body figure.screenshot img{filter:brightness(.86) contrast(1.04);border-color:transparent}
+/* screenshots with a real dark-mode copy don't need dimming */
+[data-theme="dark"] .lab-body figure.screenshot img.has-dark{filter:none}
+
+
+/* visually hidden, still read by screen readers */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}

@@ -8,8 +8,7 @@ cost: Free
 summary: How an IP address identifies a network and a device, what /24 means, and how one network becomes several smaller ones.
 draft: false
 questions:
-  - kind: recall
-    q: "What does the <code>/24</code> in <code>192.168.1.0/24</code> tell you?"
+  - q: "What does the <code>/24</code> in <code>192.168.1.0/24</code> tell you?"
     options:
       - "The network contains 24 devices"
       - "The first 24 bits identify the network"
@@ -19,19 +18,17 @@ questions:
     hint: "An IPv4 address contains 32 bits in total."
     explain: "The /24 says that the first 24 of the address's 32 bits identify the network. That leaves 8 bits for addresses inside that network."
 
-  - kind: cause
-    q: "Why does a <code>/26</code> contain fewer addresses than a <code>/24</code>?"
+  - q: "Why does a <code>/26</code> contain fewer addresses than a <code>/24</code>?"
     options:
       - "Because /26 is an older IP format"
-      - "Because more bits identify the network, leaving fewer bits for addresses inside it"
+      - "Because fewer bits are left for addresses inside it"
       - "Because /26 blocks public internet access"
       - "Because /26 only works with private IP addresses"
     correct: 1
     hint: "There are always 32 bits. If the network uses more of them, what is left?"
     explain: "A /24 leaves 8 bits for addresses. A /26 leaves only 6. Fewer bits are left for addresses, so the network is smaller."
 
-  - kind: predict
-    q: "You need a network with room for about 60 addresses. Which is the best fit?"
+  - q: "You need a network with room for about 60 addresses. Which is the best fit?"
     options:
       - "/24"
       - "/25"
@@ -82,7 +79,9 @@ It does one job: the `/24` says how much of the address belongs to the network.
 
 ## Why /24?
 
-Each of the four numbers represents 8 bits. You never need to work with bits directly, just remember that each number is worth 8.
+A **bit** is the smallest piece of information a computer stores: a 0 or a 1. Each of the four numbers in an address is made of 8 bits, and 8 bits can be arranged in 256 different ways. That's why each number goes from `0` to `255`, and never higher.
+
+You never need to work with bits directly. Remember two things: each number is worth 8 bits, and each has 256 possible values.
 
 <div class="diagram">
   <img
@@ -145,9 +144,9 @@ Each one contains 128 IP addresses.
   />
 </div>
 
-Nothing has been added or removed. You have simply taken one large network and divided it into two smaller ones.
+Nothing has been added or removed. You have taken one large network and divided it into two smaller ones.
 
-<div class="callout why"><b>Those smaller networks are called subnets.</b> A subnet is simply a smaller network created from a larger address range.</div>
+<div class="callout why"><b>Those smaller networks are called subnets.</b> A subnet is a smaller network created from a larger address range.</div>
 
 ## Why make subnets?
 

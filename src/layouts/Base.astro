@@ -1,7 +1,29 @@
 ---
 import Nav from '../components/Nav.astro';
 import '../styles/global.css';
-const { title = 'inthelab, Learn AWS by using it', path = '' } = Astro.props;
+const {
+  title = 'inthelab: learn AWS by actually using it',
+  description = 'Hands-on AWS labs you do in your own account. Start with networking basics, then build, break and fix real infrastructure on AWS, one step at a time.',
+  path = '',
+  // schema.org description of the page, for search engines
+  schema = null,
+} = Astro.props;
+// Pages are built as files (/labs/x.html) but served without the ending, so the public address drops it.
+const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/', Astro.site ?? 'https://inthelab.ie').href;
+// Fonts are self-hosted (no request to Google): faster, CSP-friendly, and no visitor data leaves the site.
+import '@fontsource-variable/archivo/standard.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/400-italic.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '@fontsource/jetbrains-mono/700.css';
+// The two fonts every page needs first. Asking for them early means the text settles sooner on a slow phone
+import bodyFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import boldFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url';
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -10,33 +32,72 @@ const { title = 'inthelab, Learn AWS by using it', path = '' } = Astro.props;
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>{title}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="inthelab" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL('/images/social.png', canonical).href} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="inthelab. Learn AWS by actually using it." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#15171B" media="(prefers-color-scheme: dark)" />
+  {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...schema }).replace(/</g, '\\u003c')} />}
+  <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={boldFont} as="font" type="font/woff2" crossorigin />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <!-- set theme before paint to avoid a flash -->
   <script is:inline>
     (function(){
       try{
-        var t = localStorage.getItem('bp_theme') || 'light';
+        // the learner's own choice, or else whatever their device is set to
+        var t = localStorage.getItem('bp_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', t);
       }catch(e){ document.documentElement.setAttribute('data-theme','light'); }
     })();
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <Nav path={path} />
-  <slot />
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
 
   <footer>
     <div class="foot-inner">
-      <span class="mono">inthelab · hands-on AWS labs</span>
-      <span style="margin-left:auto" class="mono" data-personalize set:html="signed in as: {{ns}}"></span>
+      <span class="foot-mark">inthelab</span>
+      <span class="foot-tag">Hands-on AWS labs, in your own account.</span>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="/roadmap">Roadmap</a>
+        <a href="/reference">Reference</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+      <p class="foot-note">An independent course. Not affiliated with or endorsed by Amazon Web Services.</p>
     </div>
   </footer>
 
   <style>
+    .skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:var(--accent);color:#fff;padding:10px 14px;border-radius:var(--rad);font-weight:600}
+    .skip-link:focus{top:12px}
+    .foot-note{flex-basis:100%;grid-column:1/-1;font-size:13.5px;color:var(--ink-faint)}
+    main:focus{outline:none}
+    /* on a short page, keep the footer at the bottom of the window */
+    :global(body){min-height:100vh;display:flex;flex-direction:column}
+    :global(main){flex:1 0 auto;width:100%}
     footer{border-top:1px solid var(--line);padding:26px 0;margin-top:40px}
-    .foot-inner{max-width:1120px;margin:0 auto;padding:0 24px;display:flex;gap:16px;color:var(--ink-faint);font-size:13px}
+    .foot-inner{max-width:var(--page);margin:0 auto;padding:0 24px;display:flex;gap:18px;align-items:baseline;color:var(--ink-faint);font-size:14px;flex-wrap:wrap}
+    .foot-mark{font-family:var(--f-display);font-weight:800;font-stretch:112%;font-variation-settings:"wdth" 112;color:var(--ink);font-size:15px}
+    .foot-links{margin-left:auto;display:flex;gap:18px}
+    .foot-links a{color:var(--ink-dim);padding:6px 0}
+    .foot-links a:hover{color:var(--ink)}
+    @media (max-width:560px){.foot-inner{display:grid;grid-template-columns:1fr auto;row-gap:4px}.foot-tag{grid-column:1/-1;grid-row:2}}
+    @media (max-width:430px){.foot-inner{grid-template-columns:1fr;row-gap:8px}.foot-tag{grid-row:auto}.foot-links{margin-left:0;flex-wrap:wrap}}
   </style>
 
   <!-- All shared client behaviour: theme toggle, name modal, personalisation -->
@@ -51,6 +112,7 @@ const { title = 'inthelab, Learn AWS by using it', path = '' } = Astro.props;
     function syncThemeIcon(){
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
       if (iconTheme) iconTheme.innerHTML = dark ? SUN : MOON;
+      themeBtn?.setAttribute('aria-pressed', String(dark));
     }
     syncThemeIcon();
     themeBtn?.addEventListener('click', () => {
@@ -65,7 +127,9 @@ const { title = 'inthelab, Learn AWS by using it', path = '' } = Astro.props;
     const modal = document.getElementById('nameModal');
     const input = document.getElementById('nameInput');
     const preview = document.getElementById('namePreview');
-    document.getElementById('nameChip')?.addEventListener('click', () => {
+    let opener = null;
+    document.getElementById('nameChip')?.addEventListener('click', (e) => {
+      opener = e.currentTarget;
       if (input) input.value = getName();
       if (preview && input) preview.textContent = (toSlug(input.value) || 'adam') + '-vpc';
       modal?.removeAttribute('hidden');
@@ -74,7 +138,19 @@ const { title = 'inthelab, Learn AWS by using it', path = '' } = Astro.props;
     input?.addEventListener('input', () => {
       if (preview) preview.textContent = (toSlug(input.value) || 'adam') + '-vpc';
     });
-    function closeModal(){ modal?.setAttribute('hidden',''); }
+    function closeModal(){
+      modal?.setAttribute('hidden','');
+      (opener || document.getElementById('nameChip'))?.focus();
+    }
+    // Escape closes the dialog; Tab stays inside it while it's open
+    modal?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      const items = [...modal.querySelectorAll('input, button')];
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     document.getElementById('nameCancel')?.addEventListener('click', closeModal);
     modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
     document.getElementById('nameSave')?.addEventListener('click', () => {

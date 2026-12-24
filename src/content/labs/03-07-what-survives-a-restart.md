@@ -7,10 +7,14 @@ time: ~20 min
 cost: ~$0.02 an hour while running
 buildsOn: Lab 3.6
 summary: Stop and start your server, and see what changes, what stays, and why.
+docs:
+  - title: "Stop and start Amazon EC2 instances"
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+  - title: "Instances and AMIs"
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instances-and-amis.html
 draft: false
 questions:
-  - kind: recall
-    q: "After you stop and start an instance, which of these stays the same?"
+  - q: "After you stop and start an instance, which of these stays the same?"
     options:
       - "The public IP"
       - "What was in memory"
@@ -20,10 +24,9 @@ questions:
     hint: "Which ones belong to your subnet and your EBS volume?"
     explain: "The private IP belongs to your subnet and the files are on the EBS volume, so both stay. The public IP goes back to AWS when you stop, and memory is wiped."
 
-  - kind: cause
-    q: "After you started the server again, the website came back without you doing anything. Why?"
+  - q: "After you started the server again, the website came back without you doing anything. Why?"
     options:
-      - "You ran systemctl enable, so systemd starts the app on every boot"
+      - "You ran systemctl enable, so systemd did it"
       - "AWS restarts every app automatically"
       - "The app was saved in memory"
       - "The security group restarted it"
@@ -31,8 +34,7 @@ questions:
     hint: "Think about the systemctl command you ran when you set the app up as a service."
     explain: "systemctl enable told systemd to start the hello service every time the server boots. Without it, the app would have stayed off until you started it by hand."
 
-  - kind: predict
-    q: "A friend bookmarked <code>http://54.170.12.9</code>. You stop and start your server. What happens when they open the bookmark?"
+  - q: "A friend bookmarked <code>http://54.170.12.9</code>. You stop and start your server. What happens when they open the bookmark?"
     options:
       - "It works, because the website is still running"
       - "It works after a few minutes"
@@ -55,6 +57,8 @@ SSH in and write a file:
 echo "written before the stop" > ~/note.txt
 ```
 
+`echo` prints text. The `>` sends it into a file called `note.txt` in your home folder, instead of onto the screen.
+
 Check how long the server has been running:
 
 ```bash
@@ -70,15 +74,12 @@ Log out with `exit`. In the console, write down the server's **Public IPv4 addre
 
 Watch **Instance state** go from **Stopping** to **Stopped**. Look at the details: the **Public IPv4 address** is now empty.
 
-<div class="callout shot">screenshot: the stopped instance's details with no public IPv4 address<br>save as <code>/images/labs/03-07/stopped-instance.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/03-07/stopped-instance.png"
     alt="The stopped instance's details with no public IPv4 address."
   />
 </figure>
--->
 
 ## Step 3: Start it again
 

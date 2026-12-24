@@ -5,37 +5,39 @@ title: Not everything belongs on the internet
 type: concept
 time: ~10 min
 cost: Free
-buildsOn: Lab 3.10
+buildsOn: Lab 3.11
 summary: Why real applications are split into tiers, and what makes a server private in AWS.
+docs:
+  - title: "Infrastructure security in Amazon VPC (security groups compared with network ACLs)"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html
+  - title: "Example: VPC with servers in private subnets and NAT"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html
 draft: false
 questions:
-  - kind: recall
-    q: "What makes a server <b>private</b> in AWS?"
+  - q: "What makes a server <b>private</b> in AWS?"
     options:
       - "A setting on the server called Private"
-      - "It has no public IP, and its subnet has no route to the internet gateway"
+      - "No public IP, and no route to the internet"
       - "Its security group has no rules"
       - "It's in a different Region"
     correct: 1
     hint: "There are two pieces, and you've met both already."
     explain: "A private server has no public IP, so there's no address on the internet that leads to it, and its subnet has no route to the internet gateway, so there's no path out either. Like a public subnet, a private one isn't a special setting: it's just missing the route."
 
-  - kind: cause
-    q: "Your database has a strong password. Why should it still be in a private subnet?"
+  - q: "Your database has a strong password. Why should it still be in a private subnet?"
     options:
       - "Private subnets make databases faster"
       - "Passwords don't work on public servers"
-      - "If it's public, anyone on the internet can keep trying; if it's private, they can't even reach it"
+      - "So strangers can't even try the password"
       - "AWS charges more for public databases"
     correct: 2
     hint: "What stands between a stranger and your data in each case?"
     explain: "A public database has one barrier: its password. Bugs, leaked passwords and weak settings happen, and the whole internet gets to keep trying. A private database can't be reached from the internet at all, so those mistakes can't be exploited from outside."
 
-  - kind: predict
-    q: "A server in a private subnet is given a public IP by mistake. Someone on the internet tries to connect. What happens?"
+  - q: "A server in a private subnet is given a public IP by mistake. Someone on the internet tries to connect. What happens?"
     options:
       - "It works, because it has a public IP"
-      - "It fails, because the server's replies have no route back out of the subnet"
+      - "It fails, because replies have no route out"
       - "AWS removes the public IP automatically"
       - "The security group turns itself off"
     correct: 1

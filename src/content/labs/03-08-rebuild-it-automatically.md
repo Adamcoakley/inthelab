@@ -7,10 +7,12 @@ time: ~25 min
 cost: ~$0.02 an hour while running
 buildsOn: Lab 3.7
 summary: Terminate your server, lose everything you set up by hand, and rebuild it with a user data script instead.
+docs:
+  - title: "Run commands when you launch an EC2 instance with user data"
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html
 draft: false
 questions:
-  - kind: recall
-    q: "When does <b>user data</b> run?"
+  - q: "When does <b>user data</b> run?"
     options:
       - "Every time you SSH in"
       - "Once, on the server's first boot, as root"
@@ -20,21 +22,19 @@ questions:
     hint: "Check the log after you rebooted, if you're curious."
     explain: "User data runs once, the first time the server boots, as the root user. That's why it can install things and set up services without sudo."
 
-  - kind: cause
-    q: "You terminated <code>web-1</code> and everything you set up by hand was gone. Why?"
+  - q: "You terminated <code>web-1</code> and everything you set up by hand was gone. Why?"
     options:
       - "Terminating wipes your security group"
       - "The app was only saved in memory"
-      - "The server's EBS volume was set to delete on termination"
+      - "Its disk was set to delete on termination"
       - "AWS deletes your key pair"
     correct: 2
     hint: "Look at the Storage tab before terminating."
     explain: "The server's main disk is set to Delete on termination by default. Everything you installed lived on that disk, so it went too."
 
-  - kind: predict
-    q: "You launch a server whose user data downloads the app from the internet, into a subnet with no route to the internet. What happens?"
+  - q: "You launch a server whose user data downloads the app from the internet, into a subnet with no route to the internet. What happens?"
     options:
-      - "The server starts, but the download fails, so the website never appears"
+      - "The server starts, but the website never appears"
       - "AWS refuses to launch it"
       - "The app downloads through the local route instead"
       - "It works, because user data uses a special connection"
@@ -108,15 +108,12 @@ Launch a new server, the same way as your first one, with these differences:
 4. Expand **Advanced details**, scroll to the bottom, and paste the script into **User data**.
 5. Choose **Launch instance**.
 
-<div class="callout shot">screenshot: the User data box under Advanced details with the script pasted in<br>save as <code>/images/labs/03-08/user-data-box.png</code></div>
-<!--
 <figure class="screenshot">
   <img
     src="/images/labs/03-08/user-data-box.png"
     alt="The User data box under Advanced details with the script pasted in."
   />
 </figure>
--->
 
 ## Step 4: Open it
 

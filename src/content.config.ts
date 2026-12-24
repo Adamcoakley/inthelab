@@ -11,19 +11,9 @@ const labs = defineCollection({
   }),
 
   schema: z.object({
-    // New roadmap structure:
-    // phase = roadmap phase, e.g. 0
-    // order = position inside that phase, e.g. 1
-    //
-    // Together these produce labels such as:
-    // 0.1, 0.2, 1.1, 2.4, etc.
+    // Phase 3, order 1 is Lab 3.1.
     phase: z.number(),
-    order: z.number().optional(),
-
-    // Temporary support for older labs that still use a single global number.
-    // Once all labs have been migrated to phase + order,
-    // this can be removed and order can become required.
-    number: z.number().optional(),
+    order: z.number(),
 
     title: z.string(),
 
@@ -45,12 +35,6 @@ const labs = defineCollection({
     // Recap questions live in frontmatter so Quiz renders consistently.
     questions: z.array(
       z.object({
-        kind: z.enum([
-          'recall',
-          'cause',
-          'predict',
-        ]),
-
         q: z.string(),
 
         options: z.array(z.string()),
@@ -63,6 +47,9 @@ const labs = defineCollection({
         explain: z.string(),
       })
     ).default([]),
+
+    // Official AWS documentation for this lab, shown under "Go further".
+    docs: z.array(z.object({ title: z.string(), url: z.string().url() })).default([]),
 
     draft: z.boolean().default(false),
   }),

@@ -7,12 +7,18 @@ time: ~25 min
 cost: Free
 buildsOn: Lab 2.2
 summary: Read your VPC's route table, give your subnet its own, and attach an internet gateway.
+docs:
+  - title: "Route table concepts"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/RouteTables.html
+  - title: "Configure route tables"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
+  - title: "Enable internet access for a VPC using an internet gateway"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html
 draft: false
 questions:
-  - kind: recall
-    q: "What does the <code>local</code> route in a VPC route table do?"
+  - q: "What does the <code>local</code> route in a VPC route table do?"
     options:
-      - "Delivers traffic for any address in the VPC, inside the VPC"
+      - "Delivers traffic inside the VPC"
       - "Sends traffic to the internet"
       - "Blocks traffic from outside the VPC"
       - "Sends traffic to your laptop"
@@ -20,22 +26,20 @@ questions:
     hint: "Look at the destination it's paired with."
     explain: "The local route covers the whole VPC range, 10.0.0.0/16. Any traffic to an address in that range is delivered inside the VPC. It's why every subnet in a VPC can reach every other one, and you can't delete it."
 
-  - kind: cause
-    q: "Why give <code>public-a</code> its own route table, instead of adding routes to the main one?"
+  - q: "Why give <code>public-a</code> its own route table, instead of adding routes to the main one?"
     options:
       - "Each subnet must have a different route table"
       - "The main route table can't hold more than one route"
       - "Custom route tables are faster"
-      - "The main route table is used by every subnet you don't associate, so an internet route there would make new subnets public by accident"
+      - "A route in the main one would affect every new subnet"
     correct: 3
     hint: "What happens to a new subnet that you don't associate with anything?"
     explain: "Any subnet without an explicit association falls back to the main route table. Keeping the main one with only the local route means new subnets start out private. You choose which ones get a way out."
 
-  - kind: predict
-    q: "Your internet gateway is attached, but the route table only has the <code>local</code> route. A server in <code>public-a</code> has a public IP. Can you reach it from the internet?"
+  - q: "Your internet gateway is attached, but the route table only has the <code>local</code> route. A server in <code>public-a</code> has a public IP. Can you reach it from the internet?"
     options:
       - "Yes, attaching the gateway is enough"
-      - "No, nothing in the route table sends traffic to the gateway"
+      - "No, no route leads to the gateway"
       - "Yes, because it has a public IP"
       - "Only from inside the same Region"
     correct: 1

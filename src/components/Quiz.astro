@@ -3,29 +3,39 @@
 // Behaviour: pick an answer -> if wrong, show a hint and let them retry ->
 // after a second wrong try (or on correct), reveal the full explanation.
 const { questions = [] } = Astro.props;
-const kindLabel = { recall: 'Recall', cause: 'Cause & effect', predict: 'Predict' };
+// Options are shown in a mixed but fixed order, so the right answer isn't usually in the same place.
+// data-i keeps each option's position in the frontmatter, which is what `correct` refers to.
+const mixed = (item) => {
+  let seed = [...item.q].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
+  const next = () => ((seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 1013904223) >>> 0) / 2 ** 32);
+  const list = item.options.map((opt, oi) => ({ opt, oi }));
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+};
 ---
 {questions.length > 0 && (
   <section class="quiz">
-    <h2 class="quiz-title">Check yourself</h2>
-    <p class="quiz-sub">Three quick questions on what you just did. Wrong answers give a hint first, then explain.</p>
+    <h2 class="quiz-title" id="check-yourself">Check yourself</h2>
+    <p class="quiz-sub">{questions.length === 1 ? "One quick question" : `${questions.length} quick questions`} on what you just did. A wrong answer gives you a hint first, then the explanation.</p>
 
     {questions.map((item, qi) => (
-      <div class="q" data-correct={item.correct} data-tries="0">
-        <div class="q-head">
-          <span class={`q-kind k-${item.kind}`}>{kindLabel[item.kind]}</span>
-          <span class="q-num mono">Q{qi + 1}</span>
-        </div>
-        <p class="q-text" set:html={item.q} />
+      <div class="q" role="group" aria-labelledby={`q${qi}-text`} data-correct={item.correct} data-tries="0">
+        <p class="q-num">Question {qi + 1} of {questions.length}</p>
+        <p class="q-text" id={`q${qi}-text`} set:html={item.q} />
         <div class="q-options">
-          {item.options.map((opt, oi) => (
-            <button class="q-opt" data-i={oi} set:html={opt} />
+          {mixed(item).map(({ opt, oi }) => (
+            <button type="button" class="q-opt" data-i={oi} set:html={opt} />
           ))}
         </div>
+        <div class="q-live" aria-live="polite">
         <div class="q-hint" hidden><b>Hint:</b> <span set:html={item.hint} /></div>
         <div class="q-explain" hidden>
           <div class="q-verdict"></div>
           <p set:html={item.explain} />
+        </div>
         </div>
       </div>
     ))}
@@ -35,28 +45,27 @@ const kindLabel = { recall: 'Recall', cause: 'Cause & effect', predict: 'Predict
 <style>
 .quiz{margin:44px 0 0;padding-top:28px;border-top:1px solid var(--line)}
 .quiz-title{font-size:22px;margin-bottom:6px}
-.quiz-sub{color:var(--ink-dim);font-size:14.5px;margin-bottom:22px}
+.quiz-sub{color:var(--ink-dim);font-size:16px;margin-bottom:22px}
 .q{background:var(--canvas-2);border:1px solid var(--line);border-radius:var(--rad);padding:20px;margin-bottom:14px;box-shadow:var(--sh-sm)}
-.q-head{display:flex;align-items:center;gap:10px;margin-bottom:11px}
-.q-kind{font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:3px 8px;border-radius:6px;background:var(--panel-2);color:var(--ink-dim)}
-.k-recall{background:var(--accent-soft);color:var(--accent)}
-.k-cause{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
-.k-predict{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
-.q-num{margin-left:auto;font-size:11px;color:var(--ink-faint)}
-.q-text{font-size:15.5px;font-weight:500;margin-bottom:14px;line-height:1.5}
+.q-num{font-size:14px;color:var(--ink-faint);margin-bottom:6px}
+.q-text{font-size:17px;font-weight:600;margin-bottom:14px;line-height:1.5}
 .q-options{display:flex;flex-direction:column;gap:8px}
-.q-opt{text-align:left;background:var(--canvas);border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);cursor:pointer;transition:.13s}
-[data-theme="dark"] .q-opt{background:var(--panel)}
+.q-opt{text-align:left;background:var(--canvas);border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-family:inherit;font-size:16px;color:var(--ink);cursor:pointer;transition:.13s}
+:global([data-theme="dark"]) .q-opt{background:var(--panel)}
 .q-opt:hover:not(:disabled){border-color:var(--accent)}
 .q-opt:disabled{cursor:default}
 .q-opt.correct{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
-.q-opt.wrong{border-color:var(--cost);background:color-mix(in srgb,var(--cost) 8%,transparent)}
-.q-hint{margin-top:12px;background:color-mix(in srgb,var(--amber) 9%,transparent);border:1px solid color-mix(in srgb,var(--amber) 28%,transparent);border-radius:9px;padding:11px 14px;font-size:13.5px;color:var(--ink-dim)}
+.q-opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.q-hint{margin-top:12px;background:color-mix(in srgb,var(--amber) 9%,transparent);border:1px solid color-mix(in srgb,var(--amber) 28%,transparent);border-radius:9px;padding:11px 14px;font-size:15.5px;color:var(--ink-dim)}
 .q-hint b{color:var(--amber)}
-.q-explain{margin-top:12px;background:var(--panel);border:1px solid var(--line-2);border-radius:9px;padding:13px 15px;font-size:13.5px;color:var(--ink-dim);line-height:1.55}
+.q-explain{margin-top:12px;background:var(--panel);border:1px solid var(--line-2);border-radius:9px;padding:13px 15px;font-size:15.5px;color:var(--ink-dim);line-height:1.55}
 .q-verdict{font-weight:600;margin-bottom:5px}
 .q-verdict.right{color:var(--ok)}
-.q-verdict.revealed{color:var(--cost)}
+.q-verdict.revealed{color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){
+  .q-hint:not([hidden]),.q-explain:not([hidden]){animation:q-in .22s ease-out}
+}
+@keyframes q-in{from{opacity:0;transform:translateY(-6px)}}
 </style>
 
 <script>
@@ -74,6 +83,7 @@ const kindLabel = { recall: 'Recall', cause: 'Cause & effect', predict: 'Predict
 
         if (i === correct) {
           opt.classList.add('correct');
+          opt.setAttribute('aria-label', opt.textContent + ' (correct)');
           opts.forEach((o) => (o.disabled = true));
           hintEl?.setAttribute('hidden', '');
           verdict.textContent = 'Correct';
@@ -86,6 +96,7 @@ const kindLabel = { recall: 'Recall', cause: 'Cause & effect', predict: 'Predict
         tries += 1;
         q.dataset.tries = String(tries);
         opt.classList.add('wrong');
+        opt.setAttribute('aria-label', opt.textContent + ' (wrong)');
         opt.disabled = true;
 
         if (tries === 1) {

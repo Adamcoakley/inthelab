@@ -1,0 +1,159 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: inthelab.ie - every alert about the live site, sent to one email address
+
+# Create it in us-east-1, after the site stack and before the pipeline stack.
+# CloudFront sends its metrics to us-east-1, so its alarms have to be there.
+#
+# To add an alert: add an alarm below with AlarmActions: [!Ref Alerts], or an EventBridge rule
+# with the topic as its target. Nothing here can change the site itself.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Where alerts go. AWS sends an email with a link you have to choose first
+    AllowedPattern: "[^@ ]+@[^@ ]+[.][^@ ]+"
+  SiteStack:
+    Type: String
+    Default: inthelab-site
+    Description: Name of the stack made from site.yaml
+  PipelineName:
+    Type: String
+    Default: inthelab-pipeline
+    Description: Name of the stack made from pipeline.yaml. It doesn't have to exist yet
+  DomainName:
+    Type: String
+    Default: inthelab.ie
+  UptimeCheck:
+    Type: String
+    Default: "no"
+    AllowedValues: ["yes", "no"]
+    Description: Checks the site from outside every 30 seconds. Costs a dollar or two a month
+
+Conditions:
+  CheckUptime: !Equals [!Ref UptimeCheck, "yes"]
+
+Resources:
+
+  # ---------- where alerts go ----------
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Ref AWS::StackName
+      Subscription:
+        - { Protocol: email, Endpoint: !Ref AlertEmail }
+
+  # Who may send to it: this account's alarms, and EventBridge, which reports failed deploys.
+  # EventBridge doesn't support conditions here.
+  AlertsPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref Alerts]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: Alarms
+            Effect: Allow
+            Principal: { Service: cloudwatch.amazonaws.com }
+            Action: sns:Publish
+            Resource: !Ref Alerts
+            Condition:
+              StringEquals: { "aws:SourceAccount": !Ref AWS::AccountId }
+          - Sid: FailedDeploys
+            Effect: Allow
+            Principal: { Service: events.amazonaws.com }
+            Action: sns:Publish
+            Resource: !Ref Alerts
+
+  # ---------- the site ----------
+  ErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-errors"
+      AlarmDescription: More than 5% of requests are failing with a 5xx error. Look at the bucket, its policy, and the last deploy.
+      Namespace: AWS/CloudFront
+      MetricName: 5xxErrorRate
+      Dimensions:
+        - { Name: DistributionId, Value: { "Fn::ImportValue": !Sub "${SiteStack}-DistributionId" } }
+        - { Name: Region, Value: Global }
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
+
+  TrafficAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-busy-day"
+      AlarmDescription: Over 100,000 requests in a day. The Free plan allows 1 million a month. Good news, or a bot.
+      Namespace: AWS/CloudFront
+      MetricName: Requests
+      Dimensions:
+        - { Name: DistributionId, Value: { "Fn::ImportValue": !Sub "${SiteStack}-DistributionId" } }
+        - { Name: Region, Value: Global }
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 1
+      Threshold: 100000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  # The alarms above only see requests that arrive. This one notices when nothing can.
+  Uptime:
+    Type: AWS::Route53::HealthCheck
+    Condition: CheckUptime
+    Properties:
+      HealthCheckConfig:
+        Type: HTTPS
+        FullyQualifiedDomainName: !Ref DomainName
+        ResourcePath: /roadmap
+        RequestInterval: 30
+        FailureThreshold: 3
+        EnableSNI: true
+
+  UptimeAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: CheckUptime
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-down"
+      AlarmDescription: The site can't be reached from outside AWS.
+      Namespace: AWS/Route53
+      MetricName: HealthCheckStatus
+      Dimensions:
+        - { Name: HealthCheckId, Value: !Ref Uptime }
+      Statistic: Minimum
+      Period: 60
+      EvaluationPeriods: 3
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
+
+  # ---------- deploys ----------
+  DeployFailed:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Emails you when a deploy fails
+      EventPattern:
+        source: [aws.codepipeline]
+        detail-type: [CodePipeline Pipeline Execution State Change]
+        detail:
+          pipeline: [!Ref PipelineName]
+          state: [FAILED]
+      Targets:
+        - Id: email
+          Arn: !Ref Alerts
+          InputTransformer:
+            InputPathsMap: { time: $.time }
+            InputTemplate: !Sub '"The ${DomainName} deploy failed at <time>. See what happened: https://${AWS::Region}.console.aws.amazon.com/codesuite/codepipeline/pipelines/${PipelineName}/view?region=${AWS::Region}"'
+
+Outputs:
+  AlertsTopic:
+    Description: Send new alerts here
+    Value: !Ref Alerts
+    Export: { Name: !Sub "${AWS::StackName}-Topic" }

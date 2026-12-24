@@ -7,34 +7,36 @@ time: ~15 min
 cost: ~$0.02 an hour while running
 buildsOn: Lab 3.1
 summary: Add the route that makes a subnet public, and find out why that still isn't enough.
+docs:
+  - title: "Configuration for internet access"
+    url: https://docs.aws.amazon.com/en_us/vpc/latest/userguide/vpc-igw-internet-access.html
+  - title: "Configure route tables"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
 draft: false
 questions:
-  - kind: recall
-    q: "What makes a subnet <b>public</b> in AWS?"
+  - q: "What makes a subnet <b>public</b> in AWS?"
     options:
       - "A setting on the subnet called Public"
-      - "Its route table has a 0.0.0.0/0 route to an internet gateway"
+      - "A route from it to an internet gateway"
       - "Having a server with a public IP inside it"
       - "Having \"public\" in its name"
     correct: 1
     hint: "What did you change in this lab?"
     explain: "A public subnet isn't a special type of resource. It's a subnet whose route table sends 0.0.0.0/0 to an internet gateway. That one route is the whole difference."
 
-  - kind: cause
-    q: "Your route table has <code>10.0.0.0/16 → local</code> and <code>0.0.0.0/0 → igw</code>. Why does traffic to <code>10.0.2.15</code> stay inside the VPC?"
+  - q: "Your route table has <code>10.0.0.0/16 → local</code> and <code>0.0.0.0/0 → igw</code>. Why does traffic to <code>10.0.2.15</code> stay inside the VPC?"
     options:
       - "The internet gateway rejects private addresses"
       - "Routes are checked from top to bottom"
-      - "The most specific matching route wins, and /16 is more specific than /0"
+      - "The most specific matching route wins"
       - "Private addresses can't use routes"
     correct: 2
     hint: "Both routes match. Which one is picked?"
     explain: "10.0.2.15 matches both routes. The /16 is the smaller, more specific range, so it wins and the traffic stays local. Only traffic that matches nothing else uses 0.0.0.0/0."
 
-  - kind: predict
-    q: "Later, while you're connected over SSH, someone deletes the <code>0.0.0.0/0</code> route. What happens?"
+  - q: "Later, while you're connected over SSH, someone deletes the <code>0.0.0.0/0</code> route. What happens?"
     options:
-      - "Your session freezes, because the server's replies have no route back to you"
+      - "Your session freezes, with no way for replies back"
       - "Nothing, because you're already connected"
       - "The server shuts down"
       - "SSH switches to the private IP automatically"
@@ -49,7 +51,7 @@ questions:
 
 ## A public subnet is just a route
 
-In AWS, there's no setting that makes a subnet public. A **public subnet** is simply a subnet whose route table sends internet traffic to an internet gateway:
+In AWS, there's no setting that makes a subnet public. A **public subnet** is just a subnet whose route table sends internet traffic to an internet gateway:
 
 - `0.0.0.0/0` → internet gateway
 

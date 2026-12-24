@@ -7,10 +7,14 @@ time: ~20 min
 cost: ~$0.02 an hour while running
 buildsOn: Lab 3.2
 summary: Open the security group to SSH from your IP only, and log in to your server for the first time.
+docs:
+  - title: "Security group rules"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html
+  - title: "Troubleshoot issues connecting to your Amazon EC2 Linux instance"
+    url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/TroubleshootingInstancesConnecting.html
 draft: false
 questions:
-  - kind: recall
-    q: "A security group rule has the source <code>86.44.12.7/32</code>. What does it allow?"
+  - q: "A security group rule has the source <code>86.44.12.7/32</code>. What does it allow?"
     options:
       - "Every address starting with 86.44"
       - "32 different addresses"
@@ -20,21 +24,19 @@ questions:
     hint: "How many bits are left for devices in a /32?"
     explain: "A /32 uses all 32 bits for the network, leaving none for devices. So it matches exactly one address. That's what My IP creates."
 
-  - kind: cause
-    q: "You allowed SSH from <b>My IP</b> at home. At a café, SSH times out. Why?"
+  - q: "You allowed SSH from <b>My IP</b> at home. At a café, SSH times out. Why?"
     options:
       - "SSH doesn't work on public Wi-Fi"
-      - "The café's network has a different public IP, which the rule doesn't allow"
+      - "The café's public IP isn't the one you allowed"
       - "The key file only works on your home network"
       - "AWS blocks connections from cafés"
     correct: 1
     hint: "Which address did My IP fill in?"
     explain: "My IP filled in your home's public IP. At the café, your traffic comes from the café's public IP instead, so the rule doesn't match and the security group drops it. Update the rule to your new IP."
 
-  - kind: predict
-    q: "Your security group has an inbound SSH rule, and you never touched the outbound rules. Will the server's replies reach you?"
+  - q: "Your security group has an inbound SSH rule, and you never touched the outbound rules. Will the server's replies reach you?"
     options:
-      - "Yes, security groups remember the connection and let the replies out"
+      - "Yes, security groups remember the connection"
       - "No, you need an outbound rule for port 22"
       - "Only if the server has a second security group"
       - "No, replies need an inbound rule on your laptop"

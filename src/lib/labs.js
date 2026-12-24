@@ -1,19 +1,15 @@
 import { getCollection } from 'astro:content';
 import { phases } from '../data/phases.js';
 
-// Position of a lab inside its phase. New labs use `order`; older ones use `number`.
-const position = (lab) => lab.data.order ?? lab.data.number ?? 0;
-
 // All published labs, sorted 0.1, 0.2 ... 0.5, 1.1, 1.2 ... and so on.
 export async function getOrderedLabs() {
   const labs = await getCollection('labs', ({ data }) => !data.draft);
-  return labs.sort((a, b) => a.data.phase - b.data.phase || position(a) - position(b));
+  return labs.sort((a, b) => a.data.phase - b.data.phase || a.data.order - b.data.order);
 }
 
 // The label shown next to a lab, e.g. "1.3".
 export function labLabel(lab) {
-  if (lab.data.order !== undefined) return `${lab.data.phase}.${lab.data.order}`;
-  return String(lab.data.number ?? '');
+  return `${lab.data.phase}.${lab.data.order}`;
 }
 
 // Where the "next" button on a lab page should go.
@@ -44,4 +40,11 @@ export function getNext(lab, orderedLabs) {
       ? `Next phase: ${nextPhase.title}`
       : `Next phase: ${nextPhase.title} (coming soon)`,
   };
+}
+
+// Where the "previous" link on a lab page goes: the lab before this one, across phases too.
+export function getPrev(lab, orderedLabs) {
+  const i = orderedLabs.findIndex((l) => l.id === lab.id);
+  const prev = i > 0 ? orderedLabs[i - 1] : null;
+  return prev ? { href: `/labs/${prev.id}`, text: `${labLabel(prev)} ${prev.data.title}` } : null;
 }
