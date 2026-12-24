@@ -63,7 +63,7 @@ const labs = questions.map(({ lab }) => ({ href: `/labs/${lab.id}`, text: `Lab $
 
   <style>
     .check{padding-top:56px;padding-bottom:72px}
-    .check > *{max-width:712px}
+    .check > :global(*){max-width:712px}
     .check h1{font-size:clamp(32px,4.8vw,48px);margin-bottom:14px;text-wrap:balance}
     .lede{font-size:18px;color:var(--ink-body);line-height:1.6}
     .result{margin-top:28px;padding:24px;border:1px solid var(--line);border-radius:var(--rad-lg);background:var(--panel);scroll-margin:88px 0 24px}

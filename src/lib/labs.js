@@ -47,7 +47,7 @@ export function getNext(lab, orderedLabs) {
 export function getPrev(lab, orderedLabs) {
   const i = orderedLabs.findIndex((l) => l.id === lab.id);
   const prev = i > 0 ? orderedLabs[i - 1] : null;
-  return prev ? { href: `/labs/${prev.id}`, label: labLabel(prev), text: `${labLabel(prev)} ${prev.data.title}` } : null;
+  return prev ? { href: `/labs/${prev.id}`, label: labLabel(prev), title: prev.data.title, text: `${labLabel(prev)} ${prev.data.title}` } : null;
 }
 
 // A question from another lab's "Check yourself". ['0.4', 3] is the third question in Lab 0.4.
