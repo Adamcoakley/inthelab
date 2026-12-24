@@ -4,7 +4,8 @@ order: 2
 title: Servers nobody has to launch
 type: lab
 time: ~40 min
-cost: ~$0.06 an hour with the load balancer and two servers running
+cost: ~$0.06/hour
+costNote: "For the load balancer and two servers."
 buildsOn: Lab 7.1
 summary: Create an Auto Scaling group that keeps two app servers running across both zones, registers them with the load balancer, and replaces the servers you built by hand.
 docs:

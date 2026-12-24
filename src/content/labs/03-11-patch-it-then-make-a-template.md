@@ -3,8 +3,9 @@ phase: 3
 order: 11
 title: Patch it, then make a template
 type: lab
-time: ~35 min
-cost: ~$0.02 an hour while running
+time: ~45 min
+cost: ~$0.04/hour
+costNote: "While both servers are running, near the end. ~$0.02/hour before that."
 buildsOn: Lab 3.10
 summary: Install updates on your server, turn it into an AMI, and launch an identical copy from it.
 docs:
@@ -136,11 +137,41 @@ Both get you a server that's ready without logging in. They make a different tra
 
 Real teams often combine them: an AMI with the slow, stable parts, and a little user data for the rest. Keep that "needs nothing from the internet" in mind for Phase 4.
 
+## Build one from memory
+
+This is the last lab with this kind of server, so check that you could do it on your own. Launch one more, without looking back. It takes about ten minutes and costs less than a cent.
+
+It should:
+
+1. Be called `{{ns}}-web-4`, and start from the plain **Amazon Linux** image, not your AMI
+2. Show the website at its public IP, without you ever logging in
+3. Have `{{ns}}-web-role`
+
+<details class="hint"><summary>Hint: how does the app get on there?</summary>
+
+With a script that runs on first boot: user data, from Lab 3.8. You can [download the script](/files/user-data.sh).
+
+</details>
+
+<details class="hint"><summary>Hint: the page doesn't load</summary>
+
+Give it a minute first. Then check the stops in order: does it have a public IP, is it in `{{ns}}-public-a`, and is it using `{{ns}}-web-sg`? If all three are right, look at whether the script went into **User data**.
+
+</details>
+
+<details class="hint"><summary>Hint: where does the role go?</summary>
+
+Under **Advanced details** when you launch, as the **IAM instance profile**. Or add it afterwards, the way you did in Lab 3.9.
+
+</details>
+
+If it works, you've just done most of Phase 3 without instructions.
+
 ## Clean up Phase 3
 
-Servers cost money while they run, so delete both of them:
+Servers cost money while they run, so delete all of them:
 
-1. In **Instances**, select `{{ns}}-web-2` and `{{ns}}-web-3`.
+1. In **Instances**, select `{{ns}}-web-2`, `{{ns}}-web-3` and `{{ns}}-web-4`.
 2. Choose **Instance state**, then **Terminate (delete) instance**, and confirm.
 
 Keep everything else. Most of it is free, and you'll use it in Phase 4:

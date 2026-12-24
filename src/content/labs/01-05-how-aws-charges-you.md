@@ -69,7 +69,7 @@ These are charged differently:
 - **Stop a server:** it's turned off. You aren't charged for compute time, but its disk still exists and is still billed.
 - **Terminate a server:** the server is deleted permanently. Its main disk is normally deleted with it.
 
-Other services mostly just say **delete**. Each lab tells you what to delete at the end and what to keep for the next one.
+Other services mostly just say **delete**. A lab that leaves something running ends by telling you what to stop, what to delete and what to keep.
 
 ## Checking your spending
 
@@ -95,13 +95,13 @@ Nothing here needs more than your Free plan credits, as long as you clean up. Ro
 | A load balancer | $0.03 an hour | Phase 6 |
 | A small database | $0.02 an hour | Phase 7 |
 
-An evening on any of these costs well under a dollar. Left running for a month, the same load balancer, database and NAT gateway would come to about $80. **Forgetting is what costs money, not learning.** Every lab shows its cost before you start and tells you what to delete at the end.
+An evening on any of these costs well under a dollar. Left running for a month, the same load balancer, database and NAT gateway would come to about $80. **Forgetting is what costs money, not learning.** Every lab shows its cost before you start, and says what to switch off at the end.
 
 Lost track of what's running? The [clean-up checklist](/reference#clean-up) lists everything the course creates, in the order to delete it.
 
 ## Names and tags
 
-Everything you create in this course should be created with your name first, like `{{ns}}-vpc` or `{{ns}}-web-1`, so it's easy to tell what each resource is.
+Everything you create in this course has a name that starts with `{{ns}}-`, like `{{ns}}-vpc` or `{{ns}}-web-1`. That makes it easy to tell what came from the course. To find it all again, type `{{ns}}-` into the search box above any list in the console.
 
 AWS resources can have tags: simple key-value labels that help you organise and identify them.
 

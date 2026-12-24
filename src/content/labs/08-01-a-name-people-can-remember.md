@@ -4,7 +4,8 @@ order: 1
 title: A name people can remember
 type: lab
 time: ~35 min
-cost: Free if you delete the hosted zone within 12 hours (otherwise $0.50 a month). No domain to buy. The load balancer and servers are ~$0.06 an hour
+cost: ~$0.06/hour
+costNote: "For the load balancer and servers. The hosted zone is free if you delete it within 12 hours, otherwise $0.50 a month. No domain to buy."
 buildsOn: Lab 7.5
 summary: Give your load balancer a name with Route 53, using a made-up domain that costs nothing, and find out why the rest of the internet can't see it.
 docs:

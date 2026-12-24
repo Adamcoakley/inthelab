@@ -4,7 +4,7 @@ order: 5
 title: A second firewall
 type: lab
 time: ~25 min
-cost: ~$0.02 an hour while running
+cost: ~$0.02/hour
 buildsOn: Lab 3.4
 summary: Break your website with a network ACL, and see what it means for a firewall to be stateless.
 docs:
@@ -153,11 +153,19 @@ So you'll go back to the default:
 
 Reload the page to check it still works. If SSH froze earlier, reconnect.
 
+## Keep or delete
+
+Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, stop it:
+
+1. In the EC2 console, choose **Instances** and select `{{ns}}-web-1`.
+2. Choose **Instance state**, then **Stop instance**, and confirm.
+3. Wait until its state says **Stopped**.
+
+You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect.
+
 ## Summary
 
 - A network ACL guards a subnet; a security group guards a server. Traffic must get through both.
 - Network ACLs are stateless, so replies need their own outbound rule.
 - Replies go to ephemeral ports, which is why outbound rules allow `1024-65535`.
 - Your subnet is back on the default network ACL, which allows everything.
-
-Keep the server for the next lab. If you're taking a break, stop it.

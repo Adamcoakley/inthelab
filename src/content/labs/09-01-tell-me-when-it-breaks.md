@@ -4,7 +4,8 @@ order: 1
 title: Tell me when it breaks
 type: lab
 time: ~40 min
-cost: ~$0.06 an hour for the load balancer and two servers. The alarm and emails are free at this size
+cost: ~$0.06/hour
+costNote: "For the load balancer and two servers. The alarm and emails are free at this size."
 buildsOn: Lab 7.4
 summary: Read your load balancer's graphs, create an alarm that emails you, then break the site and see what the graphs can and can't tell you.
 docs:

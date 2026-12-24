@@ -4,7 +4,8 @@ order: 1
 title: Write it down once
 type: lab
 time: ~40 min
-cost: Free. A VPC, subnets and route tables cost nothing, and neither does CloudFormation
+cost: Free
+costNote: "A VPC, subnets and route tables cost nothing, and neither does CloudFormation."
 buildsOn: Lab 9.4
 summary: Describe a network in a text file, let CloudFormation build it, watch it fail and clean up after itself, then build a whole VPC in under a minute.
 docs:

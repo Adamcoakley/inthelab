@@ -4,7 +4,7 @@ order: 3
 title: Why can't I connect?
 type: lab
 time: ~20 min
-cost: ~$0.02 an hour while running
+cost: ~$0.02/hour
 buildsOn: Lab 3.2
 summary: Open the security group to SSH from your IP only, and log in to your server for the first time.
 docs:
@@ -100,8 +100,12 @@ ssh -i ~/Downloads/{{ns}}-key.pem ec2-user@PUBLIC_IP
 ssh -i $HOME\Downloads\{{ns}}-key.pem ec2-user@PUBLIC_IP
 ```
 
+<div class="callout why"><b>Windows says the key is unprotected?</b> You reached the server, so the network is right. SSH just won't use a key file that other people on your computer could read. Run this in PowerShell, then connect again:<br><code>icacls $HOME\Downloads\{{ns}}-key.pem /inheritance:r /grant:r "$($env:USERNAME):(R)"</code></div>
+
 </div>
 </div>
+
+<div class="callout why"><b>It says "Could not resolve hostname"?</b> <code>PUBLIC_IP</code> is still in the command. Replace it with your server's public IP address.</div>
 
 The first time, SSH asks whether you trust this server:
 
@@ -144,11 +148,19 @@ exit
 
 <div class="callout break"><b>SSH stopped working on another day?</b> Your home's public IP can change, and the rule only allows the old one. Edit the rule and choose <b>My IP</b> again.</div>
 
+## Keep or delete
+
+Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, stop it:
+
+1. In the EC2 console, choose **Instances** and select `{{ns}}-web-1`.
+2. Choose **Instance state**, then **Stop instance**, and confirm.
+3. Wait until its state says **Stopped**.
+
+You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect.
+
 ## Summary
 
 - A security group blocks all inbound traffic unless a rule allows it.
 - Your rule allows SSH only from your IP, a single address written as `/32`.
 - Security groups are stateful, so replies get out without an outbound rule.
 - You've logged in to your server for the first time.
-
-Keep the server for the next lab. If you're taking a break, stop it.

@@ -1,15 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { applyTokens } from '../src/lib/personalize.js';
+import { createHash } from 'node:crypto';
+import { withNames, toSlug } from '../src/lib/names.js';
+import { warmups } from '../src/data/warmups.js';
 
 const dir = 'src/content/labs/';
 const labs = readdirSync(dir).map((f) => [f, readFileSync(dir + f, 'utf8')]);
 
-test("a learner's name can't run as code", () => {
-  const out = applyTokens('Hi {{name}}, make {{ns}}-vpc', '<img src=x onerror=alert(1)>');
-  assert.doesNotMatch(out, /<img/);
-  assert.match(applyTokens('{{ns}}-vpc', 'Adam'), /^adam-vpc$/);
+const field = (text, name) => (text.match(new RegExp(`^${name}: (.*)$`, 'm')) || [])[1];
+
+test('every name starts with the course prefix, and stays plain inside a tag', () => {
+  assert.equal(withNames('<p>{{ns}}-vpc</p>'), '<p><span data-ns>inthelab</span>-vpc</p>');
+  assert.equal(withNames('<img alt="{{ns}}-vpc">'), '<img alt="inthelab-vpc">');
+});
+test("a name saved by an earlier visitor can't run as code, and is safe for AWS", () => {
+  assert.equal(toSlug('Adam'), 'adam');
+  assert.match(toSlug('<img src=x onerror=alert(1)>'), /^[a-z0-9-]+$/);
+  assert.equal(toSlug('  '), 'inthelab');
+});
+test('the checksum in the labs matches the file people download', () => {
+  const sum = createHash('sha256').update(readFileSync('public/files/hello-server.py')).digest('hex');
+  const places = ['public/files/user-data.sh', dir + '03-04-put-a-website-on-it.md', dir + '03-08-rebuild-it-automatically.md'];
+  for (const file of places) assert.ok(readFileSync(file, 'utf8').includes(`${sum}  /opt/hello/hello-server.py`), `${file} has an old checksum. The file is now ${sum}`);
+});
+test('type, time and cost fit on one line on a phone', () => {
+  const types = { lab: 'Hands-on lab', concept: 'Concept', challenge: 'Challenge' };
+  for (const [f, text] of labs) {
+    const line = `${types[field(text, 'type')]} · ${field(text, 'time')} · ${field(text, 'cost')}`;
+    assert.ok(line.length <= 40, `${f}: "${line}" is too long. Put the detail in costNote`);
+  }
+});
+test('a lab that costs money by the hour says what to switch off', () => {
+  for (const [f, text] of labs) if (field(text, 'cost').includes('/hour')) assert.match(text, /^## (Step \d+: )?(Keep or delete|Clean up|Delete)/m, f);
+});
+test('warm-up questions come from earlier phases', () => {
+  for (const [phase, picks] of Object.entries(warmups)) for (const [label] of picks) assert.ok(Number(label.split('.')[0]) < Number(phase), `Phase ${phase} asks about Lab ${label}`);
 });
 test('lab numbers mentioned in the text exist', () => {
   const real = new Set(labs.map(([f]) => f.split('-').slice(0, 2).map(Number).join('.')));

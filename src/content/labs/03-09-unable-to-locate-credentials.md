@@ -4,7 +4,7 @@ order: 9
 title: Unable to locate credentials
 type: lab
 time: ~25 min
-cost: ~$0.02 an hour while running
+cost: ~$0.02/hour
 buildsOn: Lab 3.8
 summary: Give your server permission to use AWS with an IAM role, without putting any keys on it.
 docs:
@@ -92,7 +92,7 @@ A **role** is a set of permissions that something uses temporarily, with no pass
 2. **Trusted entity type:** **AWS service**
 3. **Service or use case:** **EC2**, then under **Use case** leave **EC2** selected. This says who's allowed to use the role: EC2 instances.
 4. Choose **Next**.
-5. Search for `AmazonEC2ReadOnlyAccess` and tick it. This lets the server look at EC2, and nothing else.
+5. Search for `AmazonEC2ReadOnlyAccess` and tick it. This lets the server look at EC2 and the services that work with it, like load balancers and Auto Scaling. It can't change any of them.
 6. Choose **Next**.
 7. **Role name:** `{{ns}}-web-role`
 8. Choose **Create role**.
@@ -161,11 +161,19 @@ curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta
 
 The first line gets a short-lived token to talk to the metadata service. The second asks for the role's credentials and only shows when they expire. Run it again in an hour and the time will have moved on, because AWS swapped in new ones.
 
+## Keep or delete
+
+Keep `{{ns}}-web-2` for the next lab. If you're stopping for the day, stop it:
+
+1. In the EC2 console, choose **Instances** and select `{{ns}}-web-2`.
+2. Choose **Instance state**, then **Stop instance**, and confirm.
+3. Wait until its state says **Stopped**.
+
+You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect. The role is free, and stays attached.
+
 ## Summary
 
 - A server has no AWS permissions until you give it an identity.
 - An IAM role gives it temporary credentials, with nothing saved on its disk.
-- `{{ns}}-web-role` lets the server read EC2 information, and nothing else.
+- `{{ns}}-web-role` lets the server look at EC2 and the services around it, but not change them. It has no access to S3.
 - Never use `aws configure` with access keys on a server.
-
-Keep `{{ns}}-web-2` for the next lab.

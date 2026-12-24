@@ -4,7 +4,7 @@
 <text x="60" y="220" class="f-sub mono" font-size="9.0" font-weight="400" text-anchor="start">day 1</text>
 <text x="620" y="220" class="f-sub mono" font-size="9.0" font-weight="400" text-anchor="end">day 30</text>
 <path d="M60 96 L620 96" class="s-you" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
-<text x="612" y="88" class="f-you mono" font-size="9.9" font-weight="500" text-anchor="end">your budget: $10</text>
+<text x="612" y="88" class="f-you mono" font-size="9.9" font-weight="500" text-anchor="end">your budget: $5</text>
 <path d="M60 196 C 220 194, 280 170, 340 96 S 500 44, 620 36" class="s-ink" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="612" y="28" class="f-ink mono" font-size="9.9" font-weight="500" text-anchor="end">what you're spending</text>
 <circle cx="340" cy="96" r="7" class="f-bad"/>

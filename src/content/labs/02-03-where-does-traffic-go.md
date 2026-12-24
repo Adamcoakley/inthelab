@@ -3,7 +3,7 @@ phase: 2
 order: 3
 title: Where does traffic go?
 type: lab
-time: ~25 min
+time: ~35 min
 cost: Free
 buildsOn: Lab 2.2
 summary: Read your VPC's route table, give your subnet its own, and attach an internet gateway.
@@ -140,6 +140,35 @@ No. Your VPC has a door, but no route leads to it.
 
 Traffic only goes to the internet gateway if a route sends it there. Right now, the only route is `local`. In Phase 3, you'll put a real server in this subnet and see exactly what that means.
 
+## Build it again, from memory
+
+Following steps is one thing. Doing it without them is what makes it stick. Build a second, throwaway copy of this network, without scrolling up. It's free, and takes about ten minutes.
+
+1. A VPC called `{{ns}}-again-vpc`, with the range `10.9.0.0/16`
+2. A subnet in it, `10.9.1.0/24`, in `eu-west-1a`
+3. A route table of its own for that subnet
+4. An internet gateway, attached to the VPC
+
+<details class="hint"><summary>Hint: where do I start?</summary>
+
+Everything is in the VPC console, and the order above works. A subnet needs a VPC to live in, so the VPC comes first.
+
+</details>
+
+<details class="hint"><summary>Hint: my subnet still uses the main route table</summary>
+
+Making a route table doesn't connect it to anything. Open the new one, find **Subnet associations**, and tick your subnet.
+
+</details>
+
+<details class="hint"><summary>How do I check it?</summary>
+
+In **Your VPCs**, select `{{ns}}-again-vpc` and open the **Resource map** tab. Your subnet should lead to the route table you made, and the internet gateway should be on the right. If you can say why nothing reaches that gateway yet, you've got it.
+
+</details>
+
+Then delete it: select `{{ns}}-again-vpc`, choose **Actions**, then **Delete VPC**. That deletes everything inside it too. Read the name before you confirm, because you need `{{ns}}-vpc` for Phase 3.
+
 ## Summary
 
 - Every subnet uses a route table. If you don't choose one, it uses the main route table.
@@ -147,4 +176,4 @@ Traffic only goes to the internet gateway if a route sends it there. Right now, 
 - `public-a` now uses `{{ns}}-public-rt`, and the main route table stays closed.
 - Your VPC has an internet gateway attached, but nothing routes to it yet.
 
-That's the network built: a VPC, a subnet, a route table and an internet gateway. All of them are free, so keep everything for Phase 3.
+That's the network built: a VPC, a subnet, a route table and an internet gateway. All of them are free, so keep everything in `{{ns}}-vpc` for Phase 3.

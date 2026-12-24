@@ -1,20 +1,20 @@
 ---
 import { render } from 'astro:content';
 import Lab from '../../layouts/Lab.astro';
-import { getOrderedLabs, getNext, getPrev } from '../../lib/labs.js';
+import { getOrderedLabs, getNext, getPrev, getWarmup } from '../../lib/labs.js';
 
 // One page per lab file. Astro builds these all to static HTML at build time.
 export async function getStaticPaths() {
   const labs = await getOrderedLabs();
   return labs.map((lab) => ({
     params: { slug: lab.id },
-    props: { lab, next: getNext(lab, labs), prev: getPrev(lab, labs) },
+    props: { lab, next: getNext(lab, labs), prev: getPrev(lab, labs), warmup: getWarmup(lab, labs) },
   }));
 }
 
-const { lab, next, prev } = Astro.props;
+const { lab, next, prev, warmup } = Astro.props;
 const { Content, headings } = await render(lab);
 ---
-<Lab lab={lab} next={next} prev={prev} headings={headings}>
+<Lab lab={lab} next={next} prev={prev} warmup={warmup} headings={headings}>
   <Content />
 </Lab>

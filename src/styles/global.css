@@ -35,8 +35,6 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-/* the menu is two rows tall on a phone, so jump links stop a little lower */
-@media (max-width:560px){html{scroll-padding-top:28px}}
 body{
   background:var(--canvas);color:var(--ink);
   font-family:var(--f-body);
@@ -64,11 +62,14 @@ h1{font-weight:800}
 
 /* shared building blocks reused across pages */
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);color:var(--ink-dim);font-size:13px;padding:6px 13px;border-radius:100px}
-.btn-primary{background:var(--accent);color:#fff;font-weight:600;font-size:15.5px;border:none;border-radius:var(--rad);padding:13px 22px;cursor:pointer;font-family:inherit;transition:background .14s;display:inline-block}
+.btn-primary{background:var(--accent);color:#fff;font-weight:600;font-size:15.5px;border:1px solid transparent;border-radius:var(--rad);padding:13px 22px;cursor:pointer;font-family:inherit;transition:background .14s;display:inline-block}
 .btn-primary:hover{background:var(--accent-ink)}
 [data-theme="dark"] .btn-primary{color:#0E1424}
 .btn-ghost{background:transparent;color:var(--ink);font-weight:500;font-size:15.5px;border:1px solid var(--line);border-radius:var(--rad);padding:13px 20px;cursor:pointer;font-family:inherit;transition:border-color .14s,color .14s;display:inline-block}
 .btn-ghost:hover{border-color:var(--ink-faint)}
+/* the main buttons on a page: side by side, and on a phone stacked, all the same width */
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+@media (max-width:560px){.actions{flex-direction:column}.actions a{text-align:center}}
 
 /* the one vivid element: diagram panels (same in both themes) */
 .diagram{background:#0C1220;border:1px solid #1B2740;border-radius:var(--rad);padding:20px;position:relative;overflow:hidden;margin:18px 0}

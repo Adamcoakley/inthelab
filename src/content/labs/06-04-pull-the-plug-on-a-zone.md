@@ -4,7 +4,8 @@ order: 4
 title: Pull the plug on a zone
 type: lab
 time: ~25 min
-cost: ~$0.06 an hour with the load balancer and both servers running
+cost: ~$0.06/hour
+costNote: "For the load balancer and both servers."
 buildsOn: Lab 6.3
 summary: Stop the server in eu-west-1a while traffic is flowing, watch the load balancer route around it, and see what it can't fix on its own.
 docs:

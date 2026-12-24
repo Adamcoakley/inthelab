@@ -44,7 +44,7 @@ export const terms = [
   { id: 'cloudshell', term: 'CloudShell', group: 'aws', def: 'A command line that runs in your browser, already signed in as you, with the AWS CLI installed.', lab: '01-04-the-aws-cli' },
   { id: 'aws-cli', term: 'AWS CLI', group: 'aws', def: 'A program for managing AWS by typing commands instead of clicking in the console.', lab: '01-04-the-aws-cli' },
   { id: 'arn', term: 'ARN', group: 'aws', def: 'Amazon Resource Name: the full name AWS uses for one thing, like arn:aws:iam::123456789012:user/admin.', lab: '01-05-how-aws-charges-you' },
-  { id: 'tag', term: 'Tag', match: ['tags', 'name tag'], group: 'aws', def: 'A label you add to a resource, like Name = adam-web-1. AWS advises keeping personal information out of tags.', lab: '01-05-how-aws-charges-you' },
+  { id: 'tag', term: 'Tag', match: ['tags', 'name tag'], group: 'aws', def: 'A label you add to a resource, like Name = inthelab-web-1. AWS advises keeping personal information out of tags.', lab: '01-05-how-aws-charges-you' },
   { id: 'budget', term: 'Budget', group: 'aws', def: 'An AWS Budgets alert that emails you when spending passes an amount you set. It only warns you; it doesn\'t stop anything.', lab: '01-01-create-your-aws-account' },
 
   // ---------- Networking
@@ -151,7 +151,8 @@ export const errors = [
   { title: 'Connection timed out', match: ['timed out', 'timeout'], means: 'Nothing answered at all, so something is dropping the traffic on the way: a route, a network ACL or a security group. Use the checks in the next section.', lab: '03-03-why-cant-i-connect' },
   { title: 'Connection refused', match: ['connection refused'], means: "You reached the server, but no program is listening on that port. Check that the service is running, and that you're using the right port.", lab: '03-06-whats-inside-the-server' },
   { title: 'Permission denied (publickey)', match: ['publickey', 'permission denied'], means: "You reached the server, but it didn't accept your key. Check that you're using the key you chose at launch, and that the username is ec2-user.", lab: '03-01-launch-a-server-you-cant-reach' },
-  { title: 'Unprotected private key file', match: ['unprotected'], means: 'Other people on your computer could read the key file, so ssh refuses to use it. Change the file so only you can read it.', lab: '03-01-launch-a-server-you-cant-reach' },
+  { title: 'Unprotected private key file', match: ['unprotected'], means: 'Other people on your computer could read the key file, so ssh refuses to use it. Step 2 of the lab has the command that fixes it.', lab: '03-03-why-cant-i-connect' },
+  { title: 'Could not resolve hostname', match: ['could not resolve hostname', 'name or service not known', 'no such host'], means: "The address in your command isn't a real one. Usually PUBLIC_IP is still there: replace it with your server's public IP address.", lab: '03-01-launch-a-server-you-cant-reach' },
   { title: 'Unable to locate credentials', match: ['unable to locate credentials'], means: "The AWS CLI doesn't know who you are. On a server, attach an IAM role. Don't type in access keys.", lab: '03-09-unable-to-locate-credentials' },
   { title: 'AccessDenied or 403 Forbidden', match: ['accessdenied', 'access denied', 'not authorized', 'unauthorizedoperation', '403', 'forbidden'], means: 'AWS knows who you are, but no policy allows what you asked for. On your own website, a 403 can also come from the firewall.', lab: '03-10-files-that-outlive-the-server' },
   { title: '502 Bad Gateway', match: ['502', 'bad gateway'], means: "The load balancer passed your request to a server, and didn't get a proper answer. Check that the app is running.", lab: '06-04-pull-the-plug-on-a-zone' },

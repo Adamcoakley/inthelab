@@ -1,8 +1,14 @@
 ---
-// End-of-lab recap quiz. Takes the `questions` array from a lab's frontmatter.
+// Quick questions: the recap at the end of a lab, the warm-up at the start of a phase, and the networking check.
+// Takes `questions` in the shape used in a lab's frontmatter. `id` keeps two on one page apart.
 // Behaviour: pick an answer -> if wrong, show a hint and let them retry ->
 // after a second wrong try (or on correct), reveal the full explanation.
-const { questions = [] } = Astro.props;
+const {
+  questions = [],
+  id = 'check-yourself',
+  title = 'Check yourself',
+  sub = `${questions.length === 1 ? 'One quick question' : `${questions.length} quick questions`} on what you just did. A wrong answer gives you a hint first, then the explanation.`,
+} = Astro.props;
 // Options are shown in a mixed but fixed order, so the right answer isn't usually in the same place.
 // data-i keeps each option's position in the frontmatter, which is what `correct` refers to.
 const mixed = (item) => {
@@ -18,13 +24,13 @@ const mixed = (item) => {
 ---
 {questions.length > 0 && (
   <section class="quiz">
-    <h2 class="quiz-title" id="check-yourself">Check yourself</h2>
-    <p class="quiz-sub">{questions.length === 1 ? "One quick question" : `${questions.length} quick questions`} on what you just did. A wrong answer gives you a hint first, then the explanation.</p>
+    <h2 class="quiz-title" id={id}>{title}</h2>
+    <p class="quiz-sub">{sub}</p>
 
     {questions.map((item, qi) => (
-      <div class="q" role="group" aria-labelledby={`q${qi}-text`} data-correct={item.correct} data-tries="0">
+      <div class="q" role="group" aria-labelledby={`${id}-${qi}`} data-correct={item.correct} data-tries="0">
         <p class="q-num">Question {qi + 1} of {questions.length}</p>
-        <p class="q-text" id={`q${qi}-text`} set:html={item.q} />
+        <p class="q-text" id={`${id}-${qi}`} set:html={item.q} />
         <div class="q-options">
           {mixed(item).map(({ opt, oi }) => (
             <button type="button" class="q-opt" data-i={oi} set:html={opt} />
@@ -75,6 +81,8 @@ const mixed = (item) => {
     const hintEl = q.querySelector('.q-hint');
     const explainEl = q.querySelector('.q-explain');
     const verdict = q.querySelector('.q-verdict');
+    // tell the page a question is finished, and whether it was right first time
+    const finish = (first) => q.dispatchEvent(new CustomEvent('answered', { bubbles: true, detail: { first } }));
 
     opts.forEach((opt) => {
       opt.addEventListener('click', () => {
@@ -89,6 +97,7 @@ const mixed = (item) => {
           verdict.textContent = 'Correct';
           verdict.classList.add('right');
           explainEl?.removeAttribute('hidden');
+          finish(tries === 0);
           return;
         }
 
@@ -112,6 +121,7 @@ const mixed = (item) => {
           verdict.textContent = 'Here’s the answer';
           verdict.classList.add('revealed');
           explainEl?.removeAttribute('hidden');
+          finish(false);
         }
       });
     });

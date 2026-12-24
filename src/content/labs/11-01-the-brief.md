@@ -3,8 +3,9 @@ phase: 11
 order: 1
 title: The brief
 type: challenge
-time: 2 to 4 hours, in as many sittings as you like
-cost: ~$0.06 an hour while the load balancer and two servers are running
+time: 2 to 4 hours
+cost: ~$0.06/hour
+costNote: "While the load balancer and two servers are running. Do it in as many sittings as you like."
 buildsOn: Lab 10.3
 summary: No steps this time. Someone tells you what they need, you decide how to build it, and a script checks the result.
 docs:

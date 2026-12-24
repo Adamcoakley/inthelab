@@ -4,7 +4,8 @@ order: 3
 title: Where did the traffic stop?
 type: lab
 time: ~45 min
-cost: ~$0.11 an hour with the load balancer, two servers and a NAT gateway. Flow logs cost about $0.57 per GB; this lab makes a few MB
+cost: ~$0.11/hour
+costNote: "For the load balancer, two servers and a NAT gateway. Flow logs cost about $0.57 per GB, and this lab makes a few MB."
 buildsOn: Lab 9.2
 summary: Turn on VPC Flow Logs, break the network in a way no server can tell you about, and find the exact point where traffic is dropped.
 docs:

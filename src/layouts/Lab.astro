@@ -3,13 +3,18 @@ import { contactEmail } from '../data/site.js';
 import Base from './Base.astro';
 import Quiz from '../components/Quiz.astro';
 import { labLabel } from '../lib/labs.js';
+import { withNames } from '../lib/names.js';
 import { terms } from '../data/reference.js';
 import fs from 'node:fs';
 import path from 'node:path';
-const { lab, next, prev, headings = [] } = Astro.props;   // the lab entry, its neighbours and its ## headings
+const { lab, next, prev, warmup = [], headings = [] } = Astro.props;   // the lab entry, its neighbours, questions from earlier phases and its ## headings
 const d = lab.data;
 const label = labLabel(lab);
 const page = `https://inthelab.ie/labs/${lab.id}`;
+// the lab text, with {{ns}} filled in
+const body = withNames(await Astro.slots.render('default'));
+// "Builds on" is only worth saying when it isn't simply the lab before
+const buildsOn = d.buildsOn && d.buildsOn !== `Lab ${prev?.label}` ? d.buildsOn : null;
 const schema = {
   '@graph': [
     { '@type': 'LearningResource', '@id': page, url: page, name: d.title, description: d.summary, learningResourceType: 'Hands-on lab', educationalLevel: 'Beginner', inLanguage: 'en-IE', isAccessibleForFree: true, isPartOf: { '@type': 'Course', name: 'inthelab', url: 'https://inthelab.ie/' } },
@@ -51,12 +56,13 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
     <article class="lab-main">
       <nav class="lab-crumb" aria-label="Breadcrumb"><a href="/roadmap">Roadmap</a><span>/</span><a href={`/roadmap#phase-${d.phase}`}>Phase {d.phase}</a><span>/</span>Lab {label}</nav>
       <h1>{d.title}</h1>
+      <!-- one line, even on a phone. The labels are there for screen readers -->
       <dl class="lab-facts">
         <div><dt>Type</dt><dd>{typeName[d.type] ?? d.type}</dd></div>
         <div><dt>Time</dt><dd>{d.time}</dd></div>
         <div><dt>Cost</dt><dd class="fact-cost">{d.cost}</dd></div>
-        {d.buildsOn && <div><dt>Builds on</dt><dd>{d.buildsOn}</dd></div>}
       </dl>
+      {(d.costNote || buildsOn) && <p class="lab-note">{d.costNote}{buildsOn && ` Builds on ${buildsOn}.`}</p>}
 
       {toc.length > 2 && (
         <details class="toc-inline">
@@ -65,10 +71,15 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
         </details>
       )}
 
-      <!-- the lab body (Markdown), wrapped so {{name}} tokens get swapped -->
-      <div class="lab-body" data-personalize>
-        <slot />
-      </div>
+      {warmup.length > 0 && (
+        <details class="warmup">
+          <summary>Warm up: {warmup.length} questions from earlier phases</summary>
+          <Quiz questions={warmup} id="warm-up" title="Before you start" sub="Remembering something is what makes it stick, so try these without looking back. A wrong answer gives you a hint first." />
+        </details>
+      )}
+
+      <!-- the lab body (Markdown) -->
+      <div class="lab-body" set:html={body} />
 
       <Quiz questions={d.questions} />
 
@@ -80,19 +91,18 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
         </section>
       )}
 
+      <label class="done"><input type="checkbox" id="doneBox" data-lab={lab.id} autocomplete="off" /> I've finished this lab</label>
       <nav class="lab-foot" aria-label="Previous and next lab">
-        <a href={prev ? prev.href : '/roadmap'} class="foot-prev">
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5" /></svg>
-          <span><small>{prev ? 'Previous' : 'Back to'}</small>{prev ? prev.text : 'The roadmap'}</span>
+        <a href={prev ? prev.href : '/roadmap'} class="foot-prev" aria-label={prev ? `Previous: ${prev.text}` : 'Back to the roadmap'}>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5" /></svg>
+          {prev ? prev.label : 'Roadmap'}
         </a>
-        <a href={next ? next.href : '/roadmap'} class="foot-next">
-          <span><small>{!next ? 'That was the last lab' : next.kind === 'phase' ? 'Next phase' : 'Next'}</small>{next ? next.text.replace(/^Next( phase)?: /, '') : 'See the whole roadmap'}</span>
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
+        <a href={next ? next.href : '/roadmap'} class="foot-next" id="footNext">
+          <span>{next ? next.text : 'See the whole roadmap'}</span>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
         </a>
       </nav>
-      {contactEmail && (
-        <p class="feedback">Stuck, or did something look different? <a href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Lab ${label}: ${d.title}`)}`}>Tell me about this lab</a>.</p>
-      )}
+      <p class="feedback">Stuck? Look up <a href="/reference#errors">an error message</a>{d.phase >= 3 && <Fragment>, or work out <a href="/reference#cant-connect">why you can't connect</a></Fragment>}.{contactEmail && <Fragment> Did something look different? <a href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Lab ${label}: ${d.title}`)}`}>Tell me about this lab</a>.</Fragment>}</p>
     </article>
   </div>
 
@@ -121,7 +131,7 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
   <script type="application/json" id="termIndex" set:html={JSON.stringify(termIndex)} />
 
   <!-- Screenshots follow the site theme: show name-dark.png in dark mode when it exists.
-       Re-runs when the theme changes or the lab body is re-rendered (e.g. name change). -->
+       Re-runs when the theme changes. -->
   <script type="application/json" id="darkShots" set:html={JSON.stringify(darkShots)} />
   <script is:inline>
     (function () {
@@ -141,14 +151,27 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
       }
       apply();
       new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      var body = document.querySelector('.lab-body');
-      if (body) new MutationObserver(apply).observe(body, { childList: true, subtree: true });
     })();
   </script>
 
   <!-- remember this lab so the roadmap opens at the right phase -->
   <script is:inline define:vars={{ lastLab: { id: lab.id, phase: d.phase } }}>
     try { localStorage.setItem('bp_last_lab', JSON.stringify(lastLab)); } catch (e) {}
+  </script>
+
+  <!-- labs marked as done: a list of lab ids in this browser, which the roadmap turns into ticks -->
+  <script is:inline>
+    (function () {
+      var KEY = 'inthelab_done';
+      var box = document.getElementById('doneBox'), id = box.dataset.lab;
+      function read() { try { var l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+      box.checked = read().indexOf(id) !== -1;
+      box.addEventListener('change', function () {
+        var list = read().filter(function (x) { return x !== id; });
+        if (box.checked) list.push(id);
+        try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+      });
+    })();
   </script>
 
   <!-- a table that's too wide for a phone scrolls sideways; let keyboard users scroll it too -->
@@ -163,7 +186,6 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
       }
       mark();
       window.addEventListener('resize', mark);
-      new MutationObserver(mark).observe(body, { childList: true });
     })();
   </script>
 
@@ -178,8 +200,7 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
     });
   </script>
 
-  <!-- OS switch: remember the learner's operating system and show matching steps.
-       State lives on <html data-os>, so it survives personalisation re-rendering the lab body. -->
+  <!-- OS switch: remember the learner's operating system and show matching steps. -->
   <script is:inline>
     (function () {
       var KEY = 'inthelab_os';
@@ -187,18 +208,22 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
       var os = null;
       try { os = localStorage.getItem(KEY); } catch (e) {}
       if (!os) os = /Win/i.test(navigator.platform || navigator.userAgent) ? 'windows' : 'mac';
-      root.dataset.os = os;
+      function pick(name) {
+        root.dataset.os = name;
+        document.querySelectorAll('[data-os-pick]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.osPick === name)); });
+      }
+      pick(os);
       document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-os-pick]');
         if (!btn) return;
-        root.dataset.os = btn.dataset.osPick;
+        pick(btn.dataset.osPick);
         try { localStorage.setItem(KEY, btn.dataset.osPick); } catch (e) {}
       });
     })();
   </script>
 
   <!-- Diagram system v2: swap each new-style diagram <img> for its SVG, so its colours
-       follow the site theme. Re-runs if the lab body is re-rendered (e.g. name change). -->
+       follow the site theme. -->
   <script is:inline>
     (function () {
       document.documentElement.classList.add('js');
@@ -267,7 +292,7 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
           el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTip(el, t); } });
         });
         if (found) {
-          svg.removeAttribute('role'); // it now contains controls, so it's no longer a single image
+          svg.setAttribute('role', 'group'); // it now contains controls, so it's no longer a single image. It keeps its description
           placeHint();
         }
       }
@@ -291,7 +316,7 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
         if (open) { var from = open._from; closeTip(); if (from) from.focus(); }
       });
 
-      // ---- copy buttons on commands (copies the personalised text you see).
+      // ---- copy buttons on commands (copies the text you see).
       // Example output is ```text in the lab, and has no button: there's nothing to do with it.
       function copyButtons() {
         document.querySelectorAll('.lab-body pre').forEach(function (pre) {
@@ -374,9 +399,6 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
         zoomable();
       }
       var body = document.querySelector('.lab-body');
-      // Filling in the learner's name redraws the lab from a saved copy of its text. Save that copy now,
-      // before adding anything, or the redraw brings back buttons that no longer do anything.
-      if (body && !body.dataset.tpl) body.dataset.tpl = body.innerHTML;
       run();
       if (body) body.addEventListener('click', function (e) {
         var fig = e.target.closest('.zoomable');
@@ -384,7 +406,6 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
         if (!fig || e.target.closest('.dg-term, .term-tip, figcaption, .dcap') || document.querySelector('.term-tip')) return;
         openZoom(fig);
       });
-      if (body) new MutationObserver(run).observe(body, { childList: true, subtree: true });
     })();
   </script>
 
@@ -407,14 +428,13 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
     }
     @media (max-width:1239px){.toc-side{display:none}}
     /* the end of a lab: Next is the main thing to do, Previous is quieter */
-    .lab-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;margin-top:56px}
-    .lab-foot a{display:flex;align-items:center;gap:16px;min-height:84px;padding:16px 22px;border-radius:var(--rad-lg);font-weight:600;font-size:17px;line-height:1.35;color:var(--ink)}
-    .lab-foot small{display:block;margin-bottom:3px;font-size:14px;font-weight:500}
+    .lab-foot{display:flex;gap:10px;margin-top:14px}
+    .lab-foot a{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 18px;border-radius:var(--rad);font-weight:600;font-size:16px;line-height:1.3;color:var(--ink)}
     .lab-foot svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    .foot-prev{border:1px solid var(--line)}
-    .foot-prev small,.foot-prev svg{color:var(--ink-dim)}
+    .foot-prev{flex:none;border:1px solid var(--line)}
+    .foot-prev svg{color:var(--ink-dim)}
     .foot-prev:hover{border-color:var(--ink-faint);background:var(--panel)}
-    .lab-foot .foot-next{justify-content:space-between;background:var(--accent);color:#fff}
+    .lab-foot .foot-next{flex:1;min-width:0;justify-content:space-between;background:var(--accent);color:#fff}
     :global([data-theme="dark"]) .lab-foot .foot-next{color:#0E1424}
     .lab-foot .foot-next:hover{background:var(--accent-ink)}
     .lab-foot a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -425,7 +445,13 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
     }
     .feedback{margin-top:22px;font-size:15.5px;color:var(--ink-dim)}
     .feedback a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
-    @media (max-width:700px){.lab-foot{grid-template-columns:1fr}.lab-foot .foot-next{order:-1}.lab-foot a{min-height:72px}}
+    .done{display:inline-flex;align-items:center;gap:10px;margin-top:40px;padding:10px 0;font-weight:600;cursor:pointer}
+    .done input{width:20px;height:20px;accent-color:var(--ok);cursor:pointer}
+    .done:has(:checked){color:var(--ok)}
+    :global([data-theme="dark"]) .done input{color-scheme:dark}
+    .warmup{margin:0 0 26px;border:1px solid var(--line);border-radius:var(--rad);padding:0 14px}
+    .warmup summary{cursor:pointer;font-weight:600;font-size:15px;padding:10px 0}
+    .warmup :global(.quiz){margin:0;padding:14px 0 6px}
     .toc-title{font-size:13px;font-weight:600;color:var(--ink-faint);margin-bottom:8px}
     .toc-side ol,.toc-inline ol{list-style:none;display:grid;gap:2px}
     .toc-side a{display:block;font-size:14px;line-height:1.4;color:var(--ink-dim);padding:5px 10px;border-left:2px solid var(--line)}
@@ -477,17 +503,14 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
     .lab-crumb a{color:var(--ink-dim)}
     .lab-crumb a:hover{color:var(--accent)}
     .lab-main h1{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.015em;font-stretch:116%;font-variation-settings:"wdth" 116;margin-bottom:22px}
-    .lab-facts{display:flex;flex-wrap:wrap;gap:0;margin-bottom:30px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-    .lab-facts > div{padding:12px 22px 12px 0;margin-right:22px}
-    .lab-facts > div + div{padding-left:22px;border-left:1px solid var(--line-2)}
-    .lab-facts dt{font-size:13px;color:var(--ink-faint)}
-    .lab-facts dd{font-size:15px;font-weight:500;color:var(--ink)}
+    .lab-facts{display:flex;flex-wrap:wrap;font-size:16px;font-weight:500;color:var(--ink);margin-bottom:28px}
+    .lab-facts > div + div::before{content:"·";margin:0 9px;color:var(--ink-faint)}
+    .lab-facts dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .lab-facts dd{display:inline}
     .lab-facts .fact-cost{color:var(--cost)}
-    @media (max-width:560px){
-      .lab-facts{display:grid;grid-template-columns:1fr 1fr}
-      .lab-facts > div,.lab-facts > div + div{margin:0;padding:12px 12px 12px 0;border-left:0}
-      .lab-facts > div:nth-child(n+3){border-top:1px solid var(--line-2)}
-    }
+    .lab-facts:has(+ .lab-note){margin-bottom:4px}
+    .lab-note{font-size:15px;color:var(--ink-dim);max-width:62ch;margin-bottom:28px}
+    @media (max-width:360px){.lab-facts{font-size:15px}.lab-facts > div + div::before{margin:0 6px}}
 
     /* Markdown styling inside a lab */
     .lab-body :global(h2){font-size:25px;margin:44px 0 14px}
@@ -515,12 +538,23 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
     .lab-body :global(figcaption){font-size:13.5px;color:var(--ink-faint);text-align:center;margin-top:8px}
 
     /* on a phone the button gets its own row, so it never covers the command */
-    @media (max-width:700px){.lab-body :global(.has-copy pre){padding-top:50px!important}}
+    @media (max-width:700px){
+      .lab-body :global(.has-copy pre){padding-top:50px!important}
+      /* long commands wrap, so you can check what you're about to run without scrolling sideways. Copying isn't affected */
+      .lab-body :global(pre:is([data-language="bash"],[data-language="powershell"]) code){white-space:pre-wrap;overflow-wrap:anywhere}
+    }
     .lab-body :global(.zoomable){position:relative;cursor:zoom-in}
     .lab-body :global(.zoomable :is(figcaption,.dcap,.term-tip)){cursor:auto}
     .lab-body :global(.zoom-btn){position:absolute;z-index:2;right:8px;bottom:8px;display:grid;place-items:center;width:34px;height:34px;padding:0;color:var(--ink);background:var(--canvas-2);border:1px solid var(--line);border-radius:8px;cursor:zoom-in;opacity:.92}
     .lab-body :global(.zoom-btn svg){width:16px;height:16px}
     .lab-body :global(figure.screenshot .zoom-btn){top:16px;right:16px;bottom:auto}
+    /* phones: diagrams get more of the screen, and the button says what it does, because the labels are small until you enlarge them */
+    @media (max-width:700px){
+      .lab-body > :global(.diagram){margin-inline:-14px;padding:12px 10px}
+      .lab-body :global(.diagram .dcap){display:flex;align-items:center;min-height:34px;margin-right:112px;text-align:left}
+      .lab-body :global(.diagram .zoom-btn){display:flex;align-items:center;gap:7px;width:auto;padding:0 11px;font:inherit;font-size:14px;font-weight:600}
+      .lab-body :global(.diagram .zoom-btn::after){content:"Enlarge"}
+    }
     /* with a mouse, the icon and the lift appear when you point at a picture. On a touch screen the icon is always there */
     @media (hover:hover){
       .lab-body :global(.zoom-btn){opacity:0}

@@ -5,7 +5,7 @@
 #   bash break-something.sh NAME answer   say what it was
 #   bash break-something.sh NAME fix      put it back
 #
-# NAME is the prefix you use for your resources, like "sam" in sam-vpc.
+# NAME is the prefix you use for your resources, like "inthelab" in inthelab-vpc.
 # Run it in CloudShell, in eu-west-1, signed in as your IAM user.
 #
 # It only touches resources named NAME-app-sg, NAME-alb-sg, NAME-private-nacl
@@ -19,7 +19,7 @@ ACTION="${2:-break}"
 STATE="$HOME/.inthelab-broken"
 
 if [[ ! "$N" =~ ^[a-z0-9-]+$ ]]; then
-  echo "Give the prefix you use for your resources, for example:  bash break-something.sh sam"
+  echo "Give the prefix you use for your resources, for example:  bash break-something.sh inthelab"
   exit 1
 fi
 

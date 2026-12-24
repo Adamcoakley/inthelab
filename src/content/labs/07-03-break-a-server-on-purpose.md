@@ -4,7 +4,8 @@ order: 3
 title: Break a server on purpose
 type: lab
 time: ~20 min
-cost: ~$0.06 an hour with the load balancer and two servers running
+cost: ~$0.06/hour
+costNote: "For the load balancer and two servers."
 buildsOn: Lab 7.2
 summary: Stop one of the group's servers, the same thing you did in Lab 6.4, and watch the Auto Scaling group replace it without you.
 docs:

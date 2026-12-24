@@ -4,7 +4,8 @@ order: 4
 title: Something is broken
 type: lab
 time: ~60 min
-cost: ~$0.11 an hour with the load balancer, two servers and a NAT gateway
+cost: ~$0.11/hour
+costNote: "For the load balancer, two servers and a NAT gateway."
 buildsOn: Lab 9.3
 summary: A script breaks one thing in your lab at random. Find out what it was from the evidence, fix it, and see who did it.
 docs:

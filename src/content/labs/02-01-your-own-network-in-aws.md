@@ -114,6 +114,8 @@ You'll see one VPC already there, with **Default VPC** set to **Yes** and the ra
   />
 </figure>
 
+<div class="callout why"><b>Names in the screenshots:</b> some of them start with <code>adam-</code>. That's from building the labs. Use the names in the steps, which start with <code>{{ns}}-</code>.</div>
+
 <div class="callout why"><b>Why not "VPC and more"?</b> That option builds subnets, route tables and gateways for you in one click. It's what you'd use once you know what it's doing. For now, you're going to build each of those pieces by hand.</div>
 
 ## Step 3: See what came with it

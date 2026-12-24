@@ -4,7 +4,8 @@ order: 1
 title: A way out that isn't a way in
 type: lab
 time: ~30 min
-cost: ~$0.08 an hour while the NAT gateway exists
+cost: ~$0.08/hour
+costNote: "Charged for as long as the NAT gateway exists, busy or not."
 buildsOn: Lab 4.5
 summary: Add a NAT gateway so your private server can download updates, while nothing on the internet can reach it.
 docs:

@@ -4,7 +4,8 @@ order: 4
 title: More servers when it's busy
 type: lab
 time: ~45 min
-cost: ~$0.08 an hour at the busiest, with the load balancer and four servers
+cost: ~$0.08/hour
+costNote: "At the busiest, with the load balancer and four servers."
 buildsOn: Lab 7.3
 summary: Add a target tracking policy, send a burst of requests from CloudShell, and watch the group grow to its maximum and shrink back.
 docs:

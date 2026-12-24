@@ -4,7 +4,7 @@ order: 1
 title: One zone is one point of failure
 type: lab
 time: ~15 min
-cost: Free (subnets and route tables cost nothing)
+cost: Free
 buildsOn: Lab 5.3
 summary: See why everything in one Availability Zone can fail together, and add a second public and private subnet in another zone.
 docs:

@@ -13,7 +13,7 @@ The course starts with cloud and networking fundamentals and gradually builds to
 - **[Astro](https://astro.build)**: static site framework
 - **Markdown + frontmatter**: lab content and quiz data
 - **CSS**: custom styling with light and dark themes
-- **Vanilla JavaScript**: quizzes, theme switching, learner personalisation, reference filter
+- **Vanilla JavaScript**: quizzes, theme switching, progress ticks, reference filter
 - **AWS**: S3, CloudFront, WAF and Route 53, built with CloudFormation (`cloudformation/`)
 - **AWS CodePipeline**: scans, builds and deploys `main` (CodeBuild, Amazon Inspector)
 - **GitHub Actions**: checks every pull request before it's merged

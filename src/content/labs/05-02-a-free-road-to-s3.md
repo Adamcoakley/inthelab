@@ -4,7 +4,8 @@ order: 2
 title: A free road to S3
 type: lab
 time: ~20 min
-cost: ~$0.08 an hour while the NAT gateway exists; the endpoint is free
+cost: ~$0.08/hour
+costNote: "Charged for as long as the NAT gateway exists. The endpoint is free."
 buildsOn: Lab 5.1
 summary: Add an S3 gateway endpoint so your server's updates skip the NAT gateway, then prove it by taking the NAT route away.
 docs:

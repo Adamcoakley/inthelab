@@ -23,30 +23,12 @@ const links = [
       ))}
     </div>
     <div class="nav-right">
-      <button type="button" class="name-chip" id="nameChip" aria-haspopup="dialog" title="Set your name for resource naming">
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
-        <span class="chip-label">Name</span><b class="mono" data-name-display>not set</b>
-      </button>
       <button type="button" class="theme-btn" id="themeBtn" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
         <svg id="iconTheme" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
       </button>
     </div>
   </div>
 </nav>
-
-<!-- Name dialogue (hidden until the chip is clicked) -->
-<div class="name-modal" id="nameModal" hidden>
-  <div class="name-card" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
-    <h2 id="nameTitle">What's your name?</h2>
-    <p>It goes at the start of every AWS resource you create, like <span class="mono" id="namePreview">adam-vpc</span>, so you can tell what's yours. A first name or nickname is plenty: resource names show up in places like your bill. Stored only in this browser.</p>
-    <label class="sr-only" for="nameInput">Your name</label>
-    <input type="text" id="nameInput" placeholder="e.g. Adam" autocomplete="given-name" maxlength="40" />
-    <div class="name-actions">
-      <button type="button" class="btn-ghost" id="nameCancel">Cancel</button>
-      <button type="button" class="btn-primary" id="nameSave">Save</button>
-    </div>
-  </div>
-</div>
 
 <style>
 nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--canvas) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -61,20 +43,10 @@ nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--canvas) 
 .nav-links a:hover{color:var(--ink);background:var(--panel)}
 .nav-links a.active{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
 .nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.name-chip{display:flex;align-items:center;gap:7px;background:none;border:1px solid var(--line);border-radius:var(--rad);padding:8px 12px;min-height:38px;cursor:pointer;color:var(--ink-dim);font-family:inherit;font-size:14px;transition:.14s}
-.name-chip b{font-weight:600;font-size:13px}
-.name-chip:hover{border-color:var(--accent);color:var(--ink)}
-.name-chip b{color:var(--accent)}
 .theme-btn{width:38px;height:38px;border-radius:var(--rad);background:none;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-dim);transition:.14s}
 .theme-btn:hover{color:var(--ink);border-color:var(--accent)}
-.name-modal{position:fixed;inset:0;z-index:100;background:rgba(10,12,20,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px}
-.name-modal[hidden]{display:none!important}
-.name-card{background:var(--canvas-2);border:1px solid var(--line);border-radius:var(--rad-lg);padding:26px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.name-card h2{font-size:20px;margin-bottom:8px}
-.name-card p{font-size:14px;color:var(--ink-dim);margin-bottom:16px;line-height:1.5}
-.name-card input{width:100%;background:var(--canvas);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:inherit;font-size:15px;color:var(--ink);transition:.14s}
-.name-card input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.name-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
-/* phones: the links move to their own row under the logo, so they're never hidden */
-@media(max-width:560px){.nav-inner{flex-wrap:wrap;row-gap:4px;padding-bottom:4px}.nav-links{order:3;width:100%;margin-left:-12px;gap:0}.nav-links a{padding:8px 12px}.name-chip .chip-label{display:none}.name-chip{padding:8px 10px}}
+/* phones: one row. With only two links there's no need for a menu button, so they're never hidden */
+@media(max-width:560px){.nav-inner{padding-top:8px;padding-bottom:8px;gap:8px}.nav-links{margin-left:auto;gap:0}.nav-links a{padding:9px 11px}.nav-right{margin-left:0}}
+/* small phones: the flask goes first */
+@media(max-width:392px){.logo-mark{display:none}.nav-links a{padding:9px 9px}}
 </style>

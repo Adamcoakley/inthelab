@@ -100,9 +100,9 @@ import boldFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-no
     @media (max-width:430px){.foot-inner{grid-template-columns:1fr;row-gap:8px}.foot-tag{grid-row:auto}.foot-links{margin-left:0;flex-wrap:wrap}}
   </style>
 
-  <!-- All shared client behaviour: theme toggle, name modal, personalisation -->
+  <!-- Shared client behaviour: the theme button, and names saved by earlier visitors -->
   <script>
-    import { personalizePage, getName, setName, toSlug } from '../lib/personalize.js';
+    import { keepOldName } from '../lib/names.js';
 
     // --- theme toggle ---
     const themeBtn = document.getElementById('themeBtn');
@@ -123,48 +123,7 @@ import boldFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-no
       syncThemeIcon();
     });
 
-    // --- name modal ---
-    const modal = document.getElementById('nameModal');
-    const input = document.getElementById('nameInput');
-    const preview = document.getElementById('namePreview');
-    let opener = null;
-    document.getElementById('nameChip')?.addEventListener('click', (e) => {
-      opener = e.currentTarget;
-      if (input) input.value = getName();
-      if (preview && input) preview.textContent = (toSlug(input.value) || 'adam') + '-vpc';
-      modal?.removeAttribute('hidden');
-      input?.focus();
-    });
-    input?.addEventListener('input', () => {
-      if (preview) preview.textContent = (toSlug(input.value) || 'adam') + '-vpc';
-    });
-    function closeModal(){
-      modal?.setAttribute('hidden','');
-      (opener || document.getElementById('nameChip'))?.focus();
-    }
-    // Escape closes the dialog; Tab stays inside it while it's open
-    modal?.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
-      if (e.key !== 'Tab') return;
-      const items = [...modal.querySelectorAll('input, button')];
-      const first = items[0], last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
-    document.getElementById('nameCancel')?.addEventListener('click', closeModal);
-    modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-    document.getElementById('nameSave')?.addEventListener('click', () => {
-      setName((input?.value || '').trim());
-      personalizePage();
-      closeModal();
-    });
-    input?.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('nameSave')?.click(); });
-
-    // --- run personalisation on load ---
-    personalizePage();
-    // if no name set yet, gently prompt once
-    // ask for a name the first time someone opens a lab, where it's actually used
-    if (!getName() && location.pathname.startsWith('/labs/')) { setTimeout(() => document.getElementById('nameChip')?.click(), 400); }
+    keepOldName();
   </script>
 </body>
 </html>

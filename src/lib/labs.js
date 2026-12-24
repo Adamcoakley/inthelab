@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { phases } from '../data/phases.js';
+import { warmups } from '../data/warmups.js';
 
 // All published labs, sorted 0.1, 0.2 ... 0.5, 1.1, 1.2 ... and so on.
 export async function getOrderedLabs() {
@@ -46,5 +47,29 @@ export function getNext(lab, orderedLabs) {
 export function getPrev(lab, orderedLabs) {
   const i = orderedLabs.findIndex((l) => l.id === lab.id);
   const prev = i > 0 ? orderedLabs[i - 1] : null;
-  return prev ? { href: `/labs/${prev.id}`, text: `${labLabel(prev)} ${prev.data.title}` } : null;
+  return prev ? { href: `/labs/${prev.id}`, label: labLabel(prev), text: `${labLabel(prev)} ${prev.data.title}` } : null;
+}
+
+// A question from another lab's "Check yourself". ['0.4', 3] is the third question in Lab 0.4.
+export function getQuestion([label, number], orderedLabs) {
+  const lab = orderedLabs.find((l) => labLabel(l) === label);
+  const question = lab?.data.questions[number - 1];
+  if (!question) throw new Error(`There's no question ${number} in Lab ${label}`);
+  return { ...question, lab };
+}
+
+// Questions from earlier phases, shown before the first lab of a phase.
+export function getWarmup(lab, orderedLabs) {
+  if (lab.data.order !== 1) return [];
+  return (warmups[lab.data.phase] ?? []).map((pick) => getQuestion(pick, orderedLabs));
+}
+
+// Roughly how long some labs take together, like "~4.5 hours".
+export function totalTime(labs) {
+  const minutes = labs.reduce((sum, { data }) => {
+    const [first, last = first] = data.time.match(/\d+/g).map(Number);
+    return sum + ((first + last) / 2) * (data.time.includes('hour') ? 60 : 1);
+  }, 0);
+  const hours = Math.round(minutes / 30) / 2;
+  return `~${hours} ${hours === 1 ? 'hour' : 'hours'}`;
 }

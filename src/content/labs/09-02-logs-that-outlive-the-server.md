@@ -4,7 +4,8 @@ order: 2
 title: Logs that outlive the server
 type: lab
 time: ~50 min
-cost: ~$0.11 an hour with the load balancer, two servers and a NAT gateway. The logs fit in the free tier
+cost: ~$0.11/hour
+costNote: "For the load balancer, two servers and a NAT gateway. The logs fit in the free tier."
 buildsOn: Lab 9.1
 summary: Read your app's log on one server, see why that isn't enough, then send every server's log to one place you can search.
 docs:

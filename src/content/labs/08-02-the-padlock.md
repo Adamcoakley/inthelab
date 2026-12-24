@@ -4,7 +4,8 @@ order: 2
 title: The padlock
 type: lab
 time: ~35 min
-cost: The certificate is free; the load balancer and servers are ~$0.06 an hour
+cost: ~$0.06/hour
+costNote: "For the load balancer and servers. The certificate is free."
 buildsOn: Lab 8.1
 summary: Ask AWS for a certificate and get refused, make your own, put your site on HTTPS, and find out what makes a browser trust one certificate and not another.
 docs:

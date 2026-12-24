@@ -25,9 +25,17 @@ const labs = defineCollection({
 
     time: z.string().default('~30 min'),
 
-    cost: z.string().default('~$0 if torn down'),
+    // Short, because type, time and cost share one line on a phone: "Free" or "~$0.02/hour".
+    cost: z.string().max(12),
 
+    // Anything else worth knowing about the cost, shown under that line.
+    costNote: z.string().optional(),
+
+    // Shown on the lab page only when it isn't simply the lab before.
     buildsOn: z.string().optional(),
+
+    // Marks a big moment on the roadmap, like "Your first real build".
+    milestone: z.string().optional(),
 
     // One-line description shown on the roadmap.
     summary: z.string(),

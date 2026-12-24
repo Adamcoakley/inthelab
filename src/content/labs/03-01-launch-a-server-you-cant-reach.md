@@ -4,7 +4,7 @@ order: 1
 title: Launch a server you can't reach
 type: lab
 time: ~30 min
-cost: ~$0.02 an hour while running
+cost: ~$0.02/hour
 buildsOn: Lab 2.3
 summary: Launch your first EC2 server into your own subnet, try to connect, and find out why you can't.
 docs:
@@ -212,10 +212,18 @@ There's only the `local` route. Nothing sends traffic to the internet gateway yo
 
 That's not the only problem. The security group has no inbound rules, so it would block you too. We'll fix this in the next lab.
 
+## Keep or delete
+
+Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, stop it:
+
+1. In the EC2 console, choose **Instances** and select `{{ns}}-web-1`.
+2. Choose **Instance state**, then **Stop instance**, and confirm.
+3. Wait until its state says **Stopped**.
+
+You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect.
+
 ## Summary
 
 - An EC2 instance is built from an AMI, an instance type, a key pair, a network, a public IP setting and a security group.
 - `{{ns}}-web-1` is running in `public-a`, with a public and a private IP.
 - You can't connect, and the first reason is the route table.
-
-Keep the server for the next lab. If you're taking a break, stop it.

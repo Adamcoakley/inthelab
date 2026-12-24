@@ -4,7 +4,7 @@ order: 10
 title: Files that outlive the server
 type: lab
 time: ~30 min
-cost: ~$0.02 an hour while the server runs; a few KB in S3 costs nothing you'd notice
+cost: ~$0.02/hour
 buildsOn: Lab 3.9
 summary: Store a file in S3, then write your first IAM policy so your server can read that one bucket and nothing else.
 docs:
@@ -74,7 +74,7 @@ In Lab 3.8 you terminated a server and everything on its disk went with it. That
 
 1. Search for **S3** and open it, then choose **Create bucket**.
 2. **Bucket namespace:** leave **Global namespace** chosen.
-3. **Bucket name:** `{{ns}}-lab-files-` followed by a few random numbers, like `{{ns}}-lab-files-48213`. Most bucket names have to be unique across every AWS customer in the world, so a plain one is probably taken. (The other namespace choice adds your account's details to the name, so it can't clash. The global one keeps the name short.)
+3. **Bucket name:** `{{ns}}-lab-files-` followed by **8 random digits**, like `{{ns}}-lab-files-48213907`. Make up your own. Most bucket names have to be unique across every AWS customer in the world, and everyone doing this course starts with the same words, so the digits are what make it yours. (The other namespace choice adds your account's details to the name, so it can't clash. The global one keeps the name short.)
 4. Leave **Block all public access** ticked.
 5. Leave everything else, and choose **Create bucket**.
 
@@ -92,10 +92,10 @@ In Lab 3.8 you terminated a server and everything on its disk went with it. That
 Open **CloudShell**, and store your bucket's name so you don't have to keep typing it:
 
 ```bash
-BUCKET={{ns}}-lab-files-48213
+BUCKET={{ns}}-lab-files-YOUR_DIGITS
 ```
 
-Use your own bucket's name. Then make a small file and upload it:
+Replace `YOUR_DIGITS` with the ones you chose. Then make a small file and upload it:
 
 ```bash
 echo "hello from S3" > hello.txt
@@ -105,7 +105,7 @@ aws s3 cp hello.txt s3://$BUCKET/
 `aws s3 cp` copies files. Anything starting with `s3://` is a bucket; anything else is a normal file.
 
 ```text
-upload: ./hello.txt to s3://{{ns}}-lab-files-48213/hello.txt
+upload: ./hello.txt to s3://{{ns}}-lab-files-48213907/hello.txt
 ```
 
 It worked because CloudShell runs as your `admin` user, which can do anything.
@@ -115,7 +115,7 @@ It worked because CloudShell runs as your `admin` user, which can do anything.
 SSH in to `{{ns}}-web-2`. Set the same variable there (it's a different computer, so it doesn't know about the first one), then try to read the file:
 
 ```bash
-BUCKET={{ns}}-lab-files-48213
+BUCKET={{ns}}-lab-files-YOUR_DIGITS
 aws s3 cp s3://$BUCKET/hello.txt .
 ```
 
@@ -123,7 +123,7 @@ aws s3 cp s3://$BUCKET/hello.txt .
 fatal error: An error occurred (403) when calling the HeadObject operation: Forbidden
 ```
 
-The server uses `{{ns}}-web-role`, and that role can only look at EC2 (Lab 3.9). **403** is the status code for "you're not allowed", from Lab 0.2.
+The server uses `{{ns}}-web-role`, and that role has no access to S3 (Lab 3.9). **403** is the status code for "you're not allowed", from Lab 0.2.
 
 <div class="callout break"><b>Think about it first.</b> AWS has a ready-made policy called <code>AmazonS3FullAccess</code>. Attaching it would fix this in ten seconds. Why not do that?</div>
 
@@ -133,7 +133,7 @@ Because it would let this server read, change and delete **every file in every b
 
 1. Open **IAM**, choose **Roles**, then `{{ns}}-web-role`.
 2. Choose **Add permissions**, then **Create inline policy**.
-3. Choose **JSON**, and replace what's there with this. Put your own bucket's name in both places:
+3. Choose **JSON**, and replace what's there with this. Replace `YOUR_DIGITS` in both places:
 
 ```json
 {
@@ -142,12 +142,12 @@ Because it would let this server read, change and delete **every file in every b
     {
       "Effect": "Allow",
       "Action": "s3:ListBucket",
-      "Resource": "arn:aws:s3:::{{ns}}-lab-files-48213"
+      "Resource": "arn:aws:s3:::{{ns}}-lab-files-YOUR_DIGITS"
     },
     {
       "Effect": "Allow",
       "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::{{ns}}-lab-files-48213/*"
+      "Resource": "arn:aws:s3:::{{ns}}-lab-files-YOUR_DIGITS/*"
     }
   ]
 }
@@ -192,16 +192,17 @@ aws s3 cp hello.txt s3://$BUCKET/copy.txt
 ```
 
 ```text
-upload failed: ./hello.txt to s3://{{ns}}-lab-files-48213/copy.txt An error occurred (AccessDenied) when calling the PutObject operation
+upload failed: ./hello.txt to s3://{{ns}}-lab-files-48213907/copy.txt An error occurred (AccessDenied) when calling the PutObject operation
 ```
 
 The full error names your role, the action (`s3:PutObject`) and the reason: no policy allows it. The server can read this bucket, and that's all.
 
 ## Step 6: Clean up
 
-You won't need this bucket again. A bucket has to be empty before it can be deleted. In CloudShell:
+You won't need this bucket again. A bucket has to be empty before it can be deleted. Go back to CloudShell. It forgets variables when it's been idle for 20 to 30 minutes, so set yours again first:
 
 ```bash
+BUCKET={{ns}}-lab-files-YOUR_DIGITS
 aws s3 rm s3://$BUCKET --recursive
 aws s3 rb s3://$BUCKET
 ```
@@ -212,11 +213,19 @@ aws s3 rb s3://$BUCKET
 
 Then remove the policy: in IAM, open `{{ns}}-web-role`, tick `read-lab-files`, and choose **Remove**.
 
+## Keep or delete
+
+Keep `{{ns}}-web-2` for the next lab. If you're stopping for the day, stop it:
+
+1. In the EC2 console, choose **Instances** and select `{{ns}}-web-2`.
+2. Choose **Instance state**, then **Stop instance**, and confirm.
+3. Wait until its state says **Stopped**.
+
+You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect.
+
 ## Summary
 
 - S3 stores files outside any server, so they survive when servers don't.
 - Files are objects, and they live in a bucket.
 - A policy that names one bucket and two actions is safer than a ready-made "full access" one.
 - The bucket (`my-bucket`) and the files in it (`my-bucket/*`) are different resources in a policy.
-
-Keep `{{ns}}-web-2` for the next lab.

@@ -4,7 +4,8 @@ order: 2
 title: A server in each zone
 type: lab
 time: ~20 min
-cost: ~$0.02 an hour for two t3.micro servers
+cost: ~$0.02/hour
+costNote: "For two t3.micro servers."
 buildsOn: Lab 6.1
 summary: Clear out a broken route, then launch a second copy of your app server in the other Availability Zone.
 docs:

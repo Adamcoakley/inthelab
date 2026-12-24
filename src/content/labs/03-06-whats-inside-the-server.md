@@ -4,7 +4,7 @@ order: 6
 title: What's inside the server?
 type: lab
 time: ~25 min
-cost: ~$0.02 an hour while running
+cost: ~$0.02/hour
 buildsOn: Lab 3.5
 summary: Look around inside your server, find the app's process and port, and see why the server doesn't know its own public IP.
 docs:
@@ -196,11 +196,21 @@ That's why your prompt and the website both show `ip-10-0-1-23`. As far as the s
 
 Your test app uses it to find the name and Availability Zone it shows on the page. You'll use it again later in this phase.
 
+## Keep or delete
+
+Log out with `exit`.
+
+Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, stop it:
+
+1. In the EC2 console, choose **Instances** and select `{{ns}}-web-1`.
+2. Choose **Instance state**, then **Stop instance**, and confirm.
+3. Wait until its state says **Stopped**.
+
+You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect.
+
 ## Summary
 
 - Your app is a process, started by systemd, listening on port 80.
 - `ss`, `journalctl`, `nproc`, `free` and `df` show you what the server is doing and what it has.
 - The disk is an EBS volume, connected over AWS's network.
 - The server only has its private IP. The internet gateway swaps the public one for it.
-
-Log out with `exit`. Keep the server for the next lab.

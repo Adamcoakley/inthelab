@@ -4,8 +4,9 @@ order: 4
 title: Put a website on it
 type: lab
 time: ~30 min
-cost: ~$0.02 an hour while running
+cost: ~$0.02/hour
 buildsOn: Lab 3.3
+milestone: "Your first real build: a live website"
 summary: Download and run the course's test app, open it in your browser, and keep it running as a service.
 docs:
   - title: "Security group rules"
@@ -15,12 +16,12 @@ questions:
   - q: "Why does the app need <code>sudo</code> to listen on port 80?"
     options:
       - "Because Python always needs sudo"
-      - "Only root can open ports below 1024"
+      - "Ports below 1024 need special permission"
       - "Because port 80 is encrypted"
       - "So the security group allows it"
     correct: 1
     hint: "Try it with port 8000 and you won't need sudo."
-    explain: "On Linux, ports below 1024 are reserved for the root user. sudo runs the command as root. The security group is a separate thing, outside the server."
+    explain: "On Linux, opening a port below 1024 needs a permission that normal users don't have. Root has it, and sudo runs the command as root. The security group is a separate thing, outside the server."
 
   - q: "The page was working. You stop the app and reload, and an error appears instantly instead of spinning. What does that tell you?"
     options:
@@ -90,6 +91,20 @@ What those two commands do:
 
 That download worked because `public-a` has a route to the internet, and the security group allows all outbound traffic. Remember that in Phase 4.
 
+You're about to run this file as root, so check it's the right one first:
+
+```bash
+sha256sum /opt/hello/hello-server.py
+```
+
+That prints the file's **checksum**, a fingerprint worked out from everything in it. Change one letter in the file and the checksum is completely different. Yours should be:
+
+```text
+34e1df5c3e2a43126a4087a86602aa7487aa94f6c5eb89e2ba77d9e352dddcd9  /opt/hello/hello-server.py
+```
+
+If it doesn't match, don't run it. Download it again.
+
 ## Step 2: Run it
 
 ```bash
@@ -104,7 +119,7 @@ hello-server listening on port 80
 
 It's waiting for requests. Leave this terminal open.
 
-<div class="callout why"><b>Why sudo?</b> On Linux, ports below 1024 can only be opened by the root user. <code>sudo</code> runs the command as root.</div>
+<div class="callout why"><b>Why sudo?</b> On Linux, opening a port below 1024 needs a permission that normal users don't have. Root has it. That's fine for a quick test, but a public website shouldn't run as root, and you'll fix that in Step 6.</div>
 
 ## Step 3: Open it in your browser
 
@@ -193,6 +208,20 @@ On Linux, that's the job of **systemd**. It runs programs as **services**. You t
 sudo curl -fsSL https://inthelab.ie/files/hello.service -o /etc/systemd/system/hello.service
 ```
 
+Look at what's in it:
+
+```bash
+cat /etc/systemd/system/hello.service
+```
+
+Three lines matter most:
+
+- `ExecStart` is the command to run: the same one you typed, without `sudo`.
+- `DynamicUser=yes` runs it as a temporary user with no admin rights, instead of root.
+- `AmbientCapabilities=CAP_NET_BIND_SERVICE` gives that user one extra permission: opening ports below 1024.
+
+If someone ever found a hole in the app, they'd be stuck as a user who can do almost nothing. That's least privilege again, from Lab 1.2.
+
 2. Tell systemd to read it:
 
 ```bash
@@ -221,11 +250,19 @@ exit
 
 Reload the page. It still works, even though you're not logged in.
 
+## Keep or delete
+
+Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, stop it:
+
+1. In the EC2 console, choose **Instances** and select `{{ns}}-web-1`.
+2. Choose **Instance state**, then **Stop instance**, and confirm.
+3. Wait until its state says **Stopped**.
+
+You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect. The app starts again on its own.
+
 ## Summary
 
 - The test app shows which server answered your request.
 - Port 80 is open to everyone; port 22 only to you.
 - A timeout means traffic was dropped on the way. A fast refusal means it arrived, but nothing was listening.
-- The app now runs as a systemd service, so it keeps running without you.
-
-Keep the server for the next lab. If you're taking a break, stop it. The app will start again on its own when you start the server.
+- The app now runs as a systemd service, so it keeps running without you, and without root.

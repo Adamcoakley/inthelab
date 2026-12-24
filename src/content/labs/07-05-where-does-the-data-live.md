@@ -4,7 +4,8 @@ order: 5
 title: Where does the data live?
 type: lab
 time: ~45 min
-cost: ~$0.02 an hour for a small database, deleted at the end. The load balancer and app servers aren't needed
+cost: ~$0.02/hour
+costNote: "For a small database, deleted at the end. The load balancer and app servers aren't needed."
 buildsOn: Lab 7.4
 summary: Servers now come and go, so nothing important can live on them. Create a private MySQL database with RDS, find out who can reach it, and store something that outlives every server.
 docs:

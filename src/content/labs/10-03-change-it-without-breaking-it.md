@@ -4,7 +4,8 @@ order: 3
 title: Change it without breaking it
 type: lab
 time: ~40 min
-cost: ~$0.06 an hour while the app stack is running. This lab ends by deleting it
+cost: ~$0.06/hour
+costNote: "While the app stack is running. This lab ends by deleting it."
 buildsOn: Lab 10.2
 summary: Preview a change before you make it, find out why tidying a description would replace a firewall, and catch a change someone made by hand.
 docs:

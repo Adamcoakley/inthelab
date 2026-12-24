@@ -4,7 +4,7 @@ order: 7
 title: What survives a restart?
 type: lab
 time: ~20 min
-cost: ~$0.02 an hour while running
+cost: ~$0.02/hour
 buildsOn: Lab 3.6
 summary: Stop and start your server, and see what changes, what stays, and why.
 docs:
@@ -142,11 +142,19 @@ You can only change an instance's type while it's stopped: choose **Actions**, *
 
 You've now seen **stop** for real: compute goes, the disk stays, and you keep paying for the disk. In the next lab, you'll **terminate** a server, which deletes it, disk included.
 
+## Keep or delete
+
+Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, stop it:
+
+1. In the EC2 console, choose **Instances** and select `{{ns}}-web-1`.
+2. Choose **Instance state**, then **Stop instance**, and confirm.
+3. Wait until its state says **Stopped**.
+
+You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect.
+
 ## Summary
 
 - Stopping gives back the compute. The EBS disk and private IP stay.
 - The public IP changes every time you stop and start.
 - systemd started your app again on boot, because you enabled it.
 - The instance type sets the CPU and memory, and can be changed while stopped.
-
-Keep the server for the next lab.

@@ -4,7 +4,7 @@ order: 5
 title: My private server can't reach the internet
 type: lab
 time: ~20 min
-cost: ~$0.03 an hour while running
+cost: ~$0.03/hour
 buildsOn: Lab 4.4
 summary: Try to install updates on your private server, watch it fail, and work out why.
 docs:
@@ -157,7 +157,7 @@ What you need is a way out that isn't a way in: something that lets your server 
 
 Your home router already does this for your laptop. In the next phase, you'll build the AWS version.
 
-## Before you take a break
+## Keep or delete
 
 Keep both servers for the next phase. To save money in the meantime, stop them: select both, then choose **Instance state**, **Stop instance**.
 

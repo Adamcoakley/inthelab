@@ -7,6 +7,11 @@ Wants=network-online.target
 ExecStart=/usr/bin/python3 /opt/hello/hello-server.py
 Restart=always
 RestartSec=2
+# Run as a temporary user with no admin rights, not as root.
+DynamicUser=yes
+# The one extra thing that user may do: open a port below 1024, like port 80.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 
 [Install]
 WantedBy=multi-user.target

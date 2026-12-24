@@ -4,7 +4,7 @@ order: 8
 title: Rebuild it automatically
 type: lab
 time: ~25 min
-cost: ~$0.02 an hour while running
+cost: ~$0.02/hour
 buildsOn: Lab 3.7
 summary: Terminate your server, lose everything you set up by hand, and rebuild it with a user data script instead.
 docs:
@@ -81,17 +81,21 @@ Here's the script. It does exactly what you did by hand when you put the website
 
 ```bash
 #!/bin/bash
+set -e
 mkdir -p /opt/hello
 curl -fsSL https://inthelab.ie/files/hello-server.py -o /opt/hello/hello-server.py
+echo "34e1df5c3e2a43126a4087a86602aa7487aa94f6c5eb89e2ba77d9e352dddcd9  /opt/hello/hello-server.py" | sha256sum --check
 curl -fsSL https://inthelab.ie/files/hello.service -o /etc/systemd/system/hello.service
 systemctl daemon-reload
 systemctl enable --now hello
 ```
 
 1. `#!/bin/bash` says this is a shell script.
-2. `mkdir` creates the app's folder.
-3. The two `curl` lines download the app and the service file.
-4. The `systemctl` lines start the service now, and on every boot.
+2. `set -e` stops the script at the first command that fails, so it never carries on with something half done.
+3. `mkdir` creates the app's folder.
+4. The two `curl` lines download the app and the service file.
+5. The line with `sha256sum` compares the download with the checksum from Lab 3.4. If they don't match, the script stops there and the app never runs.
+6. The `systemctl` lines start the service now, and on every boot.
 
 There's no `sudo`, because user data already runs as root. You can also [download the script](/files/user-data.sh).
 
@@ -133,11 +137,19 @@ sudo tail -n 20 /var/log/cloud-init-output.log
 
 <div class="callout break"><b>Page not loading?</b> This log is the first place to look. A typo or a failed download shows up here. Fix the script, terminate the server, and launch a new one: user data only runs on the first boot.</div>
 
+## Keep or delete
+
+Keep `{{ns}}-web-2` for the next lab. If you're stopping for the day, stop it:
+
+1. In the EC2 console, choose **Instances** and select `{{ns}}-web-2`.
+2. Choose **Instance state**, then **Stop instance**, and confirm.
+3. Wait until its state says **Stopped**.
+
+You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect. The app starts on its own. `{{ns}}-web-1` is gone, so it costs nothing.
+
 ## Summary
 
 - Terminating deletes the server and, by default, its disk.
 - User data is a script that runs once, as root, on first boot.
 - `{{ns}}-web-2` set itself up without you logging in.
 - If something goes wrong, `/var/log/cloud-init-output.log` shows what happened.
-
-Keep `{{ns}}-web-2` for the next lab.

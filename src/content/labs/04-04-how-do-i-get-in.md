@@ -4,7 +4,7 @@ order: 4
 title: How do I get in?
 type: lab
 time: ~35 min
-cost: ~$0.03 an hour while running
+cost: ~$0.03/hour
 buildsOn: Lab 4.3
 summary: Reach your private server through a bastion host, using a security group as the source of a rule.
 docs:
@@ -253,11 +253,13 @@ exit
 
 <div class="callout why"><b>Bastions aren't perfect.</b> The bastion is a public server with port 22 open, another server to keep updated, and another place your key works. Plenty of teams have replaced them, and you will too, in the next phase.</div>
 
+## Keep or delete
+
+Keep both servers for the next lab. If you're stopping for the day, stop them (**Instance state**, **Stop instance**). The bastion's public IP will change when you start it again. The end of the next lab shows you how to update it.
+
 ## Summary
 
 - A bastion host is the one controlled way in to your private servers.
 - Your SSH config takes you through it with `ssh bastion` or `ssh 10.0.x.x`.
 - `{{ns}}-app-sg` allows SSH from `{{ns}}-bastion-sg`: any server in that group, whatever its IP.
 - The app on `{{ns}}-app-1` is running, and only reachable from inside your VPC.
-
-Keep both servers for the next lab. If you're taking a break, stop them. The bastion's public IP will change when you start it again; the end of the next lab shows you how to update it.

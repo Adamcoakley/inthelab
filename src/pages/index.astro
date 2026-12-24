@@ -1,7 +1,7 @@
 ---
 import { readFileSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
-import { getOrderedLabs, labLabel } from '../lib/labs.js';
+import { getOrderedLabs, labLabel, totalTime } from '../lib/labs.js';
 import { phases } from '../data/phases.js';
 
 // The hero picture is inlined so it follows the light/dark theme.
@@ -36,13 +36,16 @@ const path = [
   { title: 'Troubleshoot', text: 'Something has been deployed broken. Find the problem and fix it.', status: 'Coming soon' },
   { title: 'Architecture', text: "Read a client's requirements and fill in the missing parts of the design.", status: 'Coming soon' },
 ];
+// the first thing you build that other people can open
+const build = labs.find((l) => l.data.milestone);
+const buildAfter = totalTime(labs.slice(0, labs.indexOf(build) + 1)).replace('~', '');
 // a real price from a real lab, for the bill section
 const priced = labs.find((l) => l.data.phase === 3 && l.data.order === 1);
 const costs = [
-  { title: 'Start on the Free plan', text: "New AWS accounts get free credits and can't be charged until you upgrade." },
+  { title: 'Start on the Free plan', text: "If you're new to AWS, you get free credits and can't be charged until you upgrade." },
   { title: 'Set a budget alert first', text: 'The first AWS lab sets up an email alert before you build anything.' },
   { title: 'See the cost up front', text: 'Every lab tells you what it costs before you start.', example: true },
-  { title: 'Clean up at the end', text: 'Every lab finishes by telling you what to delete.' },
+  { title: 'Know what to switch off', text: "Every lab that leaves something running ends by telling you what to stop, what to delete and what to keep." },
 ];
 ---
 
@@ -57,6 +60,7 @@ const costs = [
         <a class="btn-ghost" href="/roadmap">See the roadmap</a>
       </div>
       <p class="resume" id="resume" hidden></p>
+      <p class="skip" id="skip">Know networking basics already? <a href="/networking-check">Answer six questions</a> and see if you can skip ahead.</p>
     </div>
     <figure class="hero-art" aria-label="Your laptop, connected to a server you launched in AWS">
       <Fragment set:html={hero} />
@@ -71,6 +75,7 @@ const costs = [
           <span class="node" aria-hidden="true"></span>
           <h3>{p.href ? <a href={p.href}>{p.title}</a> : p.title}</h3>
           <p>{p.text}</p>
+          {p.href && <p class="first-build">Your first real build is <a href={`/labs/${build.id}`}>a live website in Lab {labLabel(build)}</a>, about {buildAfter} in.</p>}
           <span class={`status ${p.href ? 'live' : 'soon'}`}>{p.status}</span>
         </li>
       ))}
@@ -96,6 +101,10 @@ const costs = [
           <li>15 to 45 minutes for most labs. Each one shows its time and cost before you start.</li>
         </ul>
       </div>
+    </div>
+    <div class="have">
+      <h3>Already have an AWS account, or had one before?</h3>
+      <p>The Free plan and its credits are only for new customers, so <b>the labs would charge your card</b>. Most cost a few cents if you clean up. <a href="/labs/01-01-create-your-aws-account#already-have-an-aws-account">Check which plan you're on</a> before Phase 3, and never use an account that belongs to your work.</p>
     </div>
   </section>
 
@@ -136,6 +145,7 @@ const costs = [
         [get('heroGo'), get('endGo')].forEach(function (a) { a.href = '/labs/' + id; a.textContent = label; });
         get('resume').textContent = 'Welcome back. You were last on ' + names[id] + '.';
         get('resume').hidden = false;
+        get('skip').hidden = true;
         get('endTitle').textContent = 'Ready to carry on?';
         get('endText').textContent = 'You were last on ' + names[id] + '.';
       } catch (e) {}
@@ -147,8 +157,8 @@ const costs = [
     .hero h1{font-size:clamp(38px,4.8vw,64px);line-height:1;letter-spacing:-.025em;font-stretch:116%;font-variation-settings:"wdth" 116;text-wrap:balance}
     .aws{color:var(--yellow)}
     .lede{font-size:19px;color:var(--ink-body);max-width:44ch;line-height:1.6;margin-top:22px}
-    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-    .resume{margin-top:16px;font-size:15.5px;color:var(--ink-dim)}
+    .resume,.skip{margin-top:16px;font-size:15.5px;color:var(--ink-dim)}
+    .skip a,.first-build a,.have a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
     .hero-art{margin:0}
     .hero-art :global(svg){display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
 
@@ -189,6 +199,11 @@ const costs = [
     .fit ul{padding-left:20px;display:grid;gap:10px}
     .fit li{color:var(--ink-body);font-size:16px;line-height:1.6}
     .fit li::marker{color:var(--accent)}
+
+    .have{margin-top:40px;padding:20px 24px;border:1px solid color-mix(in srgb,var(--amber) 30%,transparent);border-radius:var(--rad);background:color-mix(in srgb,var(--amber) 8%,transparent)}
+    .have h3{font-size:19px;margin-bottom:8px}
+    .have p{font-size:16px;line-height:1.6;color:var(--ink-body);max-width:78ch}
+    .first-build{margin-top:10px}
 
     .cols.four{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
     .cols h3{font-size:20px;line-height:1.3;margin-bottom:8px}

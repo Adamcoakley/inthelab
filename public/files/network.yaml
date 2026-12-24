@@ -4,7 +4,7 @@ Description: inthelab Phase 10 - a VPC with two public and two private subnets
 Parameters:
   Prefix:
     Type: String
-    Description: Put in front of every name, for example sam
+    Description: Put in front of every name, for example inthelab
 
 Resources:
 

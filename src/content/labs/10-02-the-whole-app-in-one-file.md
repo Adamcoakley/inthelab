@@ -4,7 +4,8 @@ order: 2
 title: The whole app in one file
 type: lab
 time: ~35 min
-cost: ~$0.06 an hour while the load balancer and two servers are running
+cost: ~$0.06/hour
+costNote: "While the load balancer and two servers are running."
 buildsOn: Lab 10.1
 summary: Read a template for the load balancer, target group, launch template and Auto Scaling group from Phases 6 and 7, then have it build the whole site while you wait.
 docs:

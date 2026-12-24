@@ -4,7 +4,8 @@ order: 6
 title: See it on your own computer
 type: lab
 time: ~20 min
-cost: Free (no AWS account needed)
+cost: Free
+costNote: "No AWS account needed."
 buildsOn: Lab 0.5
 summary: Open a terminal and find your own IP address, your router, a DNS answer and a blocked port, using nothing but your computer.
 draft: false

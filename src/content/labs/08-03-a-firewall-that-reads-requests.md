@@ -4,7 +4,8 @@ order: 3
 title: A firewall that reads requests
 type: lab
 time: ~40 min
-cost: About $0.01 an hour for AWS WAF, plus ~$0.06 an hour for the load balancer and servers
+cost: ~$0.07/hour
+costNote: "About $0.01 for AWS WAF, and the rest for the load balancer and servers."
 buildsOn: Lab 8.2
 summary: Protect the load balancer with AWS WAF, block an attack-shaped request with an AWS managed rule group, and limit how fast one address can send requests.
 docs:

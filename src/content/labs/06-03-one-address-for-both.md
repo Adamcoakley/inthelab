@@ -4,7 +4,8 @@ order: 3
 title: One address for both
 type: lab
 time: ~40 min
-cost: ~$0.06 an hour with the load balancer and both servers running
+cost: ~$0.06/hour
+costNote: "For the load balancer and both servers."
 buildsOn: Lab 6.2
 summary: Put an Application Load Balancer in front of both servers, watch its health checks fail, fix the security group, and see visitors shared between zones.
 docs:

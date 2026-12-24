@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Quiz from '../components/Quiz.astro';
+import { getOrderedLabs, getQuestion, labLabel } from '../lib/labs.js';
+
+// Six questions from Phase 0, for people who already know networking.
+const all = await getOrderedLabs();
+const picks = [['0.2', 1], ['0.2', 3], ['0.3', 3], ['0.4', 3], ['0.5', 2], ['0.6', 1]];
+const questions = picks.map((pick) => getQuestion(pick, all));
+const phase0 = all.find((l) => l.data.phase === 0);
+const phase1 = all.find((l) => l.data.phase === 1);
+const pass = questions.length - 1;
+// for the script: which lab covers each question
+const labs = questions.map(({ lab }) => ({ href: `/labs/${lab.id}`, text: `Lab ${labLabel(lab)}: ${lab.data.title}` }));
+---
+<Base title="Networking check | inthelab" description="Six quick questions to see whether you can skip the networking basics and start with AWS." path="/networking-check">
+  <div class="check wrap">
+    <h1>Can you skip the networking basics?</h1>
+    <p class="lede">Six questions from Phase 0. If you get at least {pass} right first time, start at Lab {labLabel(phase1)}. If not, you'll see which labs to read. Nothing is saved or sent anywhere.</p>
+
+    <Quiz questions={questions} id="networking" title="Six questions" sub="A wrong answer gives you a hint first, then the explanation." />
+
+    <section class="result" id="result" tabindex="-1" aria-labelledby="resultTitle" hidden>
+      <h2 id="resultTitle"></h2>
+      <p id="resultText"></p>
+      <ul id="resultLabs"></ul>
+      <div class="actions">
+        <a class="btn-primary" id="resultGo" href={`/labs/${phase0.id}`}>Start with Phase 0</a>
+        <a class="btn-ghost" href="/roadmap">See the roadmap</a>
+      </div>
+    </section>
+  </div>
+
+  <script type="application/json" id="checkData" set:html={JSON.stringify({ labs, pass, phase1: { href: `/labs/${phase1.id}`, text: `Start with Lab ${labLabel(phase1)}` } })} />
+  <script is:inline>
+    (function () {
+      var data = JSON.parse(document.getElementById('checkData').textContent);
+      var questions = [].slice.call(document.querySelectorAll('.check .q')), answers = [];
+      var get = function (id) { return document.getElementById(id); };
+      document.querySelector('.check').addEventListener('answered', function (e) {
+        answers[questions.indexOf(e.target)] = e.detail.first;
+        if (Object.keys(answers).length < questions.length) return;
+        var right = answers.filter(Boolean).length, passed = right >= data.pass;
+        get('resultTitle').textContent = right + ' of ' + questions.length + ' right first time';
+        // the labs behind the questions they missed, each one once
+        var missed = data.labs.filter(function (lab, i) { return !answers[i]; });
+        missed = missed.filter(function (lab, i) { return missed.findIndex(function (x) { return x.href === lab.href; }) === i; });
+        get('resultText').textContent = passed
+          ? 'You know enough to start with AWS.' + (missed.length ? ' This lab covers the one you missed:' : '')
+          : 'Phase 0 is worth your time. These labs cover what you missed:';
+        get('resultLabs').replaceChildren.apply(get('resultLabs'), missed.map(function (lab) {
+          var li = document.createElement('li'), a = document.createElement('a');
+          a.href = lab.href; a.textContent = lab.text; li.append(a);
+          return li;
+        }));
+        if (passed) { get('resultGo').href = data.phase1.href; get('resultGo').textContent = data.phase1.text; }
+        get('result').hidden = false;
+        get('result').focus({ preventScroll: true });
+        get('result').scrollIntoView({ block: 'nearest' });
+      });
+    })();
+  </script>
+
+  <style>
+    .check{padding-top:56px;padding-bottom:72px}
+    .check > *{max-width:712px}
+    .check h1{font-size:clamp(32px,4.8vw,48px);margin-bottom:14px;text-wrap:balance}
+    .lede{font-size:18px;color:var(--ink-body);line-height:1.6}
+    .result{margin-top:28px;padding:24px;border:1px solid var(--line);border-radius:var(--rad-lg);background:var(--panel);scroll-margin:88px 0 24px}
+    .result:focus{outline:none}
+    .result h2{font-size:24px;margin-bottom:8px}
+    .result ul{padding-left:20px;margin-top:8px;display:grid;gap:4px}
+    .result ul:empty{display:none}
+    .result ul :global(a){color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+    .result .actions{margin-top:20px}
+  </style>
+</Base>

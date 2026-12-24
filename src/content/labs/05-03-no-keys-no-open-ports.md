@@ -4,7 +4,8 @@ order: 3
 title: No keys, no open ports
 type: lab
 time: ~30 min
-cost: ~$0.08 an hour while the NAT gateway exists; Session Manager itself is free
+cost: ~$0.08/hour
+costNote: "Charged for as long as the NAT gateway exists. Session Manager itself is free."
 buildsOn: Lab 5.2
 summary: Connect to your private server with Session Manager, then close port 22 and retire the bastion.
 docs:

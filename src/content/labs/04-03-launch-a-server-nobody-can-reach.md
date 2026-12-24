@@ -4,7 +4,7 @@ order: 3
 title: Launch a server nobody can reach
 type: lab
 time: ~20 min
-cost: ~$0.01 an hour while running
+cost: ~$0.01/hour
 buildsOn: Lab 4.2
 summary: Launch your app from your AMI into the private subnet, and find out that nobody can reach it, including you.
 docs:
@@ -148,10 +148,12 @@ Your laptop sends traffic for it to your home router, which passes it to your in
 
 You still need to manage the server, though. That's the next lab.
 
+## Keep or delete
+
+Keep `{{ns}}-app-1` for the next lab. If you're stopping for the day, stop it (**Instance state**, **Stop instance**) and start it again next time. Its private IP stays the same.
+
 ## Summary
 
 - `{{ns}}-app-1` runs in `private-a`, launched from your AMI.
 - It has no public IP, and its subnet has no route to the internet.
 - Nobody on the internet can reach it, including you.
-
-Keep the server for the next lab. If you're taking a break, stop it.

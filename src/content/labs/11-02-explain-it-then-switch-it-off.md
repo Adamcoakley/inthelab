@@ -4,7 +4,8 @@ order: 2
 title: Explain it, then switch it off
 type: challenge
 time: ~60 min
-cost: Free. You'll delete everything, and check that nothing is left running
+cost: Free
+costNote: "You'll delete everything, and check that nothing is left running."
 buildsOn: Lab 11.1
 summary: Say why you built it that way, delete everything in the right order, check the bill, and decide what to learn next.
 docs:

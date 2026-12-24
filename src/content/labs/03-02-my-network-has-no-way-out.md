@@ -4,7 +4,7 @@ order: 2
 title: My network has no way out
 type: lab
 time: ~15 min
-cost: ~$0.02 an hour while running
+cost: ~$0.02/hour
 buildsOn: Lab 3.1
 summary: Add the route that makes a subnet public, and find out why that still isn't enough.
 docs:
@@ -125,10 +125,18 @@ From your laptop, a missing route and a blocking firewall look exactly the same:
   <div class="dcap">route fixed, next stop: the security group</div>
 </div>
 
+## Keep or delete
+
+Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, stop it:
+
+1. In the EC2 console, choose **Instances** and select `{{ns}}-web-1`.
+2. Choose **Instance state**, then **Stop instance**, and confirm.
+3. Wait until its state says **Stopped**.
+
+You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect.
+
 ## Summary
 
 - A public subnet is a subnet with a `0.0.0.0/0` route to an internet gateway.
 - `{{ns}}-public-a` is now public.
 - You still can't connect, and the next stop is the security group.
-
-Keep the server for the next lab. If you're taking a break, stop it.

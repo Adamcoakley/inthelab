@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getOrderedLabs, labLabel } from '../lib/labs.js';
+import { getOrderedLabs, labLabel, totalTime } from '../lib/labs.js';
 
 import { phases } from '../data/phases.js';
 
@@ -48,8 +48,8 @@ const typeTag = {
                 <div class="ph-sub">{ph.sub}</div>
               </div>
 
-              <div class="ph-count" data-total={labs.length}>
-                {ready ? `${labs.length} ${labs.length === 1 ? 'lab' : 'labs'}` : 'Coming soon'}
+              <div class="ph-count">
+                {ready ? <Fragment><span class="ph-labs">{labs.length} {labs.length === 1 ? 'lab' : 'labs'}</span>, {totalTime(labs)}</Fragment> : 'Coming soon'}
               </div>
 
               <svg class="ph-chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -65,12 +65,15 @@ const typeTag = {
                   )
                 }
 
+                {isFirst && <p class="ph-skip">Know networking basics already? <a href="/networking-check">Answer six questions</a> and see if you can start at Phase 1.</p>}
+
                 {
                   labs.map((lab) => (
                     <a href={`/labs/${lab.id}`} class="lab-row" data-lab={lab.id}>
                       <span class="lr-num mono">{labLabel(lab)}</span>
                       <div class="lr-main">
-                        <div class="lr-title">{lab.data.title}</div>
+                        {lab.data.milestone && <div class="lr-mile">{lab.data.milestone}</div>}
+                        <div class="lr-title">{lab.data.title} <span class="lr-done" hidden>Done</span></div>
                         <div class="lr-sub">{lab.data.summary}</div>
                       </div>
                       <span class={`lr-tag t-${lab.data.type}`}>{typeTag[lab.data.type]}</span>
@@ -103,6 +106,27 @@ const typeTag = {
   </script>
 
   <script is:inline>
+    // Ticks for the labs they've marked as done, and a count for each phase.
+    (function () {
+      try {
+        var done = JSON.parse(localStorage.getItem('inthelab_done') || '[]');
+        if (!Array.isArray(done) || !done.length) return;
+        document.querySelectorAll('.phase').forEach(function (ph) {
+          var rows = [].slice.call(ph.querySelectorAll('.lab-row')), n = 0;
+          rows.forEach(function (row) {
+            if (done.indexOf(row.dataset.lab) === -1) return;
+            n++;
+            row.querySelector('.lr-done').hidden = false;
+          });
+          if (!n) return;
+          ph.querySelector('.ph-labs').textContent = n + ' of ' + rows.length + ' done';
+          if (n === rows.length) ph.classList.add('all-done');
+        });
+      } catch (e) {}
+    })();
+  </script>
+
+  <script is:inline>
     // Open the phase the learner is working on, instead of always phase 0.
     // Priority: a #phase-N link (from a "next phase" button), then the last lab they opened.
     (function () {
@@ -124,8 +148,11 @@ const typeTag = {
       var el = document.getElementById('phase-' + target);
       if (!el) return;
       document.documentElement.classList.add('rm-no-anim');
-      document.querySelectorAll('.phase.open').forEach(function (p) { p.classList.remove('open'); });
-      el.classList.add('open');
+      // the class shows the phase, and aria-expanded tells screen readers, so always change both
+      document.querySelectorAll('.phase').forEach(function (p) {
+        p.classList.toggle('open', p === el);
+        p.querySelector('.ph-head').setAttribute('aria-expanded', String(p === el));
+      });
       if (lastLab) {
         var row = el.querySelector('[data-lab="' + lastLab + '"]');
         if (row) row.classList.add('last');
@@ -164,8 +191,9 @@ const typeTag = {
     .ph-chev{color:var(--ink-faint);transition:transform .25s;flex:none}
     .phase.open .ph-chev{transform:rotate(180deg)}
 
-    .ph-body{max-height:0;overflow:hidden;margin:0 -14px;padding:0 14px;transition:max-height .3s ease}
-    .phase.open .ph-body{max-height:1400px}
+    /* visibility keeps the links in a closed phase out of reach of the keyboard and screen readers */
+    .ph-body{max-height:0;overflow:hidden;visibility:hidden;margin:0 -14px;padding:0 14px;transition:max-height .3s ease,visibility .3s}
+    .phase.open .ph-body{max-height:1800px;visibility:visible}
     :global(.rm-no-anim) .ph-body,:global(.rm-no-anim) .ph-chev{transition:none}
     .ph-inner{padding:6px 0 18px}
 
@@ -174,6 +202,12 @@ const typeTag = {
     .lab-row:hover .lr-title{color:var(--accent)}
     .lr-num{font-size:13px;color:var(--ink-faint)}
     .lr-title{font-size:16.5px;font-weight:600;color:var(--ink)}
+    .lr-mile{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:2px}
+    .lr-done{margin-left:6px;font-size:14px;white-space:nowrap;color:var(--ok)}
+    .lr-done::before{content:"✓ ";content:"✓ "/""}
+    .all-done:not(.open) .ph-node{border-color:var(--ok);color:var(--ok)}
+    .ph-skip{font-size:15px;color:var(--ink-dim);padding:12px 0 8px}
+    .ph-skip a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
     .lr-sub{font-size:14.5px;color:var(--ink-dim);margin-top:2px;line-height:1.5}
     .lr-tag{font-size:12.5px;font-weight:500;color:var(--ink-faint)}
     .t-challenge{color:var(--ink);font-weight:600}
@@ -205,9 +239,12 @@ const typeTag = {
       .phase{padding-left:52px}
       .ph-node{width:32px;height:32px;font-size:14px;top:13px}
       .ph-tw h2{font-size:19px}
-      .ph-sub,.ph-count{display:none}
-      .lab-row{grid-template-columns:34px 1fr;gap:8px}
-      .lr-sub,.lr-tag,.lr-time{display:none}
+      .ph-sub{display:none}
+      .ph-head{display:grid;grid-template-columns:1fr auto;gap:0 12px}
+      .ph-count{grid-row:2}
+      .ph-chev{grid-area:1/2/span 2}
+      .lab-row{grid-template-columns:34px 1fr auto;gap:8px}
+      .lr-sub,.lr-tag{display:none}
     }
   </style>
 </Base>

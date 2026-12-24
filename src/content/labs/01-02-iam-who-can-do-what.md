@@ -12,8 +12,6 @@ docs:
     url: https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html
   - title: "Security best practices in IAM"
     url: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
-  - title: "What is IAM Identity Center?"
-    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html
 draft: false
 questions:
   - q: "In IAM, what is a <b>policy</b>?"
@@ -26,7 +24,7 @@ questions:
     hint: "It's the list IAM checks every request against."
     explain: "A policy is a document of rules: which actions are allowed on which resources. You attach policies to users, groups or roles."
 
-  - q: "Your viewer user tries to create a user group and gets <code>AccessDenied</code>. Why?"
+  - q: "Your <code>readonly-user</code> tries to create a user group and gets <code>AccessDenied</code>. Why?"
     options:
       - "The IAM service is down"
       - "Read-only users must use the CLI"
@@ -174,7 +172,7 @@ Sign out of the root user. Open your sign-in link and sign in as `admin`.
 
 Add MFA to this user as well: open the account menu in the top-right corner, choose **Security credentials**, and assign an MFA device, the same way you did for root.
 
-<div class="callout why"><b>Why an IAM user, when AWS recommends something else?</b> AWS's advice for companies is to give people access through <b>IAM Identity Center</b>, which signs them in with short-lived credentials that expire on their own. That's the right setup when many people share many accounts. For one person learning in one account, an IAM user with MFA is simpler and still safe, as long as you never create access keys for it. You'll see why access keys are risky in Lab 3.9.</div>
+<div class="callout why"><b>Why an IAM user, when AWS recommends something else?</b> AWS's advice for companies is to give people access through <b>IAM Identity Center</b>, which signs them in with short-lived credentials that expire on their own. That's the right setup when many people share many accounts. For one person learning in one account, an IAM user with MFA is simpler and still safe, as long as you never create access keys for it. You'll see why access keys are risky in Lab 3.9.<br><br><b>So don't turn on Identity Center here.</b> It can set up AWS Organizations for you, and that moves a Free plan account to the Paid plan straight away.</div>
 
 <div class="callout break">
 <b>Use this user from now on.</b> Only sign in as root for the few tasks that require it, like closing the account.</div>

@@ -4,7 +4,7 @@ order: 1
 title: A recipe for a server
 type: lab
 time: ~15 min
-cost: Free (launch templates cost nothing)
+cost: Free
 buildsOn: Lab 6.4
 summary: Write down everything you choose when you launch an app server as a launch template, so AWS can launch identical servers without you.
 docs:
