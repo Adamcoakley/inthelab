@@ -1,0 +1,224 @@
+---
+import Base from '../layouts/Base.astro';
+import { groups, terms, commands, errors, troubleshooting, cleanup } from '../data/reference.js';
+import { getOrderedLabs, labLabel } from '../lib/labs.js';
+
+// Every definition links to the lab that teaches it, so the reference never has to do all the work.
+const labs = await getOrderedLabs();
+const bySlug = Object.fromEntries(labs.map((l) => [l.id, l]));
+const taughtIn = (slug) => {
+  const lab = bySlug[slug];
+  return lab ? { href: `/labs/${lab.id}`, text: `Lab ${labLabel(lab)}: ${lab.data.title}` } : null;
+};
+const sorted = (list) => [...list].sort((a, b) => a.term.localeCompare(b.term));
+---
+<Base title="Reference | inthelab" description="Plain definitions of every AWS, networking and Linux term used in the inthelab course, the commands you'll type, what common errors mean, and a checklist for when you can't connect." path="/reference">
+  <div class="ref wrap">
+    <header class="ref-head">
+      <h1>Reference</h1>
+      <p>Every term the course uses, in plain words, with a link to the lab that teaches it. Plus the commands you'll type, and what to do when you get an error or can't connect.</p>
+      <label class="filter">
+        <span class="sr-only">Filter the reference</span>
+        <input type="search" id="refFilter" placeholder="A term, a command or an error" autocomplete="off" />
+      </label>
+      <p class="filter-empty" id="refEmpty" hidden>Nothing matches that. Try a shorter or different word.</p>
+      <nav class="ref-jump" aria-label="Sections">
+        {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+        <a href="#commands">Commands</a>
+        <a href="#errors">Error messages</a>
+        <a href="#cant-connect">Can't connect?</a>
+        <a href="#clean-up">Clean-up checklist</a>
+      </nav>
+    </header>
+
+    <div class="ref-main">
+    {groups.map((g) => (
+      <section class="ref-group" id={g.id} data-filter-group>
+        <h2>{g.title}</h2>
+        <dl class="terms">
+          {sorted(terms.filter((t) => t.group === g.id)).map((t) => {
+            const where = taughtIn(t.lab);
+            return (
+              <div class="term" id={t.id} data-filter-item data-text={`${t.term} ${(t.match || []).join(' ')} ${t.def}`.toLowerCase()}>
+                <dt>{t.term}</dt>
+                <dd>
+                  <p>{t.def}</p>
+                  {where && <a class="taught" href={where.href}>{where.text}</a>}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
+    ))}
+
+    <section class="ref-group" id="commands" data-filter-group>
+      <h2>Commands</h2>
+      <p class="group-intro">Words in angle brackets, like <code>&lt;service&gt;</code>, are placeholders. Replace them, brackets included.</p>
+      <dl class="cmds">
+        {commands.map((c) => {
+          const where = taughtIn(c.lab);
+          return (
+            <div class="cmd" data-filter-item data-text={`${c.cmd} ${c.does}`.toLowerCase()}>
+              <dt><code>{c.cmd}</code></dt>
+              <dd>
+                <p>{c.does}</p>
+                {where && <a class="taught" href={where.href}>{where.text}</a>}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+
+    <section class="ref-group" id="errors" data-filter-group>
+      <h2>Error messages</h2>
+      <p class="group-intro">Paste an error into the box at the top, or find it here.</p>
+      <dl class="terms">
+        {errors.map((e) => {
+          const where = taughtIn(e.lab);
+          return (
+            <div class="term" data-filter-item data-text={`${e.title} ${e.match.join(' ')} ${e.means}`.toLowerCase()} data-match={e.match.join('|')}>
+              <dt>{e.title}</dt>
+              <dd>
+                <p>{e.means}</p>
+                {where && <a class="taught" href={where.href}>{where.text}</a>}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+
+    <section class="ref-group" id="cant-connect" data-filter-group>
+      <h2>Can't connect? Check in this order</h2>
+      <p class="group-intro">Work from the outside in. Each check only matters if the one before it passed.</p>
+      <ol class="checks">
+        {troubleshooting.map((c) => {
+          const where = c.lab && taughtIn(c.lab);
+          return (
+            <li data-filter-item data-text={`${c.step} ${c.detail}`.toLowerCase()} data-match="timed out|timeout">
+              <h3>{c.step}</h3>
+              <p>{c.detail}</p>
+              {where && <a class="taught" href={where.href}>{where.text}</a>}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <section class="ref-group" id="clean-up" data-filter-group>
+      <h2>Clean-up checklist</h2>
+      <p class="group-intro">Stopping the course, or lost track of what's running? Go down this list in order, in <strong>Europe (Ireland)</strong>. If something isn't there, skip it.</p>
+      <ol class="checks">
+        {cleanup.map((c) => (
+          <li data-filter-item data-text={`${c.what} ${c.where} ${c.note} delete clean up cost`.toLowerCase()}>
+            <h3>{c.what}{c.cost && <span class="costs">costs money</span>}</h3>
+            <p><strong>{c.where}.</strong> {c.note}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="group-intro after">Finished? Check <strong>Billing and Cost Management</strong>, <strong>Bills</strong> the next day. It lists every service and Region that's charging you.</p>
+    </section>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('refFilter');
+      var empty = document.getElementById('refEmpty');
+      if (!input) return;
+      function run() {
+        var q = input.value.trim().toLowerCase();
+        var shown = 0;
+        document.querySelectorAll('[data-filter-item]').forEach(function (el) {
+          var hit = !q || el.dataset.text.indexOf(q) !== -1 ||
+            // a whole pasted error, with addresses and times in it, still finds its entry
+            (el.dataset.match || '').split('|').some(function (m) { return m && q.indexOf(m) !== -1; });
+          el.hidden = !hit;
+          if (hit) shown++;
+        });
+        document.querySelectorAll('[data-filter-group]').forEach(function (g) {
+          g.hidden = !!q && !g.querySelector('[data-filter-item]:not([hidden])');
+        });
+        empty.hidden = shown > 0;
+      }
+      input.addEventListener('input', run);
+      // /reference?q=nat opens with the filter filled in
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) { input.value = q; run(); }
+    })();
+  </script>
+
+  <script is:inline>
+    // Mark the section you're reading in the list beside it.
+    (function () {
+      var links = [].slice.call(document.querySelectorAll('.ref-jump a'));
+      var parts = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+      var waiting = false;
+      function mark() {
+        waiting = false;
+        var now = 0;
+        parts.forEach(function (p, i) { if (p && p.offsetParent && p.getBoundingClientRect().top < 200) now = i; });
+        if (innerHeight + scrollY >= document.body.scrollHeight - 4) now = parts.length - 1;
+        links.forEach(function (a, i) {
+          a.classList.toggle('on', i === now);
+          if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        });
+      }
+      addEventListener('scroll', function () { if (!waiting) { waiting = true; requestAnimationFrame(mark); } }, { passive: true });
+      mark();
+    })();
+  </script>
+
+  <style>
+    .ref :global([hidden]){display:none!important} /* the filter hides things, whatever layout they use */
+    .ref{padding-top:56px;padding-bottom:40px}
+    .ref-head h1{font-size:clamp(36px,5vw,56px);margin-bottom:14px}
+    .ref-head > p{color:var(--ink-body);font-size:18px;max-width:60ch}
+    .filter input{margin-top:24px;width:100%;max-width:520px;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--rad);background:var(--canvas);color:var(--ink)}
+    .filter input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
+    .filter-empty{margin-top:12px;color:var(--ink-dim)}
+    .ref-jump{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;font-size:15px}
+    .ref-jump a{color:var(--ink-dim)}
+    .ref-jump a:hover{color:var(--accent)}
+    .ref-group{padding-top:56px;scroll-margin-top:72px}
+    .ref-group h2{font-size:clamp(24px,3vw,32px);margin-bottom:18px}
+    .group-intro{color:var(--ink-dim);margin:-8px 0 18px;max-width:62ch}
+    .terms,.cmds{display:grid;gap:0}
+    .term,.cmd{display:grid;grid-template-columns:220px 1fr;gap:6px 28px;padding:16px 0;border-top:1px solid var(--line-2);scroll-margin-top:80px}
+    .term:target{background:var(--accent-soft);margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:var(--rad)}
+    .term dt{font-weight:600;color:var(--ink)}
+    .cmd dt code{font-family:var(--f-mono);font-size:14px;color:var(--ink);word-break:break-word}
+    dd p{color:var(--ink-body);line-height:1.6}
+    .taught{display:inline-block;margin-top:6px;font-size:14px;color:var(--accent-ink)}
+    :global([data-theme="dark"]) .taught{color:var(--accent)}
+    .checks{padding-left:22px;display:grid;gap:18px}
+    .checks li::marker{font-weight:700;color:var(--accent)}
+    .checks h3{font-size:18px;margin-bottom:4px}
+    .checks p{color:var(--ink-body);line-height:1.6;max-width:64ch}
+    .costs{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--cost) 14%,transparent);color:var(--cost);font-size:13px;font-weight:600;vertical-align:middle}
+    .group-intro.after{margin:18px 0 0}
+    code{font-family:var(--f-mono);font-size:.9em}
+    /* wide screens: the filter and section list stay beside the terms */
+    @media (min-width:1100px){
+      .ref{display:grid;grid-template-columns:300px minmax(0,1fr);gap:72px;align-items:start}
+      .ref-head{position:sticky;top:120px}
+      .ref-head h1{font-size:44px}
+      .ref-head > p{font-size:16.5px}
+      .ref-jump{flex-direction:column;gap:0;margin-top:22px;border-left:2px solid var(--line)}
+      .ref-jump a{padding:5px 14px;margin-left:-2px;border-left:2px solid transparent}
+      .ref-jump a:hover{border-left-color:var(--ink-faint)}
+      .ref-jump a.on{color:var(--ink);border-left-color:var(--accent)}
+      .ref-main > .ref-group:first-child{padding-top:6px}
+      dd p{max-width:68ch}
+    }
+    @media (min-width:1600px){
+      .ref{grid-template-columns:360px minmax(0,1fr);gap:96px}
+      .ref-head h1{font-size:54px}
+      .term dt,dd p{font-size:17.5px}
+      .taught,.cmd dt code{font-size:15px}
+    }
+    @media (max-width:640px){.term,.cmd{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}}
+  </style>
+</Base>

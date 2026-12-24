@@ -24,7 +24,7 @@ export function toSlug(raw) {
 }
 
 /** Possessive display form for prose: "adam" -> "adam's". */
-export function toPossessive(slug) {
+function toPossessive(slug) {
   if (!slug) return "the learner's";
   return slug.endsWith('s') ? `${slug}'` : `${slug}'s`;
 }
@@ -40,8 +40,14 @@ export function setName(name) {
  *   {{ns}}   -> slug prefix   (e.g. "adam"), use in resource names: {{ns}}-vpc
  *   {{name}} -> raw name      (e.g. "Adam"), use in friendly prose
  *   {{name's}} -> possessive  (e.g. "adam's"), use in prose about their resources */
+// The name goes into HTML, so escape it. Otherwise a name like <img onerror=...>
+// would run as code on every lab page.
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 export function applyTokens(text, rawName) {
-  const name = rawName || 'there';
+  const name = escapeHtml(rawName || 'there');
   const ns = toSlug(rawName);
   return text
     .replaceAll("{{name's}}", toPossessive(ns))

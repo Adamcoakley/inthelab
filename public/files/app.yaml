@@ -1,0 +1,97 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: inthelab Phase 10 - the hello app behind a load balancer, with Auto Scaling
+
+Parameters:
+  Prefix:
+    Type: String
+    Description: The same prefix you gave the network stack
+  AmiId:
+    Type: AWS::EC2::Image::Id
+    Description: Your own image with the hello app installed (web-ami, from Lab 3.11)
+  Servers:
+    Type: Number
+    Default: 2
+    MinValue: 0
+    MaxValue: 4
+    Description: How many servers to keep running
+
+Resources:
+
+  # ---------- who can talk to whom ----------
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Load balancer - HTTP from anywhere
+      VpcId: { "Fn::ImportValue": !Sub "${Prefix}-vpc-id" }
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0 }
+      Tags:
+        - { Key: Name, Value: !Sub "${Prefix}-cfn-alb-sg" }
+
+  AppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: App servers - HTTP from the load balancer only
+      VpcId: { "Fn::ImportValue": !Sub "${Prefix}-vpc-id" }
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, SourceSecurityGroupId: !Ref AlbSecurityGroup }
+      Tags:
+        - { Key: Name, Value: !Sub "${Prefix}-cfn-app-sg" }
+
+  # ---------- the front door ----------
+  LoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: !Sub "${Prefix}-cfn-alb"
+      Subnets: !Split [",", { "Fn::ImportValue": !Sub "${Prefix}-public-subnets" }]
+      SecurityGroups: [!Ref AlbSecurityGroup]
+
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub "${Prefix}-cfn-tg"
+      Port: 80
+      Protocol: HTTP
+      VpcId: { "Fn::ImportValue": !Sub "${Prefix}-vpc-id" }
+      TargetGroupAttributes:
+        - { Key: deregistration_delay.timeout_seconds, Value: "30" }
+
+  Listener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref LoadBalancer
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - { Type: forward, TargetGroupArn: !Ref TargetGroup }
+
+  # ---------- the servers ----------
+  LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref AmiId
+        InstanceType: t3.micro
+        SecurityGroupIds: [!Ref AppSecurityGroup]
+
+  AppServers:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    DependsOn: Listener
+    Properties:
+      MinSize: !Ref Servers
+      DesiredCapacity: !Ref Servers
+      MaxSize: "4"
+      VPCZoneIdentifier: !Split [",", { "Fn::ImportValue": !Sub "${Prefix}-private-subnets" }]
+      LaunchTemplate:
+        LaunchTemplateId: !Ref LaunchTemplate
+        Version: !GetAtt LaunchTemplate.LatestVersionNumber
+      TargetGroupARNs: [!Ref TargetGroup]
+      HealthCheckType: ELB
+      HealthCheckGracePeriod: 300
+      Tags:
+        - { Key: Name, Value: !Sub "${Prefix}-cfn-app", PropagateAtLaunch: true }
+
+Outputs:
+  SiteUrl:
+    Description: Open this in your browser
+    Value: !Sub "http://${LoadBalancer.DNSName}"

@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Terms | inthelab" description="What you can expect from inthelab, and what's your responsibility when you do the labs." path="/terms">
+  <div class="terms wrap">
+    <h1>Terms</h1>
+    <p class="lede">inthelab is a free course you follow in your own AWS account. This page says what that means for you.</p>
+
+    <h2>Your AWS account and your bill</h2>
+    <p>You create the resources in the labs, in an account that belongs to you. AWS charges you for them, not inthelab. Each lab says roughly what it costs and what to delete at the end, but prices change and mistakes happen, so set up a budget (Lab 1.1) and check your bill. inthelab can't see your account and can't refund AWS charges.</p>
+
+    <h2>Use an account you can break</h2>
+    <p>Some labs break things on purpose. Do them in your own account for learning, never in your employer's account or one that runs something you care about.</p>
+
+    <h2>No guarantee</h2>
+    <p>The labs are checked on a real AWS account, but AWS changes often and a step may no longer match. The course is provided as it is. Nothing here takes away rights you have by law.</p>
+
+    <h2>Who's behind it</h2>
+    <p>inthelab is an independent project by Adam Coakley. It's not affiliated with, sponsored by or endorsed by Amazon Web Services. AWS and the names and icons of its services belong to Amazon.com, Inc. or its affiliates.</p>
+  </div>
+
+  <style>
+    .terms{padding-top:56px;padding-bottom:72px;max-width:var(--page)}
+    .terms > *{max-width:712px}
+    .terms h1{font-size:clamp(34px,5vw,52px);margin-bottom:16px}
+    .terms h2{font-size:22px;margin:36px 0 10px}
+    .terms p{color:var(--ink-dim);font-size:17px;line-height:1.65}
+    .terms .lede{font-size:19px;color:var(--ink)}
+  </style>
+</Base>

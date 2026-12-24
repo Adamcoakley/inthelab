@@ -1,0 +1,69 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: inthelab.ie - DNS. Create this first, then point GoDaddy's nameservers at it.
+
+# Kept apart from site.yaml on purpose. GoDaddy points at this zone's nameservers,
+# so deleting it would take the site down until they were changed again.
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: inthelab.ie
+
+Resources:
+  Zone:
+    Type: AWS::Route53::HostedZone
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: !Ref DomainName
+      HostedZoneConfig:
+        Comment: Live site. Do not delete.
+
+  # Only Amazon may issue certificates for this domain
+  Caa:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref Zone
+      Name: !Ref DomainName
+      Type: CAA
+      TTL: "3600"
+      ResourceRecords: ['0 issue "amazon.com"']
+
+  # ---------- email: contact@inthelab.ie is forwarded to a normal inbox by ImprovMX (free) ----------
+  # Where the address forwards to is set in ImprovMX, not here, so it stays private
+  MailServers:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref Zone
+      Name: !Ref DomainName
+      Type: MX
+      TTL: "3600"
+      ResourceRecords: ["10 mx1.improvmx.com", "20 mx2.improvmx.com"]
+
+  # Which servers may send as this domain. ImprovMX asks for this record before it will forward
+  Spf:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref Zone
+      Name: !Ref DomainName
+      Type: TXT
+      TTL: "3600"
+      ResourceRecords: ['"v=spf1 include:spf.improvmx.com ~all"']
+
+  # Nobody sends email from this domain, so tell the world to reject any that claims to be from it
+  Dmarc:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref Zone
+      Name: !Sub "_dmarc.${DomainName}"
+      Type: TXT
+      TTL: "3600"
+      ResourceRecords: ['"v=DMARC1; p=reject;"']
+
+Outputs:
+  HostedZoneId:
+    Description: Needed by site.yaml
+    Value: !Ref Zone
+  NameServers:
+    Description: Enter these four at GoDaddy
+    Value: !Join [", ", !GetAtt Zone.NameServers]
