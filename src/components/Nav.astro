@@ -45,8 +45,11 @@ nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--canvas) 
 .nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 .theme-btn{width:38px;height:38px;border-radius:var(--rad);background:none;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-dim);transition:.14s}
 .theme-btn:hover{color:var(--ink);border-color:var(--accent)}
-/* phones: one row. With only two links there's no need for a menu button, so they're never hidden */
-@media(max-width:560px){.nav-inner{padding-top:8px;padding-bottom:8px;gap:8px}.nav-links{margin-left:auto;gap:0}.nav-links a{padding:9px 11px}.nav-right{margin-left:0}}
+/* phones: one row. With only two links there's no need for a menu button, so they're never hidden.
+   It only wraps for people who have made their text much bigger or wider. */
+@media(max-width:560px){.nav-inner{flex-wrap:wrap;padding-top:8px;padding-bottom:8px;gap:8px}.nav-links{margin-left:auto;gap:0}.nav-links a{padding:9px 11px}.nav-right{margin-left:0}}
 /* small phones: the flask goes first */
 @media(max-width:392px){.logo-mark{display:none}.nav-links a{padding:9px 9px}}
+/* the smallest phones: a little tighter, so the theme button stays on the screen */
+@media(max-width:359px){.nav-inner{gap:4px}.logo .wm{font-size:18px}.nav-links a{font-size:13.5px;padding:9px 5px}}
 </style>

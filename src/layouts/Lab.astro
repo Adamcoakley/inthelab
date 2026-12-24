@@ -95,7 +95,7 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
       <nav class="lab-foot" aria-label="Previous and next lab">
         <a href={prev ? prev.href : '/roadmap'} class="foot-prev" aria-label={prev ? `Previous: ${prev.text}` : 'Back to the roadmap'}>
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5" /></svg>
-          <span>{prev ? <Fragment>{prev.label}<span class="foot-title"> {prev.title}</span></Fragment> : 'Roadmap'}</span>
+          <span>{prev ? <Fragment>{prev.label}<span class="foot-title"> {prev.title}</span></Fragment> : <span class="foot-title">Roadmap</span>}</span>
         </a>
         <a href={next ? next.href : '/roadmap'} class="foot-next" id="footNext">
           <span>{next ? next.text : 'See the whole roadmap'}</span>
@@ -509,7 +509,7 @@ const termIndex = terms.map((t) => ({ id: t.id, t: t.term, d: t.def, l: t.lab, m
     .lab-body :global(.term-tip a){font-size:14px}
     .lab-body :global(.tt-close){position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;line-height:1;color:var(--ink-faint);cursor:pointer;padding:4px}
     .lab-crumb{font-size:14px;color:var(--ink-faint);margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap}
-    .lab-crumb a{color:var(--ink-dim)}
+    .lab-crumb a{color:var(--ink-dim);padding:3px 0;margin:-3px 0}
     .lab-crumb a:hover{color:var(--accent)}
     .lab-main h1{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.015em;font-stretch:116%;font-variation-settings:"wdth" 116;margin-bottom:22px}
     .lab-facts{display:flex;flex-wrap:wrap;font-size:16px;font-weight:500;color:var(--ink);margin-bottom:28px}
