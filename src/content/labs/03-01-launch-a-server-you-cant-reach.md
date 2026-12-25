@@ -132,7 +132,7 @@ Subnets you create yourself don't give out public IPs by default. Without one, y
 <figure class="screenshot">
   <img
     src="/images/labs/03-01/instance-details.png"
-    alt="The instance details showing the public and private IPv4 addresses."
+    alt="The instance summary, with boxes around the public IPv4 address, which is hidden here, and the private one, 10.0.1.71."
   />
 </figure>
 

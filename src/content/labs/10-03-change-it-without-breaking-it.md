@@ -184,7 +184,7 @@ When we ran it, it took three and a half minutes, mostly waiting for servers to 
 
 - **`{{ns}}-app`:** deleted in Step 6. Check that it's gone from the stack list, because it's the one that costs money.
 - **`{{ns}}-network`:** free. Delete it too, unless you want to use it in Phase 11.
-- **Your three templates:** keep them somewhere safe. Many people put theirs on GitHub. They have no passwords or keys in them, and it's a good thing to show an employer.
+- **Your templates:** keep them. In the next lab, you'll give them a history and a safe copy.
 
 ## Summary
 

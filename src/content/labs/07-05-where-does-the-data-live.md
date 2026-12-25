@@ -5,7 +5,7 @@ title: Where does the data live?
 type: lab
 time: ~45 min
 cost: ~$0.02/hour
-costNote: "For a small database, deleted at the end. The load balancer and app servers aren't needed."
+costNote: "For a small database. The next two labs use it too, or you can stop it for the day. The load balancer and app servers aren't needed."
 buildsOn: Lab 7.4
 summary: Servers now come and go, so nothing important can live on them. Create a private MySQL database with RDS, find out who can reach it, and store something that outlives every server.
 docs:
@@ -39,15 +39,15 @@ questions:
     hint: "Which one got an answer?"
     explain: "A timeout means the network stopped you: no route, or a security group dropped the connection. Access denied is an answer from the database itself, so the network part works and the problem is the user or password."
 
-  - q: "You delete a test database and leave the boxes in the dialog as they are. What happens?"
+  - q: "You gave the CloudShell environment the <b>app servers'</b> security group. Why did that let it reach the database?"
     options:
-      - "Everything is gone, and you pay nothing more"
-      - "Backups are kept, and they can cost money"
-      - "The database is only paused"
-      - "The app servers are deleted too"
+      - "It gave CloudShell the database's password"
+      - "The database's rule allows that group"
+      - "It put CloudShell in the same subnet"
+      - "Security groups let everything in by default"
     correct: 1
-    hint: "Two boxes are already ticked."
-    explain: "RDS assumes you care about your data, so it keeps a final snapshot and the automated backups unless you untick both. That's right for a real database, and a small surprise on the bill for a test one."
+    hint: "What did you choose as the source of the rule on port 3306?"
+    explain: "The rule on <code>db-sg</code> doesn't name an address. It names <code>app-sg</code>, so anything wearing that group gets in on port 3306, and nothing else does. That's why it keeps working when servers are replaced and their addresses change."
 ---
 
 **What you'll do:** Build the last tier from Lab 4.1, a private database, and store something in it that no server failure can take away.
@@ -76,7 +76,7 @@ You could install a database on an EC2 server yourself. Then you'd also have to 
   <div class="dcap">servers come and go; the data stays in one place they can all reach</div>
 </div>
 
-<div class="callout why"><b>What this lab doesn't do.</b> The hello app has no use for a database, so you won't change it. You'll connect to the database yourself, from the same place and with the same security group as the app servers. That's the part that usually goes wrong.</div>
+<div class="callout why"><b>No app yet.</b> The hello app has no use for a database, so you won't change it. First you'll connect to the database yourself, from the same place and with the same security group as the app servers. That's the part that usually goes wrong. In Lab 7.6, an app does it.</div>
 
 ## Before you start
 
@@ -162,7 +162,7 @@ Under **Connectivity**:
 
 13. Leave everything else, and choose **Create database**. If AWS suggests extras to add on, close the window.
 
-The status says **Creating** for about five minutes. When it changes to **Available**, or **Backing-up** (which is fine too), choose `{{ns}}-db` and copy the **Endpoint**. It looks like `{{ns}}-db.abc123xyz.eu-west-1.rds.amazonaws.com`.
+The status says **Creating** for about five minutes. When it changes to **Available**, or **Backing-up** (which is fine too), choose `{{ns}}-db`. Under **Connect using**, choose **Endpoints**, and copy the **Endpoint**. It looks like `{{ns}}-db.abc123xyz.eu-west-1.rds.amazonaws.com`.
 
 The endpoint is a name, not an IP address. If AWS ever moves the database, the name stays the same.
 
@@ -260,41 +260,17 @@ SELECT * FROM shop.orders;
 
 Coffee and tea are still there. The data never depended on the machine you used.
 
-## Step 7: Delete the database
-
-It's charged by the hour, so delete it now.
-
-1. In **Aurora and RDS**, choose **Databases** and select `{{ns}}-db`.
-2. Choose **Actions**, then **Delete**.
-3. **Untick** **Create final snapshot**, and **untick** **Retain automated backups**. Both start ticked, and AWS charges for storing them.
-4. Tick the box to say you understand, type `delete me`, and choose **Delete**.
-5. Deleting takes a few minutes. Refresh the list until `{{ns}}-db` is gone, because you pay for it until then.
-
-<figure class="screenshot">
-  <img
-    src="/images/labs/07-05/delete-database.png"
-    alt="The delete dialog with Create final snapshot and Retain automated backups both unticked, and delete me typed in."
-  />
-</figure>
-
-<div class="callout break"><b>On a real database, leave both ticked.</b> A final snapshot is your last chance to get the data back after a mistake. Here there's nothing to keep.</div>
-
-Then delete `{{ns}}-db-shell` again, with **Actions**, **Delete**. It's free, but it holds a place in your subnet. The subnet group and `{{ns}}-db-sg` are free. You can keep them, or delete them once the database has gone.
-
 ## One database, one zone
 
 Your app servers survive a zone failing. This database wouldn't: it runs in one zone. RDS can keep a second copy in the other zone and switch to it by itself, which is called **Multi-AZ**. It costs about twice as much, because there are two of them. For a real site that takes orders, it's usually worth paying for.
 
-## End of Phase 7
+## Keep or delete
 
-You no longer launch app servers yourself. You have:
+**Going straight to the next lab?** Keep the database and `{{ns}}-db-shell`. The database costs about 2 cents an hour.
 
-- A **launch template**: the recipe.
-- An **Auto Scaling group**: always at least one server in each zone, replaced when broken.
-- A **scaling policy** you can add whenever you need it: more servers when it's busy, fewer when it's quiet, between limits you set.
-- A plan for data: files in S3, records in a private database, and nothing important on the servers.
+**Stopping for the day?** In **Aurora and RDS**, select `{{ns}}-db` and choose **Actions**, then **Stop temporarily**. You still pay for its disk, about 8 cents a day.
 
-That's all three tiers from Lab 4.1. Your site is still on plain HTTP, at an address nobody could remember. That's Phase 8.
+<div class="callout break"><b>It doesn't stay stopped.</b> AWS starts a stopped database again after seven days, and charges for it. If you won't be back within a week, delete it instead: <a href="/labs/07-07-get-your-data-back#step-6-delete-everything">Lab 7.7, Step 6</a> shows how. You can make another from this page in ten minutes.</div>
 
 ## Summary
 
@@ -302,4 +278,4 @@ That's all three tiers from Lab 4.1. Your site is still on plain HTTP, at an add
 - RDS runs a database for you, including patches and backups.
 - Keep it private: private subnets, no public access, and a security group that only allows the app servers.
 - A timeout means you never reached it. "Access denied" means you did.
-- For learning, choose the Sandbox template, and untick the snapshot and backups when you delete it.
+- For learning, choose the Sandbox template. The default one costs many times more.

@@ -176,7 +176,7 @@ Then **AlarmLow** goes off, and the **Activity** tab shows **Terminating EC2 ins
 
 ## Keep or delete
 
-The next lab doesn't need these servers, but Phase 8 does. Don't delete the group. Set it to zero instead:
+The rest of this phase doesn't need these servers, but Phase 8 does. Don't delete the group. Set it to zero instead:
 
 1. Select `{{ns}}-app-asg`, choose **Edit** under **Group details**.
 2. Set **Desired capacity**, **Min desired capacity** and **Max desired capacity** to `0`, and choose **Update**. The group terminates its servers.

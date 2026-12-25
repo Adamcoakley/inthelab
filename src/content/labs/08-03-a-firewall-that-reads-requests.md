@@ -216,7 +216,7 @@ It's the same set of AWS pieces many real websites run on. To open it to the pub
 WAF and the load balancer are charged by the hour.
 
 1. Open `{{ns}}-web-protection`. Remove `{{ns}}-alb` from its protected resources, then delete the protection pack.
-2. Set `{{ns}}-app-asg` to 0, and delete `{{ns}}-alb`, as at the end of Phase 7.
+2. Set `{{ns}}-app-asg` to 0, and delete `{{ns}}-alb`, as at the end of Lab 7.4.
 
 3. In **Route 53**, open your `.test` zone, delete the `app` record, then delete the hosted zone. Within 12 hours of creating it, it costs nothing.
 4. Once the load balancer is gone, delete the certificate in **Certificate Manager**. It's free, but you don't need it again.

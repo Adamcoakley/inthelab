@@ -81,6 +81,8 @@ Answer these out loud, or write the answers down. Don't look anything up the fir
 | How do you log in to a server that has no public address? | [5.3](/labs/05-03-no-keys-no-open-ports) |
 | Where do the servers get permission to read from S3, with no keys on them? | [3.9](/labs/03-09-unable-to-locate-credentials) |
 | Why shouldn't the shop's orders be stored on the servers? | [7.5](/labs/07-05-where-does-the-data-live) |
+| Where does the app keep the database's password? | [7.6](/labs/07-06-an-app-that-remembers) |
+| Someone deletes every order by mistake. What can you get back, and how long does it take? | [7.7](/labs/07-07-get-your-data-back) |
 | The site's down. What do you look at first, second and third? | [9.4](/labs/09-04-something-is-broken) |
 | What's the most expensive part of your design? What could you take away? | [1.5](/labs/01-05-how-aws-charges-you), [5.1](/labs/05-01-a-way-out-that-isnt-a-way-in) |
 
@@ -90,7 +92,7 @@ If you have a friend who works in IT, ask them to pick three.
 
 ## Part 2: Write about it
 
-One page, for someone who hasn't met you. Put it on GitHub with your drawing and your templates:
+One page, for someone who hasn't met you. Put it on GitHub with your drawing, next to the templates from Lab 10.4:
 
 - **The problem.** Use the client's brief.
 - **What you built,** with the drawing.
@@ -110,7 +112,7 @@ Delete things in the opposite order to how you built them. If you used CloudForm
 If you built it by hand:
 
 1. **Auto Scaling group.** It terminates its servers. Wait until they're terminated.
-2. **Load balancer**, then the **target group**.
+2. **Load balancer**, then the **target group**. If AWS says the target group is in use, wait a minute and try again.
 3. **NAT gateway**, if you made one. Then release its **Elastic IP address**.
 4. **CloudWatch alarm** and **SNS topic**.
 5. **Launch template**.
@@ -135,12 +137,13 @@ Then go through what's left from the rest of the course. Work down this list in 
 | EC2 → **Auto Scaling Groups** | `{{ns}}-app-asg`. Delete this first. If it's set above 0, it replaces any server you delete |
 | EC2 → **Load Balancers** | Should be empty |
 | **WAF** | From Lab 8.3. About $7 a month if it's still there |
-| EC2 → **Instances** | Stopped servers. You still pay for their disks |
+| EC2 → **Instances** | `{{ns}}-shop`, and any stopped servers. You still pay for their disks |
 | EC2 → **Volumes** | Disks that aren't attached to anything |
 | EC2 → **AMIs**, then **Snapshots** | `{{ns}}-web-ami`. Deregister the AMI, then delete its snapshot |
 | VPC → **NAT gateways** | Should be empty, or say Deleted |
 | EC2 → **Elastic IPs** | Any address at all |
-| **RDS** → Databases, then Snapshots | From Lab 7.5 |
+| **RDS** → Databases, then Snapshots | From Labs 7.5 to 7.7. A stopped database starts itself again after seven days |
+| **Secrets Manager** | `{{ns}}-shop-db`, from Lab 7.6. 40 cents a month |
 | **Route 53** → Hosted zones | From Lab 8.1. 50 cents a month each |
 | **CloudWatch** → Alarms, then Log groups | From Phase 9 |
 | **S3** | Empty the bucket first, then delete it |

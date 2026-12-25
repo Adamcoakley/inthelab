@@ -1,0 +1,21 @@
+[Unit]
+Description=inthelab shop
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Which secret to read. The file has no password in it, only the secret's name.
+EnvironmentFile=/opt/shop/settings
+# The AWS CLI needs a home folder, and this user doesn't have one.
+Environment=HOME=/tmp
+ExecStart=/opt/shop/venv/bin/python /opt/shop/shop-server.py
+Restart=always
+RestartSec=2
+# Run as a temporary user with no admin rights, not as root.
+DynamicUser=yes
+# The one extra thing that user may do: open a port below 1024, like port 80.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

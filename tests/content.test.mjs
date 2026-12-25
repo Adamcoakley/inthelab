@@ -24,6 +24,10 @@ test('the checksum in the labs matches the file people download', () => {
   const places = ['public/files/user-data.sh', dir + '03-04-put-a-website-on-it.md', dir + '03-08-rebuild-it-automatically.md'];
   for (const file of places) assert.ok(readFileSync(file, 'utf8').includes(`${sum}  /opt/hello/hello-server.py`), `${file} has an old checksum. The file is now ${sum}`);
 });
+test('the checksum in Lab 7.6 matches the shop people download', () => {
+  const sum = createHash('sha256').update(readFileSync('public/files/shop-server.py')).digest('hex');
+  assert.ok(readFileSync(dir + '07-06-an-app-that-remembers.md', 'utf8').includes(`${sum}  shop-server.py`), `Lab 7.6 has an old checksum. The file is now ${sum}`);
+});
 test('type, time and cost fit on one line on a phone', () => {
   const types = { lab: 'Hands-on lab', concept: 'Concept', challenge: 'Challenge' };
   for (const [f, text] of labs) {

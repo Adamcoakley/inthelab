@@ -6,7 +6,7 @@ type: lab
 time: ~35 min
 cost: ~$0.06/hour
 costNote: "For the load balancer and servers. The hosted zone is free if you delete it within 12 hours, otherwise $0.50 a month. No domain to buy."
-buildsOn: Lab 7.5
+buildsOn: Lab 7.7
 summary: Give your load balancer a name with Route 53, using a made-up domain that costs nothing, and find out why the rest of the internet can't see it.
 docs:
   - title: "What is Amazon Route 53?"
@@ -58,7 +58,7 @@ questions:
 
 ## Bring your site back
 
-If you scaled your group to 0 and deleted the load balancer at the end of Phase 7:
+If you scaled your group to 0 and deleted the load balancer at the end of Lab 7.4:
 
 1. Create the load balancer again: follow Step 3 of Lab 6.3.
 2. Open **Auto Scaling Groups**, select `{{ns}}-app-asg`, choose **Edit** under **Group details**, set desired `2`, minimum `2` and maximum `4`, and choose **Update**.
@@ -200,7 +200,7 @@ Either way, Step 2 is the same, and then the name opens in any browser.
 
 Keep the hosted zone and record: the next two labs use them.
 
-If you're stopping for the day, delete the hosted zone so it doesn't cost $0.50: delete the `app` record first, then the zone. Then set the group to 0 and delete the load balancer, as at the end of Phase 7. Creating them again takes about ten minutes.
+If you're stopping for the day, delete the hosted zone so it doesn't cost $0.50: delete the `app` record first, then the zone. Then set the group to 0 and delete the load balancer, as at the end of Lab 7.4. Creating them again takes about ten minutes.
 
 ## Summary
 

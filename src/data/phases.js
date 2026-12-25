@@ -38,7 +38,7 @@ export const phases = [
   {
     number: 7,
     title: 'Automate Scaling',
-    sub: 'Replace individual servers with scalable, self-healing infrastructure.',
+    sub: 'Let AWS replace your servers, and keep the data somewhere that outlives them.',
   },
   {
     number: 8,
@@ -53,7 +53,7 @@ export const phases = [
   {
     number: 10,
     title: 'Infrastructure as Code',
-    sub: 'Rebuild the architecture using repeatable CloudFormation templates.',
+    sub: 'Rebuild the architecture from CloudFormation templates, and keep them in Git.',
   },
   {
     number: 11,

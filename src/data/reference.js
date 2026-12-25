@@ -95,6 +95,9 @@ export const terms = [
   { id: 'asg', term: 'Auto Scaling group', match: ['auto scaling group', 'app-asg'], group: 'aws', def: 'Keeps the number of servers you asked for running, replaces broken ones, and can add more when it\'s busy.', lab: '07-02-servers-nobody-has-to-launch' },
   { id: 'cloudwatch', term: 'CloudWatch', match: ['cloudwatch'], group: 'aws', def: 'Collects measurements (metrics) and logs from your resources, and can raise an alarm when a number crosses a line.', lab: '09-01-tell-me-when-it-breaks' },
   { id: 'rds', term: 'RDS', match: ['rds', 'database'], group: 'aws', def: 'Relational Database Service: a database that AWS installs, patches and backs up for you.', lab: '07-05-where-does-the-data-live' },
+  { id: 'secrets-manager', term: 'Secrets Manager', match: ['secrets manager', 'the secret'], group: 'aws', def: 'A safe for passwords and keys. An app keeps only the name of a secret, and its role decides whether it may read what\'s inside.', lab: '07-06-an-app-that-remembers' },
+  { id: 'snapshot', term: 'Snapshot', match: ['snapshot'], group: 'aws', def: 'A copy of a disk or a database at one moment. You can make a new one from it later. It\'s kept, and charged for, until you delete it.', lab: '07-07-get-your-data-back' },
+  { id: 'point-in-time', term: 'Point-in-time restore', match: ['automated backups'], group: 'aws', def: 'Making a new database from RDS\'s automatic backups, as it was at a second you choose. The latest you can go is about five minutes ago.', lab: '07-07-get-your-data-back' },
   { id: 'route53', term: 'Route 53', match: ['route 53'], group: 'aws', def: 'The AWS service for DNS. It keeps the records for your names and answers when anyone asks for the address behind one.', lab: '08-01-a-name-people-can-remember' },
   { id: 'hosted-zone', term: 'Hosted zone', match: ['hosted zone'], group: 'aws', def: 'All the DNS records for one domain, kept in Route 53.', lab: '08-01-a-name-people-can-remember' },
   { id: 'acm', term: 'Certificate Manager (ACM)', match: ['acm certificate', 'acm'], group: 'aws', def: 'Stores certificates for HTTPS and gives them to AWS services such as load balancers.', lab: '08-02-the-padlock' },
@@ -119,6 +122,8 @@ export const terms = [
   { id: 'stack', term: 'Stack', match: ['stack'], group: 'aws', def: 'The real resources CloudFormation built from a template. They\'re created, changed and deleted together.', lab: '10-01-write-it-down-once' },
   { id: 'change-set', term: 'Change set', match: ['change set'], group: 'aws', def: 'A preview of what would change in a stack. Nothing happens until you execute it.', lab: '10-03-change-it-without-breaking-it' },
   { id: 'drift', term: 'Drift', match: ['drift'], group: 'aws', def: 'A difference between what a template says and what\'s really there, usually because someone changed it by hand.', lab: '10-03-change-it-without-breaking-it' },
+  { id: 'git', term: 'Git and GitHub', match: ['git', 'github'], group: 'servers', def: 'Git keeps every version of your files, with who changed what, and why. GitHub is a website that stores a copy.', lab: '10-04-keep-it-in-git' },
+  { id: 'commit', term: 'Commit', match: ['commit'], group: 'servers', def: 'One saved version of your files in Git, with a name, a date and a message.', lab: '10-04-keep-it-in-git' },
 ];
 
 // Commands used in the labs. `cmd` is shown as code; `does` is plain English.
@@ -143,6 +148,9 @@ export const commands = [
   { cmd: 'aws <service> help', does: 'Show what a part of the AWS CLI can do.', lab: '01-04-the-aws-cli' },
   { cmd: 'nslookup <name>', does: 'Ask DNS for the address behind a name.', lab: '00-06-see-it-on-your-own-computer' },
   { cmd: 'curl -s -o /dev/null -w "%{http_code}\\n" <url>', does: 'Make a request and print only the status code.', lab: '08-03-a-firewall-that-reads-requests' },
+  { cmd: 'mysql -h <endpoint> -u <user> -p', does: 'Connect to a MySQL database. -h is its address, -u is the user, and -p asks for the password.', lab: '07-05-where-does-the-data-live' },
+  { cmd: 'git diff', does: 'Show what you\'ve changed since the last saved version.', lab: '10-04-keep-it-in-git' },
+  { cmd: 'git revert HEAD --no-edit', does: 'Undo the latest saved version by adding a new one that does the opposite.', lab: '10-04-keep-it-in-git' },
   { cmd: 'aws s3 cp <from> <to>', does: 'Copy a file to or from S3. S3 addresses start with s3://.', lab: '03-10-files-that-outlive-the-server' },
 ];
 
@@ -156,6 +164,7 @@ export const errors = [
   { title: 'Could not resolve hostname', match: ['could not resolve hostname', 'name or service not known', 'no such host'], means: "The address in your command isn't a real one. Usually PUBLIC_IP is still there: replace it with your server's public IP address.", lab: '03-01-launch-a-server-you-cant-reach' },
   { title: 'Unable to locate credentials', match: ['unable to locate credentials'], means: "The AWS CLI doesn't know who you are. On a server, attach an IAM role. Don't type in access keys.", lab: '03-09-unable-to-locate-credentials' },
   { title: 'AccessDenied or 403 Forbidden', match: ['accessdenied', 'access denied', 'not authorized', 'unauthorizedoperation', '403', 'forbidden'], means: 'AWS knows who you are, but no policy allows what you asked for. On your own website, a 403 can also come from the firewall.', lab: '03-10-files-that-outlive-the-server' },
+  { title: 'Command denied to user', match: ['command denied to user', '1142'], means: "You reached the database, and it knows who you are, but that user isn't allowed to do this. Its permissions come from GRANT.", lab: '07-07-get-your-data-back' },
   { title: '502 Bad Gateway', match: ['502', 'bad gateway'], means: "The load balancer passed your request to a server, and didn't get a proper answer. Check that the app is running.", lab: '06-04-pull-the-plug-on-a-zone' },
   { title: '503 Service Temporarily Unavailable', match: ['503', 'service temporarily unavailable', 'service unavailable'], means: 'The load balancer has no servers to send you to. Check the target group, then the Auto Scaling group.', lab: '09-04-something-is-broken' },
   { title: '504 Gateway Time-out', match: ['504', 'gateway time'], means: "The load balancer passed your request on, and no server answered in time. Check the servers' security group and network ACL.", lab: '06-03-one-address-for-both' },
@@ -175,10 +184,11 @@ export const troubleshooting = [
 // Everything the course creates, in an order that lets each thing be deleted.
 // `cost` marks what's charged while it exists, so a learner in a hurry knows what matters.
 export const cleanup = [
-  { what: 'Load balancer', where: 'EC2, Load Balancers', cost: true, note: 'Then delete its target group.' },
   { what: 'Auto Scaling group', where: 'EC2, Auto Scaling Groups', cost: true, note: 'Delete this before its servers, or it will replace them. Then delete the launch template.' },
+  { what: 'Load balancer', where: 'EC2, Load Balancers', cost: true, note: 'Then delete its target group. If AWS says that\'s in use, wait a minute and try again.' },
   { what: 'Servers', where: 'EC2, Instances', cost: true, note: 'Terminate, not stop. A stopped server still pays for its disk.' },
-  { what: 'Database', where: 'Aurora and RDS, Databases', cost: true, note: 'Don\'t keep a final snapshot. Then delete its subnet group.' },
+  { what: 'Database', where: 'Aurora and RDS, Databases', cost: true, note: 'Untick the final snapshot and the automated backups. Then delete any snapshots you made, and its subnet group.' },
+  { what: 'Secrets', where: 'Secrets Manager', cost: true, note: 'The console makes you wait at least 7 days. Lab 7.7 has a command that does it now.' },
   { what: 'NAT gateway', where: 'VPC, NAT gateways', cost: true, note: 'Wait until it says Deleted before the next step.' },
   { what: 'Elastic IPs', where: 'VPC, Elastic IPs', cost: true, note: 'Release every address you\'re not using. Deleting a NAT gateway doesn\'t release its address.' },
   { what: 'WAF protection pack', where: 'WAF & Shield', cost: true, note: 'Remove the load balancer from it first, if it still exists.' },
