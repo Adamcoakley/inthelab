@@ -1,7 +1,7 @@
 ---
 import { readFileSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
-import { getOrderedLabs, labLabel, totalTime } from '../lib/labs.js';
+import { getOrderedLabs, labLabel } from '../lib/labs.js';
 import { phases } from '../data/phases.js';
 
 // The hero picture is inlined so it follows the light/dark theme.
@@ -36,9 +36,6 @@ const path = [
   { title: 'Troubleshoot', text: 'Something has been deployed broken. Find the problem and fix it.', status: 'Coming soon' },
   { title: 'Architecture', text: "Read a client's requirements and fill in the missing parts of the design.", status: 'Coming soon' },
 ];
-// the first thing you build that other people can open
-const build = labs.find((l) => l.data.milestone);
-const buildAfter = totalTime(labs.slice(0, labs.indexOf(build) + 1)).replace('~', '');
 // a real price from a real lab, for the bill section
 const priced = labs.find((l) => l.data.phase === 3 && l.data.order === 1);
 const costs = [
@@ -73,10 +70,11 @@ const costs = [
       {path.map((p) => (
         <li class={p.href ? 'is-live' : ''}>
           <span class="node" aria-hidden="true"></span>
-          <h3>{p.href ? <a href={p.href}>{p.title}</a> : p.title}</h3>
+          <h3>{p.title}</h3>
           <p>{p.text}</p>
-          <span class={`status ${p.href ? 'live' : 'soon'}`}>{p.status}</span>
-          {p.href && <p class="first-build">Your first real build is <a href={`/labs/${build.id}`}>a live website in Lab {labLabel(build)}</a>, about {buildAfter} in.</p>}
+          {p.href
+            ? <a class="status live" href={p.href} aria-label={`${p.status}: ${p.title}`}>{p.status}</a>
+            : <span class="status">{p.status}</span>}
         </li>
       ))}
     </ol>
@@ -158,7 +156,7 @@ const costs = [
     .aws{color:var(--yellow)}
     .lede{font-size:19px;color:var(--ink-body);max-width:44ch;line-height:1.6;margin-top:22px}
     .resume,.skip{margin-top:16px;font-size:15.5px;color:var(--ink-dim)}
-    .skip a,.first-build a,.have a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+    .skip a,.have a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
     .hero-art{margin:0}
     .hero-art :global(svg){display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
 
@@ -183,16 +181,19 @@ const costs = [
     .block h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:28px}
     .route{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;position:relative}
     .route::before{content:"";position:absolute;left:8px;right:0;top:8px;height:2px;background:var(--line)}
-    .route li{position:relative;padding-top:38px}
+    .route li{position:relative;padding-top:38px;display:flex;flex-direction:column}
     .node{position:absolute;top:0;left:0;width:18px;height:18px;border-radius:50%;background:var(--canvas);border:2px solid var(--ink-faint)}
     .is-live .node{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
     .route h3{font-size:20px;margin-bottom:8px}
-    .route h3 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:5px}
-    .route h3 a:hover{color:var(--accent)}
     .route p{color:var(--ink-dim);font-size:15.5px;line-height:1.55}
     .route li:not(.is-live) h3{color:var(--ink-dim)}
-    .status{display:block;margin-top:12px;font-size:13.5px;font-weight:500;color:var(--ink-faint)}
-    .status.live{color:var(--accent);font-weight:600}
+    /* pushed to the bottom, so the last lines match up even when one description is longer */
+    .route p{margin-bottom:12px}
+    .status{margin-top:auto;font-size:13.5px;font-weight:500;color:var(--ink-faint)}
+    /* the padding makes it easier to tap, and the margins take it back so it still lines up with "Coming soon" */
+    .status.live{width:fit-content;padding:8px 0;margin-bottom:-8px;color:var(--accent);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+    .route .is-live p{margin-bottom:4px}
+    .status.live:hover{color:var(--ink)}
 
     .fit{display:grid;grid-template-columns:1fr 1fr;gap:48px}
     .fit h3{font-size:20px;margin-bottom:12px}
@@ -203,7 +204,6 @@ const costs = [
     .have{margin-top:40px;padding:20px 24px;border:1px solid color-mix(in srgb,var(--amber) 30%,transparent);border-radius:var(--rad);background:color-mix(in srgb,var(--amber) 8%,transparent)}
     .have h3{font-size:19px;margin-bottom:8px}
     .have p{font-size:16px;line-height:1.6;color:var(--ink-body);max-width:78ch}
-    .route .first-build{margin-top:12px}
 
     .cols.four{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
     .cols h3{font-size:20px;line-height:1.3;margin-bottom:8px}
