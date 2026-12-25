@@ -56,7 +56,7 @@ const labs = defineCollection({
       })
     ).default([]),
 
-    // Official AWS documentation for this lab, shown under "Go further".
+    // The AWS pages this lab was checked against. Not shown on the site: use them when a lab needs updating.
     docs: z.array(z.object({ title: z.string(), url: z.string().url() })).default([]),
 
     draft: z.boolean().default(false),

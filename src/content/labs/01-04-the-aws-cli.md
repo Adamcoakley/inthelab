@@ -134,7 +134,7 @@ This shows `AdministratorAccess`, the policy you attached in Lab 1.2. You've jus
 <figure class="screenshot">
   <img
     src="/images/labs/01-04/cli-iam.png"
-    alt="CloudShell showing the IAM users, groups and attached policies as tables."
+    alt="CloudShell showing two tables: one user, called admin, and the AdministratorAccess policy attached to the admins group."
   />
 </figure>
 

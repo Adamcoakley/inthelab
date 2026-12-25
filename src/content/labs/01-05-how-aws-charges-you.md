@@ -80,7 +80,7 @@ The **Home** page gives you a quick view of your AWS spending. This is a useful 
 <figure class="screenshot">
   <img
     src="/images/labs/01-05/billing-home.png"
-    alt="AWS Billing and Cost Management home page."
+    alt="The Billing and Cost Management home page. Cost summary shows the cost so far this month and a forecast. Cost breakdown shows a bar for each month, split by AWS service."
   />
 </figure>
 

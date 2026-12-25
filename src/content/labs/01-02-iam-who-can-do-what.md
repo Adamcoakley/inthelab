@@ -132,7 +132,7 @@ Fill in:
 <figure class="screenshot">
   <img
     src="/images/labs/01-02/group-details.png"
-    alt="Create an IAM group with AWS managed policies."
+    alt="The Create user group form: the group is named admins, and the AdministratorAccess policy is ticked."
   />
 </figure>
 
@@ -149,7 +149,7 @@ In the left menu, choose **Users**, then **Create user**.
 <figure class="screenshot">
   <img
     src="/images/labs/01-02/create-user.png"
-    alt="Create IAM user"
+    alt="The User details form: the user name is admin, console access is ticked, and Custom password is chosen."
   />
 </figure>
 

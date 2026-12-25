@@ -73,7 +73,7 @@ const typeTag = {
                       <span class="lr-num mono">{labLabel(lab)}</span>
                       <div class="lr-main">
                         {lab.data.milestone && <div class="lr-mile">{lab.data.milestone}</div>}
-                        <div class="lr-title">{lab.data.title} <span class="lr-done" hidden>Done</span></div>
+                        <div class="lr-title">{lab.data.title}</div>
                         <div class="lr-sub">{lab.data.summary}</div>
                       </div>
                       <span class={`lr-tag t-${lab.data.type}`}>{typeTag[lab.data.type]}</span>
@@ -101,27 +101,6 @@ const typeTag = {
         document.documentElement.classList.add('started');
         go.href = row.getAttribute('href');
         go.textContent = 'Continue with Lab ' + row.querySelector('.lr-num').textContent;
-      } catch (e) {}
-    })();
-  </script>
-
-  <script is:inline>
-    // Ticks for the labs they've marked as done, and a count for each phase.
-    (function () {
-      try {
-        var done = JSON.parse(localStorage.getItem('inthelab_done') || '[]');
-        if (!Array.isArray(done) || !done.length) return;
-        document.querySelectorAll('.phase').forEach(function (ph) {
-          var rows = [].slice.call(ph.querySelectorAll('.lab-row')), n = 0;
-          rows.forEach(function (row) {
-            if (done.indexOf(row.dataset.lab) === -1) return;
-            n++;
-            row.querySelector('.lr-done').hidden = false;
-          });
-          if (!n) return;
-          ph.querySelector('.ph-labs').textContent = n + ' of ' + rows.length + ' done';
-          if (n === rows.length) ph.classList.add('all-done');
-        });
       } catch (e) {}
     })();
   </script>
@@ -203,9 +182,6 @@ const typeTag = {
     .lr-num{font-size:13px;color:var(--ink-faint)}
     .lr-title{font-size:16.5px;font-weight:600;color:var(--ink)}
     .lr-mile{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:2px}
-    .lr-done{margin-left:6px;font-size:14px;white-space:nowrap;color:var(--ok)}
-    .lr-done::before{content:"✓ ";content:"✓ "/""}
-    .all-done:not(.open) .ph-node{border-color:var(--ok);color:var(--ok)}
     .ph-skip{font-size:15px;color:var(--ink-dim);padding:12px 0 8px}
     .ph-skip a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
     .lr-sub{font-size:14.5px;color:var(--ink-dim);margin-top:2px;line-height:1.5}

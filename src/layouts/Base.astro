@@ -57,6 +57,8 @@ import boldFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-no
         // the learner's own choice, or else whatever their device is set to
         var t = localStorage.getItem('bp_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', t);
+        // the "finished this lab" ticks were removed, so delete any that were saved
+        localStorage.removeItem('inthelab_done');
       }catch(e){ document.documentElement.setAttribute('data-theme','light'); }
     })();
   </script>

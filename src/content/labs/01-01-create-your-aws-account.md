@@ -192,6 +192,14 @@ There's a catch. AWS takes your credits off your spending before the budget look
 8. **Email recipients:** your email address.
 9. Choose **Next** until you reach the last page, then **Create budget**.
 
+<figure class="screenshot">
+  <img
+    src="/images/labs/01-01/budget-filter.png"
+    alt="The Budget scope section: Filter specific AWS cost dimensions is chosen, the dimension is Charge type, set to Excludes, with the value Credit, and the Apply filter button."
+  />
+  <figcaption>Step 6: leave credits out, then choose <b>Apply filter</b></figcaption>
+</figure>
+
 **One more step:** AWS sends you an email to check the address is yours. Open the link in it within 12 hours, while you're signed in. Until you do, the budget can't email you.
 
 <div class="callout why"><b>A budget only sends alerts.</b> It doesn't stop or delete anything. If you get the email, you need to find what's running and turn it off.</div>

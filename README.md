@@ -6,14 +6,14 @@ This site introduces AWS concepts through practical labs where problems appear n
 
 The course starts with cloud and networking fundamentals and gradually builds toward a resilient, production-shaped AWS architecture.
 
-**Live site:** [inthelab.ie](https://inthelab.ie) (not live yet)
+**Live site:** [inthelab.ie](https://inthelab.ie)
 
 ## Tech stack
 
 - **[Astro](https://astro.build)**: static site framework
 - **Markdown + frontmatter**: lab content and quiz data
 - **CSS**: custom styling with light and dark themes
-- **Vanilla JavaScript**: quizzes, theme switching, progress ticks, reference filter
+- **Vanilla JavaScript**: quizzes, theme switching, reference filter
 - **AWS**: S3, CloudFront, WAF and Route 53, built with CloudFormation (`cloudformation/`)
 - **AWS CodePipeline**: scans, builds and deploys `main` (CodeBuild, Amazon Inspector)
 - **GitHub Actions**: checks every pull request before it's merged

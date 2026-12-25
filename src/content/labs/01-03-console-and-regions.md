@@ -54,7 +54,7 @@ AWS has hundreds of services, but you'll only use a handful, and a few parts of 
 <figure class="screenshot">
   <img
     src="/images/labs/01-03/console-home.png"
-    alt="AWS console dashboard"
+    alt="The bar at the top of the AWS console, with four parts numbered: 1 the search bar, 2 the Region selector showing Europe (Ireland), 3 the account menu, and 4 the CloudShell icon."
   />
 </figure>
 

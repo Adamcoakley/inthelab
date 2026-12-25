@@ -6,7 +6,6 @@ const keys = [
   { key: 'bp_theme', what: 'Light or dark mode.' },
   { key: 'inthelab_os', what: 'Whether to show the macOS / Linux or the Windows version of commands.' },
   { key: 'bp_last_lab', what: 'The last lab you opened, so the roadmap and home page can take you back to it.' },
-  { key: 'inthelab_done', what: "The labs you've marked as finished, so the roadmap can tick them off." },
   { key: 'bp_learner_name', what: 'Only if you used the site before it stopped asking for a name: the name you typed, still used in the names of your AWS resources.' },
 ];
 ---
@@ -38,7 +37,7 @@ const keys = [
 
   <script is:inline>
     document.getElementById('clearData').addEventListener('click', function () {
-      ['bp_learner_name', 'bp_theme', 'inthelab_os', 'bp_last_lab', 'inthelab_done'].forEach(function (k) {
+      ['bp_learner_name', 'bp_theme', 'inthelab_os', 'bp_last_lab'].forEach(function (k) {
         try { localStorage.removeItem(k); } catch (e) {}
       });
       document.getElementById('cleared').textContent = 'Done. Everything is deleted from this browser.';
