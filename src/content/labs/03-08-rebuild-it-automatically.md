@@ -139,13 +139,7 @@ sudo tail -n 20 /var/log/cloud-init-output.log
 
 ## Keep or delete
 
-Keep `{{ns}}-web-2` for the next lab. If you're stopping for the day, stop it:
-
-1. In the EC2 console, choose **Instances** and select `{{ns}}-web-2`.
-2. Choose **Instance state**, then **Stop instance**, and confirm.
-3. Wait until its state says **Stopped**.
-
-You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect. The app starts on its own. `{{ns}}-web-1` is gone, so it costs nothing.
+Keep `{{ns}}-web-2` for the next lab. If you're stopping for the day, [stop it](/labs/03-01-launch-a-server-you-cant-reach#keep-or-delete), the same way as in Lab 3.1. Its disk still costs about 2 cents a day, and it gets a **new public IP** when you start it again. The app starts on its own. `{{ns}}-web-1` is gone, so it costs nothing.
 
 ## Summary
 

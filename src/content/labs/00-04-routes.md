@@ -78,7 +78,7 @@ That IP address doesn't start with `192.168.1`, so it isn't on your network. Thi
 
 Instead, it hands the traffic to your home router at `192.168.1.1`. The router is connected to both your home network and the internet, so it can pass traffic between them.
 
-The router is where traffic goes by default whenever it's leaving your network, the router is called your **default gateway**. It's the exit door out of your network.
+Any traffic that's leaving your network goes to the router. That's why the router is called your **default gateway**. It's the way out of your network.
 
 ## A route is a rule
 

@@ -52,7 +52,9 @@ questions:
 This phase could be days after the last one. First, check nothing from the last phase is still running:
 
 1. In the EC2 console, choose **Instances**.
-2. If any servers are still **Running** or **Stopped**, select them, then choose **Instance state**, **Terminate (delete) instance**.
+2. Look for servers whose names start with `{{ns}}-`. If any are still **Running** or **Stopped**, select them, then choose **Instance state**, **Terminate (delete) instance**.
+
+Only select servers from this course. Terminating deletes a server for good, so leave anything else in your account alone.
 
 Keep your AMI, `{{ns}}-web-ami`. You're about to use it.
 

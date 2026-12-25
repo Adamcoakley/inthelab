@@ -120,6 +120,12 @@ You can manage all of that yourself, or let a cloud provider manage some of it f
   <div class="dcap">the further right, the less you look after and the less you control</div>
 </div>
 
+**On premises** means in your own building. The other three are names you'll hear a lot:
+
+- **IaaS** (infrastructure as a service): you rent the machine, and look after everything you put on it.
+- **PaaS** (platform as a service): you bring your code, and the provider runs it.
+- **SaaS** (software as a service): you just use the finished app.
+
 This course starts with virtual machines (EC2). AWS looks after the physical hardware, while you manage the operating system and what runs on it. 
 
 ## Where your server physically lives
@@ -154,4 +160,4 @@ No. The line between what they secure and what you secure is one of the most imp
   <div class="dcap">the Shared Responsibility Model, in one picture</div>
 </div>
 
-Almost everything on the left is something you have to configure correctly, and almost every real-world breach happens there rather than on AWS's side: a server left open to the internet, a permission set too wide, an unpatched operating system.
+Almost everything on the left is something you have to configure correctly, and most of the breaches you'll read about started there, not on AWS's side: a server left open to the internet, a permission set too wide, an unpatched operating system.

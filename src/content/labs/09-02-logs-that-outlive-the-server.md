@@ -275,6 +275,10 @@ The hello app's log is short. For your own apps:
 - **Write errors in full.** The message you'll want at four in the morning is the one that says what failed and why.
 - **Never write secrets.** Passwords, keys and card numbers don't belong in a log. Many more people can read logs than can read your database.
 
+## Keep or delete
+
+Keep everything for Lab 9.3. If you're stopping for the day, set `{{ns}}-app-asg` to 0, delete `{{ns}}-alb`, then delete `{{ns}}-nat` and release its Elastic IP, as in Lab 5.3. The log group costs nothing at this size.
+
 ## Summary
 
 - Metrics say that something is wrong. Logs say what.
@@ -282,7 +286,3 @@ The hello app's log is short. For your own apps:
 - A **log group** holds one application's logs; each server has its own **log stream**.
 - Changes to servers go in a new launch template version, and an **instance refresh** rolls it out.
 - Always set how long to keep logs.
-
-## Keep or delete
-
-Keep everything for Lab 9.3. If you're stopping for the day, set `{{ns}}-app-asg` to 0, delete `{{ns}}-alb`, then delete `{{ns}}-nat` and release its Elastic IP, as in Lab 5.3. The log group costs nothing at this size.

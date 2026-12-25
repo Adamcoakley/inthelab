@@ -212,7 +212,7 @@ Amazon Linux 2023 Kernel Livepatch repository
 
 It works with no inbound rules at all. Nothing on the internet, or in your VPC, can connect to this server, and you can still manage it.
 
-To end a session, choose **Terminate session** at the top right. Systems Manager keeps a record of every session, with who started it and when, under **Session Manager**, **Session history**. With SSH keys, you had no way of knowing who'd connected.
+To end a session, choose **Terminate session** at the top right. Systems Manager keeps a record of every session, with who started it and when, under **Session Manager**, **Session history**. A shared SSH key can't tell you that: everyone who uses it logs in as `ec2-user`.
 
 ## Step 6: Retire the bastion
 

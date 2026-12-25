@@ -268,6 +268,7 @@ It's charged by the hour, so delete it now.
 2. Choose **Actions**, then **Delete**.
 3. **Untick** **Create final snapshot**, and **untick** **Retain automated backups**. Both start ticked, and AWS charges for storing them.
 4. Tick the box to say you understand, type `delete me`, and choose **Delete**.
+5. Deleting takes a few minutes. Refresh the list until `{{ns}}-db` is gone, because you pay for it until then.
 
 <figure class="screenshot">
   <img
@@ -290,7 +291,7 @@ You no longer launch app servers yourself. You have:
 
 - A **launch template**: the recipe.
 - An **Auto Scaling group**: always at least one server in each zone, replaced when broken.
-- A **scaling policy**: more servers when it's busy, fewer when it's quiet, between limits you set.
+- A **scaling policy** you can add whenever you need it: more servers when it's busy, fewer when it's quiet, between limits you set.
 - A plan for data: files in S3, records in a private database, and nothing important on the servers.
 
 That's all three tiers from Lab 4.1. Your site is still on plain HTTP, at an address nobody could remember. That's Phase 8.

@@ -140,15 +140,15 @@ It's refused. The message says that an export, such as `{{ns}}-vpc-id`, is **in 
 
 Nothing was damaged. Compare that with deleting things by hand, where you find out what depended on something after it's gone.
 
+## Keep or delete
+
+**Going straight to the next lab?** Keep both stacks. It's about 6 cents an hour.
+
+**Stopping here?** Delete `{{ns}}-app`. The load balancer and servers go with it. Next time, create it again from the file. Keeping `{{ns}}-network` is free.
+
 ## Summary
 
 - Split things that change at different speeds into separate stacks.
 - `Export` in one stack and `ImportValue` in another pass values between them, with no copying of IDs.
 - You can't delete a stack while another one uses its exports.
 - The same two files can build a test copy, a second Region, or a replacement after a disaster.
-
-## Keep or delete
-
-**Going straight to the next lab?** Keep both stacks. It's about 6 cents an hour.
-
-**Stopping here?** Delete `{{ns}}-app`. The load balancer and servers go with it. Next time, create it again from the file. Keeping `{{ns}}-network` is free.

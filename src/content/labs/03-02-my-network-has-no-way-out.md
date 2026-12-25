@@ -86,7 +86,7 @@ Traffic to anywhere in your VPC still matches the more specific `/16` route and 
 
 A route doesn't just matter for traffic going out. When your server replies to your laptop, that reply is going to an address outside the VPC. It needs this route to find its way out, too.
 
-## Step 2: Try connecting  to the server again
+## Step 2: Try connecting to the server again
 
 Run the same SSH command as before:
 
@@ -127,13 +127,7 @@ From your laptop, a missing route and a blocking firewall look exactly the same:
 
 ## Keep or delete
 
-Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, stop it:
-
-1. In the EC2 console, choose **Instances** and select `{{ns}}-web-1`.
-2. Choose **Instance state**, then **Stop instance**, and confirm.
-3. Wait until its state says **Stopped**.
-
-You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect.
+Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, [stop it](/labs/03-01-launch-a-server-you-cant-reach#keep-or-delete), the same way as in Lab 3.1. Its disk still costs about 2 cents a day, and it gets a **new public IP** when you start it again.
 
 ## Summary
 

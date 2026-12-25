@@ -156,6 +156,8 @@ The first command stores the IP in a **variable** called `BASTION_IP`, so the se
 
 <div class="callout why"><b>Already have an SSH config file?</b> These commands add to the end of it. Nothing already in it is changed.</div>
 
+<div class="callout break"><b>Got the IP wrong?</b> Don't run the command again. SSH uses the first <b>bastion</b> entry it finds, so a second one does nothing. Open the file and correct the <code>HostName</code> line instead: <code>nano ~/.ssh/config</code> on macOS and Linux, or <code>notepad $HOME\.ssh\config</code> on Windows.</div>
+
 Here's what the two entries mean:
 
 - **Host bastion:** a nickname. `ssh bastion` connects to your bastion's public IP, as `ec2-user`, with your key.

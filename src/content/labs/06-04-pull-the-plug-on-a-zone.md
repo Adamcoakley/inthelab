@@ -104,7 +104,7 @@ Hello from ip-10-0-4-87 (eu-west-1b)
 <figure class="screenshot">
   <img
     src="/images/labs/06-04/only-zone-b.png"
-    alt="CloudShell: the loop shows replies from both zones, a short gap, then replies only from eu-west-1b."
+    alt="CloudShell: the loop shows replies from both zones, then a few 502 Bad Gateway pages, then replies only from eu-west-1b."
   />
 </figure>
 
@@ -126,7 +126,7 @@ Choose **Target Groups**, select `{{ns}}-app-tg`, and open the **Targets** tab.
 <div class="diagram">
   <img
     src="/images/labs/06-04/zone-down.svg"
-    alt="Zone a is down: app-1 is stopped and marked unhealthy. The load balancer sends every request to app-2 in zone b."
+    alt="Zone a is down: app-1 is stopped, so its target is Unused. The load balancer sends every request to app-2 in zone b."
     style="width:100%;height:auto;display:block;margin:0;border:0;border-radius:0;box-shadow:none;position:relative;z-index:1;"
   />
   <div class="dcap">the load balancer routes around the broken zone</div>

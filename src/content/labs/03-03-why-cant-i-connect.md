@@ -107,6 +107,17 @@ ssh -i $HOME\Downloads\{{ns}}-key.pem ec2-user@PUBLIC_IP
 
 <div class="callout why"><b>It says "Could not resolve hostname"?</b> <code>PUBLIC_IP</code> is still in the command. Replace it with your server's public IP address.</div>
 
+<details class="hint"><summary>Still timing out?</summary>
+
+Check these in order:
+
+1. **Your address.** Open the rule again. If its source has colons in it (like `2001:db8:…`), your connection is using IPv6, and your server only has an IPv4 address. Change the source to **Custom**, and enter your IPv4 address with `/32` on the end. [checkip.amazonaws.com](https://checkip.amazonaws.com) shows it.
+2. **The server.** It should say **Running**. If you stopped it since the last lab, it has a new public IP.
+3. **Your network.** Some offices, schools and VPNs block port 22. Turn the VPN off, or use your phone's hotspot. Then choose **My IP** again, because your address has changed.
+4. **The route.** `{{ns}}-public-rt` should still have the `0.0.0.0/0` route from Lab 3.2.
+
+</details>
+
 The first time, SSH asks whether you trust this server:
 
 ```text
@@ -150,13 +161,7 @@ exit
 
 ## Keep or delete
 
-Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, stop it:
-
-1. In the EC2 console, choose **Instances** and select `{{ns}}-web-1`.
-2. Choose **Instance state**, then **Stop instance**, and confirm.
-3. Wait until its state says **Stopped**.
-
-You stop paying for the server and its public IP. Its disk still costs about 2 cents a day. When you start it again it gets a **new public IP**, so look that up before you connect.
+Keep `{{ns}}-web-1` for the next lab. If you're stopping for the day, [stop it](/labs/03-01-launch-a-server-you-cant-reach#keep-or-delete), the same way as in Lab 3.1. Its disk still costs about 2 cents a day, and it gets a **new public IP** when you start it again.
 
 ## Summary
 

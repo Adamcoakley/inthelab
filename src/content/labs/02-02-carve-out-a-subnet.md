@@ -51,7 +51,7 @@ questions:
 
 ## Subnets live in one Availability Zone
 
-In phase 0 we learned that a subnet was a smaller network carved out of a bigger network. In AWS it's exactly that, with one extra rule: **every subnet lives in exactly one Availability Zone.**
+In Phase 0 you learned that a subnet is a smaller network carved out of a bigger one. In AWS it's exactly that, with one extra rule: **every subnet lives in exactly one Availability Zone.**
 
 Your VPC spans every AZ in the Region. The subnets inside it don't. So when you choose which subnet a server goes into, you're also choosing which AZ.
 

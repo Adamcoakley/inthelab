@@ -116,13 +116,13 @@ The Region selector in the top-right corner shows **Global**, because IAM isn't 
 <figure class="screenshot">
   <img
     src="/images/labs/01-02/iam-dashboard.png"
-    alt="IAM dashboard user interface."
+    alt="The IAM dashboard, with a menu on the left that includes IAM users and IAM user groups."
   />
 </figure>
 
 ## Step 2: Create an admins group
 
-In the left menu, choose **User groups**, then **Create group**.
+In the left menu, choose **IAM user groups**, then **Create group**.
 
 Fill in:
 - **Group name:** `admins`
@@ -140,11 +140,12 @@ Fill in:
 
 ## Step 3: Create your everyday user
 
-In the left menu, choose **Users**, then **Create user**.
+In the left menu, choose **IAM users**, then **Create user**.
 
 - **User name:** `admin`
 - Tick **Provide user access to the AWS Management Console**
-- Set a **custom password**
+- Choose **Custom password** and type one
+- Untick **Users must create a new password at next sign-in**. You've just chosen this one yourself
 
 <figure class="screenshot">
   <img
@@ -162,7 +163,7 @@ On the final page, AWS shows a **console sign-in URL** for your account. It look
 <figure class="screenshot">
   <img
     src="/images/labs/01-02/sign-in-details.png"
-    alt="AWS console sign-in URL"
+    alt="The Console sign-in details: the sign-in URL, the user name admin, and the hidden password."
   />
 </figure>
 
@@ -182,18 +183,18 @@ Add MFA to this user as well: open the account menu in the top-right corner, cho
 Using the same steps as before:
 
 1. Create a group called `read-only` and attach the `ReadOnlyAccess` policy.
-2. Create a user called `readonly-user`. Tick **Provide user access to the AWS Management Console**, set a custom password, and add the user to the `read-only` group.
+2. Create a user called `readonly-user`. Tick **Provide user access to the AWS Management Console**, set a custom password, untick the box about a new password again, and add the user to the `read-only` group.
 
 ## Step 7: Try to create something
 
 1. Go to your sign-in link, and sign in as `readonly-user`.
 2. Open IAM. You can see users and groups, because reading is allowed.
-3. Choose **User groups**, then **Create group**. Enter any name and choose **Create user group**.
+3. Choose **IAM user groups**, then **Create group**. Enter any name and choose **Create user group**.
 
 <figure class="screenshot">
   <img
     src="/images/labs/01-02/access-denied.png"
-    alt="Readonly user receives access denied when trying to create an IAM group"
+    alt="A red error: readonly-user is not authorized to perform iam:CreateGroup, because no policy allows it."
   />
 </figure>
 
@@ -207,9 +208,9 @@ You'll see errors like this again during the course. They always tell you which 
 
 ## Step 8: Clean up
 
-Sign out of `readonly-user`, and sign back in as `admin`. In IAM, click on **Users**, tick `readonly-user`, and choose **Delete**.
+Sign out of `readonly-user`, and sign back in as `admin`. In IAM, choose **IAM users**, tick `readonly-user`, and choose **Delete**.
 
-You only needed this user to see the error. Unused logins are a security risk, even read-only ones, so delete them when you're done. Then choose **User groups**, and delete the empty `read-only` group too.
+You only needed this user to see the error. Unused logins are a security risk, even read-only ones, so delete them when you're done. Then choose **IAM user groups**, and delete the empty `read-only` group too.
 
 ## Summary
 

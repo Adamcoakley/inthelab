@@ -6,9 +6,9 @@
 
 <line x1="60" y1="40" x2="60" y2="200" stroke-width="1.4" style="stroke:var(--dg-edge,#A3B1C2)"/>
 
-<text x="46" y="46" font-family="JetBrains Mono" font-size="10" text-anchor="end" style="fill:var(--dg-mute,#6B7A8F)">load</text>
+<text x="46" y="46" font-family="JetBrains Mono" font-size="10" text-anchor="end" style="fill:var(--dg-mute,#556377)">load</text>
 
-<text x="580" y="218" font-family="JetBrains Mono" font-size="10" text-anchor="end" style="fill:var(--dg-mute,#6B7A8F)">time</text>
+<text x="580" y="218" font-family="JetBrains Mono" font-size="10" text-anchor="end" style="fill:var(--dg-mute,#556377)">time</text>
 
 <path d="M60 62 L60 170 C120 168 150 150 190 120 C230 90 250 66 290 62 L290 62 Z" opacity=".09" style="fill:var(--dg-cmp,#D16100)"/>
 

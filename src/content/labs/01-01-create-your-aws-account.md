@@ -113,7 +113,7 @@ Choose the **Free plan**. If you make a mistake, it costs credits rather than mo
 <figure class="screenshot">
   <img
     src="/images/labs/01-01/choose-plan.png"
-    alt="Choose your account plan: free vs paid plans."
+    alt="The Choose your account plan page, with the Free plan on the left and the Paid plan on the right."
   />
 </figure>
 
@@ -128,7 +128,7 @@ Activation usually takes a few minutes.
 <figure class="screenshot">
   <img
     src="/images/labs/01-01/support-plan.png"
-    alt="Choose your support plan: basic vs business support."
+    alt="The support plan page, where Basic support is free and Business support is paid."
   />
 </figure>
 
@@ -143,7 +143,7 @@ This is the **AWS Management Console**, the website you use to manage your accou
 <figure class="screenshot">
   <img
     src="/images/labs/01-01/root-sign-in.png"
-    alt="Root user sign in"
+    alt="The AWS sign-in page for the root user, asking for the account's email address."
   />
 </figure>
 
@@ -163,21 +163,21 @@ Follow the prompts, then sign out and back in to test it. AWS requires MFA on th
 <figure class="screenshot">
   <img
     src="/images/labs/01-01/root-mfa.png"
-    alt="Setup MFA for root user"
+    alt="The root user's Security credentials page, with the button to assign an MFA device."
   />
 </figure>
 
 ## Step 6: Set up a budget alert
 
-A **budget** emails you when your spending goes over an amount you set. Set one up before you create anything.
+A **budget** emails you when your spending gets close to an amount you set. Set one up before you create anything.
 
 <div class="diagram">
   <img
     src="/images/labs/01-01/budget-alert.svg"
-    alt="A spending line rising over a month and crossing a dashed $5 budget line, which triggers an email alert."
+    alt="A spending line rising over a month towards a dashed $5 budget line. Just before it gets there, AWS sends an email."
     style="width:100%;height:auto;display:block;margin:0;border:0;border-radius:0;box-shadow:none;position:relative;z-index:1;"
   />
-  <div class="dcap">you get an email when spending goes over the budget</div>
+  <div class="dcap">you get an email when spending gets close to the budget</div>
 </div>
 
 There's a catch. AWS takes your credits off your spending before the budget looks at it. While credits are paying for everything, an ordinary budget sees $0 and never emails you. So you'll tell this one to ignore credits, and count what you really use.
@@ -187,7 +187,7 @@ There's a catch. AWS takes your credits off your spending before the budget look
 3. **Budget name:** `monthly-budget`
 4. **Period:** **Monthly**. Leave it as a **Recurring budget**, with a **Fixed** amount.
 5. **Budgeted amount:** `5` (that's $5). The labs cost less than that in most months, so an email means something was left running.
-6. Under **Budget scope**, add a filter: choose **Charge type**, set it to **exclude**, and pick **Credit**. This is the step that makes it ignore your credits.
+6. Under **Budget scope**, choose **Filter specific AWS cost dimensions**, then **Add filter**. Set **Dimension** to **Charge type**, change **Includes** to **Excludes**, and tick **Credit** under **Values**. Then choose **Apply filter**. This is the step that makes the budget ignore your credits.
 7. Choose **Next**, then **Add an alert threshold**. Set it to `80` **% of budgeted amount**, and leave it on **Actual**.
 8. **Email recipients:** your email address.
 9. Choose **Next** until you reach the last page, then **Create budget**.
@@ -197,7 +197,7 @@ There's a catch. AWS takes your credits off your spending before the budget look
     src="/images/labs/01-01/budget-filter.png"
     alt="The Budget scope section: Filter specific AWS cost dimensions is chosen, the dimension is Charge type, set to Excludes, with the value Credit, and the Apply filter button."
   />
-  <figcaption>Step 6: leave credits out, then choose <b>Apply filter</b></figcaption>
+  <figcaption>Step 6, just before you choose <b>Apply filter</b></figcaption>
 </figure>
 
 **One more step:** AWS sends you an email to check the address is yours. Open the link in it within 12 hours, while you're signed in. Until you do, the budget can't email you.
@@ -217,7 +217,7 @@ This setting lets IAM users you create in the future view billing information, a
 <figure class="screenshot">
   <img
     src="/images/labs/01-01/billing-info.png"
-    alt="AWS account settings showing the option to activate IAM access to billing information."
+    alt="The Account page: IAM user and role access to Billing information is Deactivated, with an Edit button beside it."
   />
 </figure>
 

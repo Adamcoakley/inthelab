@@ -203,13 +203,6 @@ You can now find out that something is broken, where it's broken, and why, witho
 
 There's one thing left to fix. By now you've created the same load balancer, and the same NAT gateway, several times by hand. In Phase 10, you'll write them down once, and AWS will build them for you.
 
-## Summary
-
-- Start with what you see. The status code, and how fast it came, tell you how far the request got.
-- No code: before the load balancer. **503**: no servers. **502**: the server refused. **504**: no answer from the server.
-- Say what's wrong before you change anything, and change one thing at a time.
-- CloudTrail records who changed what. "What changed?" is often the quickest way to the answer.
-
 ## Keep or delete
 
 Phase 10 builds its own copy of everything, so you can take this down:
@@ -221,3 +214,10 @@ Phase 10 builds its own copy of everything, so you can take this down:
 5. In the VPC's **Flow logs** tab, delete `{{ns}}-flow-logs`.
 
 Do step 5 as well as deleting the log group, or the flow log creates it again.
+
+## Summary
+
+- Start with what you see. The status code, and how fast it came, tell you how far the request got.
+- No code: before the load balancer. **503**: no servers. **502**: the server refused. **504**: no answer from the server.
+- Say what's wrong before you change anything, and change one thing at a time.
+- CloudTrail records who changed what. "What changed?" is often the quickest way to the answer.

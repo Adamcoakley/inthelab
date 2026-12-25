@@ -146,11 +146,11 @@ Every HTTP answer starts with a three-digit **status code** that says how it wen
 
 ## TCP and UDP
 
-Two transport protocols you will hear about often are **TCP** and **UDP**. They both carry data, the key difference is what happens when a piece goes missing.
+Two transport protocols you will hear about often are **TCP** and **UDP**. Both carry data. The difference is what happens when a piece goes missing.
 
 **TCP** sends missing data again and keeps everything in order. It is used by web pages and downloads, where one missing piece ruins the result.
 
-**UDP** does not send missing data again, it just moves on. It is used for live video calls, where a lost moment is better skipped than replayed late.
+**UDP** doesn't send missing data again. It just moves on. It is used for live video calls, where a lost moment is better skipped than replayed late.
 
 <div class="diagram">
   <img

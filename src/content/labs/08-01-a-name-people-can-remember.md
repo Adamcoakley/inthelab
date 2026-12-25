@@ -52,7 +52,7 @@ questions:
     explain: "Hosted zones are charged by the month, not by the hour, but one deleted within 12 hours of being created isn't charged, to allow for testing. Queries are still charged, though alias queries to a load balancer are free."
 ---
 
-**What you'll do:** Give your site a name like `app.{{ns}}-lab.test` instead of `{{ns}}-alb-1234567890.eu-west-1.elb.amazonaws.com`, without buying a domain.
+**What you'll do:** Give your site a name like `app.{{ns}}-lab-48213907.test` instead of `{{ns}}-alb-1234567890.eu-west-1.elb.amazonaws.com`, without buying a domain.
 
 ---
 
@@ -80,7 +80,7 @@ A hosted zone costs $0.50 a month, but Route 53 doesn't charge for one you delet
 ## Step 1: Create a hosted zone
 
 1. Open **Route 53**, choose **Hosted zones**, then **Create hosted zone**.
-2. **Domain name:** `{{ns}}-lab.test`
+2. **Domain name:** `{{ns}}-lab-` followed by **8 random digits**, then `.test`, like `{{ns}}-lab-48213907.test`. Make up your own digits. Route 53 limits how many zones can have the same name, and everyone doing this course starts with the same words.
 3. **Type:** **Public hosted zone**. It answers questions from anyone on the internet. A **private** one only answers inside VPCs you choose.
 4. Choose **Create hosted zone**.
 
@@ -99,7 +99,7 @@ The zone has two records already:
 ## Step 2: Point a name at your load balancer
 
 1. In your hosted zone, choose **Create record**.
-2. **Record name:** `app`. The full name is `app.{{ns}}-lab.test`.
+2. **Record name:** `app`. The full name is `app.{{ns}}-lab-YOUR_DIGITS.test`, with your own digits.
 3. **Record type:** **A**. An A record gives an IPv4 address for a name.
 4. Turn on **Alias**.
 5. **Route traffic to:** **Alias to Application and Classic Load Balancer**, then **Europe (Ireland)**, then your load balancer (it starts with `dualstack.{{ns}}-alb`).
@@ -125,19 +125,19 @@ An **alias record** is a Route 53 feature that points a name at an AWS resource 
 
 ## Step 3: Ask Route 53
 
-Use `nslookup` on your own computer, as you did in Lab 0.6. This time, give it a second name: the server to ask. Use the one you copied in Step 1.
+Use `nslookup` on your own computer, as you did in Lab 0.6. This time, give it a second name: the server to ask. Use the one you copied in Step 1, and put your own digits in the name.
 
 ```bash
-nslookup app.{{ns}}-lab.test ns-655.awsdns-17.net
+nslookup app.{{ns}}-lab-YOUR_DIGITS.test ns-655.awsdns-17.net
 ```
 
 The end of the answer looks something like this, with different addresses (Windows lays it out slightly differently):
 
 ```text
-Name:   app.{{ns}}-lab.test
-Address: 52.17.10.25
-Name:   app.{{ns}}-lab.test
-Address: 34.240.18.77
+Name:   app.{{ns}}-lab-48213907.test
+Address: 203.0.113.25
+Name:   app.{{ns}}-lab-48213907.test
+Address: 203.0.113.80
 ```
 
 Those are your load balancer's current IP addresses, one for each zone. You never typed them: the alias looked them up. Copy one for Step 5.
@@ -149,7 +149,7 @@ If the request times out, your network may block DNS questions to other servers.
 Leave off the server name, so your computer asks its usual DNS server:
 
 ```bash
-nslookup app.{{ns}}-lab.test
+nslookup app.{{ns}}-lab-YOUR_DIGITS.test
 ```
 
 The answer is an error, such as `NXDOMAIN` or **Non-existent domain**: there's no such name.
@@ -168,14 +168,15 @@ That's what you pay for when you register a domain: the level above adds NS reco
 
 ## Step 5: Visit the site by name
 
-You know the address, so you can give it to `curl` yourself. In CloudShell, replace the IP with one from Step 3:
+You know the address, so you can give it to `curl` yourself. In CloudShell, replace `YOUR_DIGITS` with yours, and `YOUR_IP` with one of the addresses from Step 3:
 
 ```bash
-IP=52.17.10.25
-curl -s --resolve app.{{ns}}-lab.test:80:$IP http://app.{{ns}}-lab.test
+NAME=app.{{ns}}-lab-YOUR_DIGITS.test
+IP=YOUR_IP
+curl -s --resolve $NAME:80:$IP http://$NAME
 ```
 
-- `IP=...` saves the address, so you don't have to type it each time.
+- `NAME=...` and `IP=...` save the name and the address, so you don't have to type them each time.
 - `--resolve name:port:address` tells curl "for this name and port, use this address", so it skips DNS.
 
 ```text

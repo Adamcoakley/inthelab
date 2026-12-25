@@ -19,6 +19,7 @@ export const groups = [
 export const terms = [
   // ---------- AWS services and parts
   { id: 'amazon-web-services', term: 'AWS', group: 'aws', def: 'Amazon Web Services. A company that rents out computers, storage and networks by the second, split into separate services.', lab: '00-01-what-is-the-cloud' },
+  { id: 'iaas', term: 'IaaS, PaaS and SaaS', match: ['iaas', 'paas', 'saas'], group: 'aws', def: 'Three names for how much you look after yourself. With IaaS you rent a machine, like EC2. With PaaS you bring only your code. With SaaS you use a finished app, like Gmail.', lab: '00-01-what-is-the-cloud' },
   { id: 'region', term: 'Region', match: ['regions', 'eu-west-1'], group: 'aws', def: 'A part of the world where AWS has data centres, like Ireland (eu-west-1). Most things you create live in one Region and are invisible from the others.', lab: '01-03-console-and-regions' },
   { id: 'az', term: 'Availability Zone (AZ)', match: ['availability zone', 'az', 'eu-west-1a', 'eu-west-1b'], group: 'aws', def: 'One or more separate data centres inside a Region. A problem in one AZ shouldn\'t affect the others, so spreading servers across AZs keeps a site up.', lab: '02-02-carve-out-a-subnet' },
   { id: 'ec2', term: 'EC2', match: ['ec2 instance', 'instance', 'ec2'], group: 'aws', def: 'Elastic Compute Cloud: AWS\'s virtual machines. Each one is called an instance.', lab: '03-01-launch-a-server-you-cant-reach' },

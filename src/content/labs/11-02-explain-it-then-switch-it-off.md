@@ -117,22 +117,46 @@ If you built it by hand:
 6. **Security groups.** Delete the servers' group first, because its rule refers to the load balancer's.
 7. **VPC.** Deleting it also deletes its subnets, route tables and internet gateway.
 
-Then go through what's left from the rest of the course:
+Then go through what's left from the rest of the course. Work down this list in order.
+
+<div class="diagram">
+  <img
+    src="/images/labs/11-02/delete-order.svg"
+    alt="Two ways to clean up. Delete a server first, and the Auto Scaling group launches a new one. Delete the Auto Scaling group first, and its servers go with it. Then delete the load balancer, the NAT gateway, and last of all the VPC."
+    style="width:100%;height:auto;display:block;margin:0;border:0;border-radius:0;box-shadow:none;position:relative;z-index:1;"
+  />
+  <div class="dcap">delete the group before its servers, and the VPC last</div>
+</div>
+
+**These can cost money:**
 
 | Where to look | What might be there |
 |---|---|
+| EC2 → **Auto Scaling Groups** | `{{ns}}-app-asg`. Delete this first. If it's set above 0, it replaces any server you delete |
+| EC2 → **Load Balancers** | Should be empty |
+| **WAF** | From Lab 8.3. About $7 a month if it's still there |
 | EC2 → **Instances** | Stopped servers. You still pay for their disks |
 | EC2 → **Volumes** | Disks that aren't attached to anything |
 | EC2 → **AMIs**, then **Snapshots** | `{{ns}}-web-ami`. Deregister the AMI, then delete its snapshot |
-| EC2 → **Elastic IPs** | Any address at all |
-| EC2 → **Load Balancers** | Should be empty |
 | VPC → **NAT gateways** | Should be empty, or say Deleted |
+| EC2 → **Elastic IPs** | Any address at all |
 | **RDS** → Databases, then Snapshots | From Lab 7.5 |
 | **Route 53** → Hosted zones | From Lab 8.1. 50 cents a month each |
-| **WAF** | From Lab 8.3. $5 a month for the web ACL |
-| **CloudWatch** → Log groups | From Phase 9 |
+| **CloudWatch** → Alarms, then Log groups | From Phase 9 |
 | **S3** | Empty the bucket first, then delete it |
-| **CloudFormation** | Stacks from Phase 10 |
+| **CloudFormation** | Stacks from Phase 10. Deleting a stack deletes what's in it |
+
+**These are free, but tidy them up too:**
+
+| Where to look | What might be there |
+|---|---|
+| EC2 → **Target Groups**, then **Launch Templates** | `{{ns}}-app-tg` and `{{ns}}-app-lt` |
+| **SNS** → Topics | `{{ns}}-alarms` |
+| **Certificate Manager** | The certificate from Lab 8.2 |
+| VPC → **Your VPCs** | `{{ns}}-vpc`. Deleting it also deletes its subnets, route tables, security groups and S3 endpoint |
+| **IAM** → Roles | `{{ns}}-web-role`, `{{ns}}-ssm-role` and `{{ns}}-flow-logs-role` |
+
+If AWS won't delete a VPC, it tells you what's still inside. Delete that first, then try again.
 
 Check the Region at the top right is **Europe (Ireland)** while you do this. If you ever used another Region, check it there too.
 

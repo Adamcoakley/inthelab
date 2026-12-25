@@ -205,13 +205,13 @@ Eleven resources. When we ran it, it took 35 seconds. It's what you built across
 
 Choose the links in the **Physical ID** column to see each one in its own console. They're ordinary resources. CloudFormation built them, but they work the same as the ones you made by hand.
 
+## Keep or delete
+
+Keep the `{{ns}}-network` stack for the next lab. It's free. Make sure `{{ns}}-first` is deleted.
+
 ## Summary
 
 - A **template** is a text file that says what should exist. A **stack** is the real resources built from it.
 - `!Ref` points at another resource in the template. CloudFormation uses it to work out the order.
 - If something fails, the whole stack is rolled back. Look for the first `CREATE_FAILED`.
 - Deleting a stack deletes everything in it.
-
-## Keep or delete
-
-Keep the `{{ns}}-network` stack for the next lab. It's free. Make sure `{{ns}}-first` is deleted.

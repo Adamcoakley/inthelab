@@ -242,7 +242,11 @@ You don't get an email saying it's fixed, because you only asked about **In alar
 Alarms are easy to add, and that's a trap. If you get twenty a day, you stop reading them, and miss the one that matters. A good alarm:
 
 - **Means something is wrong for visitors,** or soon will be. "A server is at 80% CPU" may be perfectly fine.
-- **Needs someone to do something.** If you'd read it and shrug, delete it.
+- **Needs someone to do something.** If you wouldn't do anything about it, delete it.
+
+## Keep or delete
+
+Keep everything for Lab 9.2, and leave the loop running in CloudShell. If you're stopping for the day, set `{{ns}}-app-asg` to 0 and delete `{{ns}}-alb`. A new load balancer has a new code in its name, so you'd also have to edit the alarm to watch the new one.
 
 ## Summary
 
@@ -251,7 +255,3 @@ Alarms are easy to add, and that's a trap. If you get twenty a day, you stop rea
 - An alarm draws a line on a metric and sends a message to an SNS topic when it's crossed.
 - Alarms are a few minutes behind real life.
 - Auto Scaling can't fix a problem that every server shares.
-
-## Keep or delete
-
-Keep everything for Lab 9.2, and leave the loop running in CloudShell. If you're stopping for the day, set `{{ns}}-app-asg` to 0 and delete `{{ns}}-alb`. A new load balancer has a new code in its name, so you'd also have to edit the alarm to watch the new one.

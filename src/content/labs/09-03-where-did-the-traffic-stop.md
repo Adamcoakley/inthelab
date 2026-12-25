@@ -227,13 +227,13 @@ One of them isn't what it looks like. If port `766` is near the top, that's AWS:
 
 The rest are strangers' computers, trying addresses at random to see what answers. It happens to every public address on the internet, all day, and it isn't about you. Your security groups drop all of it. It's a good reason not to open a port you don't need.
 
+## Keep or delete
+
+Keep everything for Lab 9.4, including `{{ns}}-private-nacl`. If you're stopping for the day, set `{{ns}}-app-asg` to 0, delete `{{ns}}-alb`, then delete `{{ns}}-nat` and release its Elastic IP. The flow log can stay: with nothing running, there's almost nothing to record.
+
 ## Summary
 
 - A flow log records who connected to whom, on which ports, and whether it was accepted or rejected. It doesn't record what was sent.
 - The same error can have different causes. Compare the request with the reply to see which half failed.
 - Accepted in and rejected out means a network ACL, because security groups remember connections.
 - Look at the evidence before you change anything.
-
-## Keep or delete
-
-Keep everything for Lab 9.4, including `{{ns}}-private-nacl`. If you're stopping for the day, set `{{ns}}-app-asg` to 0, delete `{{ns}}-alb`, then delete `{{ns}}-nat` and release its Elastic IP. The flow log can stay: with nothing running, there's almost nothing to record.

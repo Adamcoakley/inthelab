@@ -100,7 +100,7 @@ Imagine you need a network **smaller** than a `/24`. Do you use `/25` or `/23`?
 
 Most people say `/23`, because 23 is the smaller number. It is the other way round. A `/25` is the smaller network.
 
-Here is why. Like we explained above, an IP address always has **32 bits**.
+Here is why. Four numbers of 8 bits each makes **32 bits** in every address.
 
 The slash tells you how many of those bits belong to the **network**. Whatever is left can be used for addresses inside that network.
 
@@ -118,7 +118,7 @@ So the rule is simple: **bigger slash number, smaller network.**
     alt="Three bars showing /24, /25 and /26, each one half the length of the bar above it."
     style="width:100%;height:auto;display:block;margin:0;border:0;border-radius:0;box-shadow:none;position:relative;z-index:1;"
   />
-  <div class="dcap">every slot the network takes halves what is left</div>
+  <div class="dcap">every bit the network takes halves what is left</div>
 </div>
 
 ## Splitting a network into smaller pieces

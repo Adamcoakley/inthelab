@@ -180,15 +180,15 @@ Select `{{ns}}-app`, choose **Delete stack**, and confirm. Watch the **Events**.
 
 When we ran it, it took three and a half minutes, mostly waiting for servers to terminate. Think back to the clean-up lists at the end of Phases 6 and 7. This is the same list, and you didn't have to remember it.
 
+## Keep or delete
+
+- **`{{ns}}-app`:** deleted in Step 6. Check that it's gone from the stack list, because it's the one that costs money.
+- **`{{ns}}-network`:** free. Delete it too, unless you want to use it in Phase 11.
+- **Your three templates:** keep them somewhere safe. Many people put theirs on GitHub. They have no passwords or keys in them, and it's a good thing to show an employer.
+
 ## Summary
 
 - A **change set** shows what would change. Nothing happens until you execute it.
 - **Replacement: True** means the old one is deleted. Read that column first.
 - **Drift** is a difference between the template and what's really there.
 - A **drift-aware change set** can put things back to how the template says they should be.
-
-## Keep or delete
-
-- **`{{ns}}-app`:** deleted in Step 6. Check that it's gone from the stack list, because it's the one that costs money.
-- **`{{ns}}-network`:** free. Delete it too, unless you want to use it in Phase 11.
-- **Your three templates:** keep them somewhere safe. Many people put theirs on GitHub. They have no passwords or keys in them, and it's a good thing to show an employer.

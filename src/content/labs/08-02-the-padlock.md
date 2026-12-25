@@ -3,7 +3,7 @@ phase: 8
 order: 2
 title: The padlock
 type: lab
-time: ~35 min
+time: ~50 min
 cost: ~$0.06/hour
 costNote: "For the load balancer and servers. The certificate is free."
 buildsOn: Lab 8.1
@@ -74,7 +74,7 @@ See what happens when you ask for one for your made-up name. The certificate mus
 1. Check the Region at the top of the console is **Europe (Ireland)**.
 2. Open **Certificate Manager**, then choose **Request**.
 3. **Certificate type:** **Request a public certificate**. Choose **Next**.
-4. **Fully qualified domain name:** `app.{{ns}}-lab.test`
+4. **Fully qualified domain name:** `app.{{ns}}-lab-YOUR_DIGITS.test`, the name you made in Lab 8.1, with your own digits.
 5. **Validation method:** **DNS validation**. Leave everything else, and choose **Request**.
 
 AWS accepts the request. Refresh the page after a minute: the status is **Failed**.
@@ -96,13 +96,22 @@ Select the failed certificate and choose **Delete**.
 
 You can sign a certificate yourself. That's called a **self-signed certificate**. It works for encryption, but nobody else has vouched for the name. People use them for testing and for tools inside a company.
 
-In CloudShell:
+In CloudShell, save your name and address again. It forgets them when it's been idle for 20 to 30 minutes, so if a command below complains about the name or address, run these two lines again:
+
+```bash
+NAME=app.{{ns}}-lab-YOUR_DIGITS.test
+IP=YOUR_IP
+```
+
+`YOUR_IP` is one of your load balancer's addresses, from Step 3 of Lab 8.1. If you've made a new load balancer since then, look it up again.
+
+Now make the certificate:
 
 ```bash
 openssl req -x509 -newkey rsa:2048 -nodes -days 30 \
   -keyout lab.key -out lab.crt \
-  -subj "/CN=app.{{ns}}-lab.test" \
-  -addext "subjectAltName=DNS:app.{{ns}}-lab.test"
+  -subj "/CN=$NAME" \
+  -addext "subjectAltName=DNS:$NAME"
 ```
 
 - `openssl` is a common tool for keys and certificates. `req -x509` makes a self-signed certificate.
@@ -118,8 +127,8 @@ openssl x509 -in lab.crt -noout -subject -issuer
 ```
 
 ```text
-subject=CN=app.{{ns}}-lab.test
-issuer=CN=app.{{ns}}-lab.test
+subject=CN=app.{{ns}}-lab-48213907.test
+issuer=CN=app.{{ns}}-lab-48213907.test
 ```
 
 The **subject** is who the certificate is for. The **issuer** is who signed it. Here they're the same: you vouched for yourself.
@@ -142,7 +151,7 @@ ACM has its own copy now, so delete the private key:
 rm lab.key
 ```
 
-Keep `lab.crt`: you'll use it in Step 6. In the console, the certificate list shows `app.{{ns}}-lab.test` with the type **Imported** and the status **Issued**.
+Keep `lab.crt`: you'll use it in Step 6. In the console, the certificate list shows your name with the type **Imported** and the status **Issued**.
 
 <figure class="screenshot">
   <img
@@ -158,7 +167,7 @@ Keep `lab.crt`: you'll use it in Step 6. In the console, the certificate list sh
 3. **Protocol:** **HTTPS**. **Port:** `443`.
 4. Leave **Pre-routing action** as it is. **Routing action:** **Forward to target groups**, then `{{ns}}-app-tg`. The servers don't change: the load balancer still talks to them over HTTP on port 80.
 5. Under **Secure listener settings**, leave the **Security policy** as recommended. It decides which versions of TLS the load balancer accepts.
-6. **Default SSL/TLS server certificate:** **From ACM**, then `app.{{ns}}-lab.test`.
+6. **Default SSL/TLS server certificate:** **From ACM**, then the certificate for your name.
 7. Choose **Add listener**.
 
 <figure class="screenshot">
@@ -170,10 +179,10 @@ Keep `lab.crt`: you'll use it in Step 6. In the console, the certificate list sh
 
 ## Step 5: Try it
 
-In CloudShell, use the same `--resolve` trick as Lab 8.1, with port `443` this time. If you've opened a new CloudShell since then, set `IP` again first.
+In CloudShell, use the same `--resolve` trick as Lab 8.1, with port `443` this time.
 
 ```bash
-curl -sS -m 10 --resolve app.{{ns}}-lab.test:443:$IP https://app.{{ns}}-lab.test
+curl -sS -m 10 --resolve $NAME:443:$IP https://$NAME
 ```
 
 `-S` shows errors, which `-s` alone would hide. After 10 seconds, curl gives up:
@@ -205,7 +214,7 @@ That's progress. The connection reached the load balancer, which showed your cer
 You know this certificate is real, because you made it. Tell curl to trust it, just for this request:
 
 ```bash
-curl -sS --cacert lab.crt --resolve app.{{ns}}-lab.test:443:$IP https://app.{{ns}}-lab.test
+curl -sS --cacert lab.crt --resolve $NAME:443:$IP https://$NAME
 ```
 
 ```text
@@ -263,7 +272,7 @@ Plain `http://` still works, unencrypted. Anyone who types the name without `htt
 Check it in CloudShell. `-I` asks for the headers only, so you can see the redirect itself:
 
 ```bash
-curl -sI --resolve app.{{ns}}-lab.test:80:$IP http://app.{{ns}}-lab.test
+curl -sI --resolve $NAME:80:$IP http://$NAME
 ```
 
 The first line is `HTTP/1.1 301 Moved Permanently`, and a `Location:` line gives the HTTPS address. (If the first line says `501`, the change hasn't reached the load balancer yet. Wait a few seconds and try again.) A **301** tells the browser the page has moved for good, so it goes straight to HTTPS next time.

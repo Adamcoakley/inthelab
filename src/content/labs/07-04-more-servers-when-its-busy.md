@@ -181,7 +181,14 @@ The next lab doesn't need these servers, but Phase 8 does. Don't delete the grou
 1. Select `{{ns}}-app-asg`, choose **Edit** under **Group details**.
 2. Set **Desired capacity**, **Min desired capacity** and **Max desired capacity** to `0`, and choose **Update**. The group terminates its servers.
 
-Then delete the load balancer (**Load Balancers**, `{{ns}}-alb`, **Actions**, **Delete load balancer**). The launch template, target group, scaling policy and alarms are free to keep.
+Next, delete the scaling policy. It counts requests on this exact load balancer. With a new one it would do nothing, and you wouldn't see an error.
+
+1. On the group's **Automatic scaling** tab, tick `requests-per-server`.
+2. Choose **Actions**, **Delete**, and confirm. Its two alarms go with it.
+
+Then delete the load balancer (**Load Balancers**, `{{ns}}-alb`, **Actions**, **Delete load balancer**). The launch template and target group are free to keep.
+
+Phases 8 and 9 don't need a scaling policy: two servers are enough for them. If you want it back, repeat Step 1 once you have a new load balancer.
 
 ## Summary
 

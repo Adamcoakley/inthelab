@@ -190,4 +190,4 @@ If you're stopping for the day, set the group to zero rather than deleting it: s
 - Desired capacity is what it aims for; minimum and maximum are the limits.
 - Attaching the target group makes it register and deregister servers with the load balancer.
 - Turn on ELB health checks so a server with a broken app gets replaced, not just a stopped one.
-- Servers in a group are replaceable copies, not individual pets with names.
+- Servers in a group are copies. If one breaks, you replace it. You don't repair it.

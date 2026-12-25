@@ -94,7 +94,7 @@ That's the way out that isn't a way in. Your home router does the same for your 
 
 Notice where it goes: in `public-a`, not `private-a`. The NAT gateway has to pass your traffic on to the internet gateway, and only `public-a`'s route table has a route to it.
 
-<div class="callout break"><b>This one costs money.</b> A NAT gateway is charged for every hour it exists, whether or not anything uses it, plus a charge for each GB of data it processes. In Ireland that's about $0.05 an hour, around $35 a month if you forget about it. You'll delete it at the end of this phase. On the Free plan it comes out of your credits.</div>
+<div class="callout break"><b>This one costs money.</b> A NAT gateway is charged for every hour it exists, whether or not anything uses it, plus a charge for each GB of data it processes. In Ireland that's about $0.05 an hour. With its public IP, that's nearly $40 a month if you forget about it. You'll delete it at the end of this phase. On the Free plan it comes out of your credits.</div>
 
 ## Step 1: Create the NAT gateway
 
@@ -174,7 +174,7 @@ curl https://checkip.amazonaws.com
 `checkip.amazonaws.com` replies with the public IP your request came from. You'll see one address:
 
 ```text
-52.213.120.156
+203.0.113.25
 ```
 
 Your address will be different. It's your NAT gateway's Elastic IP, not anything belonging to `app-1`. The website never saw your server's private address.
@@ -216,10 +216,10 @@ Look at `{{ns}}-app-1` in the EC2 console. **Public IPv4 address** is still empt
 From your laptop (not the server), try to connect to the NAT gateway's Elastic IP:
 
 ```bash
-ssh -o ConnectTimeout=10 ec2-user@52.213.120.156
+ssh -o ConnectTimeout=10 ec2-user@YOUR_ELASTIC_IP
 ```
 
-Replace the IP with yours. `-o ConnectTimeout=10` gives up after 10 seconds instead of the usual two minutes.
+Replace `YOUR_ELASTIC_IP` with the address you saw in Step 4. `-o ConnectTimeout=10` gives up after 10 seconds instead of the usual two minutes.
 
 After 10 seconds, ssh reports **Connection timed out**. Nothing answers, because there's no connection for the NAT gateway to match it to, so it drops it.
 

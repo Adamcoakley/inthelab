@@ -73,7 +73,7 @@ A **web application firewall** reads each web request: the address, the query st
 
 The rules live in a **protection pack**, also called a **web ACL** (web access control list). You can write your own rules, or use **AWS managed rule groups**: sets of rules AWS writes and keeps up to date for common attacks.
 
-<div class="callout break"><b>This costs money.</b> AWS WAF is charged by the hour while a protection pack exists, plus a small amount per million requests. For this lab that's about $0.01 an hour. You'll delete it at the end.</div>
+<div class="callout break"><b>This costs money.</b> AWS WAF is charged by the hour while it's switched on, plus a small amount per million requests. For this lab that's about $0.01 an hour. You'll delete it at the end.</div>
 
 ## Step 1: Create a protection pack
 
@@ -91,7 +91,7 @@ The rules live in a **protection pack**, also called a **web ACL** (web access c
 
 5. Under **Choose initial protections**, choose **Build your own pack**. A panel opens on the right.
 
-<div class="callout why"><b>Why not the recommended one?</b> Look at the estimated costs under each choice. When this lab was written, the recommended pack was about $57 a month and building your own was about $12. You only need one set of rules to see how this works.</div>
+<div class="callout why"><b>Why not the recommended one?</b> It adds a lot of rules at once, and some of them can cost extra. You only need one set of rules to see how this works, and it's easier to tell which rule did what.</div>
 
 6. In the panel, choose **AWS-managed rule group**, then **Next**. Under **Free**, choose **Core rule set**, then **Add rule**. It covers common attacks, such as requests that try to slip a script into your page. Its full name is `AWSManagedRulesCommonRuleSet`.
 
@@ -199,7 +199,7 @@ Wait a minute or two, and a single request gets `200` again: your rate has dropp
 Every request WAF blocks is answered by the load balancer, with a **403**. Your servers never see it. That means:
 
 - A blocked attack never touches your app's code.
-- Blocked floods don't count towards the requests per server from Lab 7.4, so they don't make the group launch servers you're paying for.
+- Blocked floods don't count towards the requests per server from Lab 7.4, so a scaling policy wouldn't launch extra servers that you'd pay for.
 
 ## End of Phase 8
 
@@ -218,7 +218,7 @@ WAF and the load balancer are charged by the hour.
 1. Open `{{ns}}-web-protection`. Remove `{{ns}}-alb` from its protected resources, then delete the protection pack.
 2. Set `{{ns}}-app-asg` to 0, and delete `{{ns}}-alb`, as at the end of Phase 7.
 
-3. In **Route 53**, open `{{ns}}-lab.test`, delete the `app` record, then delete the hosted zone. Within 12 hours of creating it, it costs nothing.
+3. In **Route 53**, open your `.test` zone, delete the `app` record, then delete the hosted zone. Within 12 hours of creating it, it costs nothing.
 4. Once the load balancer is gone, delete the certificate in **Certificate Manager**. It's free, but you don't need it again.
 
 If you used a real domain, keep its hosted zone and certificate for as long as you use the name. The zone costs $0.50 a month.
