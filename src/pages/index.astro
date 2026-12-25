@@ -139,7 +139,7 @@ const costs = [
         if (!last || !names[last.id]) return;
         var id = last.id;
         var get = function (el) { return document.getElementById(el); };
-        var label = 'Continue with Lab ' + names[id].split(' ')[0];
+        var label = 'Continue Lab ' + names[id].split(' ')[0];
         [get('heroGo'), get('endGo')].forEach(function (a) { a.href = '/labs/' + id; a.textContent = label; });
         get('resume').textContent = 'Welcome back. You were last on ' + names[id] + '.';
         get('resume').hidden = false;

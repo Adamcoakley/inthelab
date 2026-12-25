@@ -73,5 +73,6 @@ const labs = questions.map(({ lab }) => ({ href: `/labs/${lab.id}`, text: `Lab $
     .result ul:empty{display:none}
     .result ul :global(a){color:var(--accent);text-decoration:underline;text-underline-offset:3px}
     .result .actions{margin-top:20px}
+    @media (max-width:560px){.result{padding:20px 16px}}
   </style>
 </Base>
