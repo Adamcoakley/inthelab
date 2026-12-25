@@ -90,7 +90,7 @@ The measurements come from **Amazon CloudWatch**, the AWS service that collects 
 <figure class="screenshot">
   <img
     src="/images/labs/07-04/policy.png"
-    alt="A target tracking policy: Application Load Balancer request count per target, target group app-tg, target value 1000."
+    alt="A target tracking policy: Application Load Balancer request count per target, target group {{ns}}-app-tg, target value 1000."
   />
 </figure>
 

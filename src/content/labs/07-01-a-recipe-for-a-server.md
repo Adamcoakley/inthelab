@@ -31,8 +31,8 @@ questions:
       - "Subnets are chosen by the AMI"
       - "It's cheaper"
     correct: 1
-    hint: "If the template said private-a, where would every server go?"
-    explain: "If the subnet were in the template, every server would land in that one subnet and zone. Leaving it out lets the Auto Scaling group place servers in private-a and private-b."
+    hint: "If the template said {{ns}}-private-a, where would every server go?"
+    explain: "If the subnet were in the template, every server would land in that one subnet and zone. Leaving it out lets the Auto Scaling group place servers in {{ns}}-private-a and {{ns}}-private-b."
 
   - q: "You need to change the instance type in your launch template. What happens?"
     options:
@@ -51,7 +51,7 @@ questions:
 
 ## The same form, every time
 
-You've now launched app servers in Labs 4.3 and 6.2, and you'll want more. Each time, you made the same choices: your AMI, `t3.micro`, no key pair, `app-sg`, `ssm-role`. The only thing that changed was the subnet.
+You've now launched app servers in Labs 4.3 and 6.2, and you'll want more. Each time, you made the same choices: your AMI, `t3.micro`, no key pair, `{{ns}}-app-sg`, `{{ns}}-ssm-role`. The only thing that changed was the subnet.
 
 In this phase you'll hand that job to AWS: when a server breaks, or you need more, AWS launches one for you. To do that, it needs to know exactly what to launch.
 
@@ -85,7 +85,7 @@ Launch templates are free. You only pay for servers launched from them.
 <figure class="screenshot">
   <img
     src="/images/labs/07-01/template-name.png"
-    alt="The launch template name app-lt, a version description, and the Auto Scaling guidance box ticked."
+    alt="The launch template name {{ns}}-app-lt, a version description, and the Auto Scaling guidance box ticked."
   />
 </figure>
 
@@ -101,7 +101,7 @@ Under **Network settings**:
 <figure class="screenshot">
   <img
     src="/images/labs/07-01/template-network.png"
-    alt="Network settings: subnet not included in the template, and app-sg selected."
+    alt="Network settings: subnet not included in the template, and {{ns}}-app-sg selected."
   />
 </figure>
 

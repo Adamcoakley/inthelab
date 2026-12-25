@@ -25,27 +25,27 @@ questions:
       - "So you can SSH to it"
     correct: 1
     hint: "When the NAT gateway sends traffic on, which route table decides where it goes?"
-    explain: "The NAT gateway passes your traffic on to the internet gateway. It can only do that from a subnet whose route table sends 0.0.0.0/0 to the internet gateway, and that's public-a."
+    explain: "The NAT gateway passes your traffic on to the internet gateway. It can only do that from a subnet whose route table sends 0.0.0.0/0 to the internet gateway, and that's {{ns}}-public-a."
 
-  - q: "You created the NAT gateway, but <code>dnf</code> still times out on <code>app-1</code>. What's the most likely cause?"
+  - q: "You created the NAT gateway, but <code>dnf</code> still times out on <code>{{ns}}-app-1</code>. What's the most likely cause?"
     options:
       - "The NAT gateway needs a reboot"
-      - "app-sg blocks outbound traffic"
-      - "private-rt has no route to the NAT gateway"
+      - "{{ns}}-app-sg blocks outbound traffic"
+      - "{{ns}}-private-rt has no route to the NAT gateway"
       - "The Elastic IP is in the wrong subnet"
     correct: 2
     hint: "Creating something doesn't mean anything uses it yet."
-    explain: "A NAT gateway does nothing until a route table sends traffic to it. Without 0.0.0.0/0 → nat in private-rt, app-1's traffic still has nowhere to go."
+    explain: "A NAT gateway does nothing until a route table sends traffic to it. Without 0.0.0.0/0 → nat in {{ns}}-private-rt, {{ns}}-app-1's traffic still has nowhere to go."
 
-  - q: "Someone on the internet sends a request to your NAT gateway's public IP, hoping to reach <code>app-1</code>. What happens?"
+  - q: "Someone on the internet sends a request to your NAT gateway's public IP, hoping to reach <code>{{ns}}-app-1</code>. What happens?"
     options:
-      - "It's passed to app-1, because app-1 uses that IP"
-      - "It's dropped, because app-1 didn't start it"
-      - "It reaches app-1, but app-sg blocks it"
+      - "It's passed to {{ns}}-app-1, because {{ns}}-app-1 uses that IP"
+      - "It's dropped, because {{ns}}-app-1 didn't start it"
+      - "It reaches {{ns}}-app-1, but {{ns}}-app-sg blocks it"
       - "It reaches the bastion instead"
     correct: 1
     hint: "The NAT gateway only lets in replies."
-    explain: "The NAT gateway only passes traffic back in when it's a reply to a connection one of your servers started. A new connection from outside matches nothing, so it's dropped before it gets anywhere near app-1."
+    explain: "The NAT gateway only passes traffic back in when it's a reply to a connection one of your servers started. A new connection from outside matches nothing, so it's dropped before it gets anywhere near {{ns}}-app-1."
 ---
 
 **What you'll do:** Give your private server a way out to the internet, through a **NAT gateway**, and prove that it's still unreachable from outside.
@@ -68,7 +68,7 @@ Your bastion has a new public IP now. Update the `HostName` line under `Host bas
 
 **NAT** stands for **network address translation**: swapping one address for another as traffic passes through. A **NAT gateway** is an AWS service that does this for your private servers.
 
-It sits in your public subnet with its own public IP. When `app-1` sends a request out, the NAT gateway swaps `app-1`'s private address for its own public one and sends it on. The website replies to the NAT gateway, which passes the reply back to `app-1`.
+It sits in your public subnet with its own public IP. When `{{ns}}-app-1` sends a request out, the NAT gateway swaps `{{ns}}-app-1`'s private address for its own public one and sends it on. The website replies to the NAT gateway, which passes the reply back to `{{ns}}-app-1`.
 
 <div class="diagram">
   <img
@@ -92,7 +92,7 @@ That's the way out that isn't a way in. Your home router does the same for your 
   <div class="dcap">out through the NAT gateway, then the internet gateway; nothing starts a connection in</div>
 </div>
 
-Notice where it goes: in `public-a`, not `private-a`. The NAT gateway has to pass your traffic on to the internet gateway, and only `public-a`'s route table has a route to it.
+Notice where it goes: in `{{ns}}-public-a`, not `{{ns}}-private-a`. The NAT gateway has to pass your traffic on to the internet gateway, and only `{{ns}}-public-a`'s route table has a route to it.
 
 <div class="callout break"><b>This one costs money.</b> A NAT gateway is charged for every hour it exists, whether or not anything uses it, plus a charge for each GB of data it processes. In Ireland that's about $0.05 an hour. With its public IP, that's nearly $40 a month if you forget about it. You'll delete it at the end of this phase. On the Free plan it comes out of your credits.</div>
 
@@ -109,7 +109,7 @@ Notice where it goes: in `public-a`, not `private-a`. The NAT gateway has to pas
 <figure class="screenshot">
   <img
     src="/images/labs/05-01/create-nat.png"
-    alt="The Create NAT gateway form with Zonal selected, the subnet set to public-a, and an Elastic IP allocated."
+    alt="The Create NAT gateway form with Zonal selected, the subnet set to {{ns}}-public-a, and an Elastic IP allocated."
   />
 </figure>
 
@@ -118,7 +118,7 @@ The **State** starts as **Pending**. After a minute or two it changes to **Avail
 <figure class="screenshot">
   <img
     src="/images/labs/05-01/nat-available.png"
-    alt="The NAT gateway's details: state Available, a primary public IPv4 address, and subnet public-a."
+    alt="The NAT gateway's details: state Available, a primary public IPv4 address, and subnet {{ns}}-public-a."
   />
 </figure>
 
@@ -157,15 +157,15 @@ Leave this terminal open.
 <figure class="screenshot">
   <img
     src="/images/labs/05-01/nat-route.png"
-    alt="Editing private-rt's routes: a new route from 0.0.0.0/0 to the NAT gateway."
+    alt="Editing {{ns}}-private-rt's routes: a new route from 0.0.0.0/0 to the NAT gateway."
   />
 </figure>
 
-`private-rt` now has two routes. Traffic for `10.0.0.0/16` stays inside the VPC, because the most specific route wins (Lab 0.4). Everything else goes to the NAT gateway.
+`{{ns}}-private-rt` now has two routes. Traffic for `10.0.0.0/16` stays inside the VPC, because the most specific route wins (Lab 0.4). Everything else goes to the NAT gateway.
 
 ## Step 4: Try again
 
-Back in the terminal on `app-1`, ask a website what address it sees you coming from:
+Back in the terminal on `{{ns}}-app-1`, ask a website what address it sees you coming from:
 
 ```bash
 curl https://checkip.amazonaws.com
@@ -177,7 +177,7 @@ curl https://checkip.amazonaws.com
 203.0.113.25
 ```
 
-Your address will be different. It's your NAT gateway's Elastic IP, not anything belonging to `app-1`. The website never saw your server's private address.
+Your address will be different. It's your NAT gateway's Elastic IP, not anything belonging to `{{ns}}-app-1`. The website never saw your server's private address.
 
 Now the update check:
 
@@ -195,7 +195,7 @@ Those two lines mean dnf downloaded the latest list of updates. If any updates a
 <figure class="screenshot">
   <img
     src="/images/labs/05-01/nat-works.png"
-    alt="The terminal on app-1: checkip returns the NAT gateway's public IP, and dnf check-update downloads the repository lists."
+    alt="The terminal on {{ns}}-app-1: checkip returns the NAT gateway's public IP, and dnf check-update downloads the repository lists."
   />
 </figure>
 
@@ -227,7 +227,7 @@ After 10 seconds, ssh reports **Connection timed out**. Nothing answers, because
 
 A NAT gateway is the standard way to give private servers internet access, and it's what most companies use. But it's charged by the hour whether or not it's busy, and every GB through it costs extra.
 
-So it's worth asking where the traffic is going. For `app-1`, a lot of it goes to one place: Amazon Linux's updates, which are stored in S3. In the next lab you'll send that traffic another way, for free.
+So it's worth asking where the traffic is going. For `{{ns}}-app-1`, a lot of it goes to one place: Amazon Linux's updates, which are stored in S3. In the next lab you'll send that traffic another way, for free.
 
 ## Keep or delete
 
@@ -237,12 +237,12 @@ Keep everything for the next lab, including the NAT gateway. If you're stopping 
 2. Wait until its **State** is **Deleted**.
 3. Choose **Elastic IPs**, select the address it was using, then **Actions**, **Release Elastic IP addresses**. An Elastic IP that isn't attached to anything is still charged.
 
-The route in `private-rt` shows as **Blackhole** once the NAT gateway is gone, meaning its target no longer exists. When you create a new NAT gateway, edit that route to point at it.
+The route in `{{ns}}-private-rt` shows as **Blackhole** once the NAT gateway is gone, meaning its target no longer exists. When you create a new NAT gateway, edit that route to point at it.
 
 ## Summary
 
 - A NAT gateway lets private servers start connections out, and only lets replies back in.
 - It goes in a public subnet, with an Elastic IP, because it passes traffic on to the internet gateway.
-- It does nothing until a route table sends traffic to it: `0.0.0.0/0` → NAT gateway in `private-rt`.
+- It does nothing until a route table sends traffic to it: `0.0.0.0/0` → NAT gateway in `{{ns}}-private-rt`.
 - The internet only ever sees the NAT gateway's IP, never your server's.
 - It's charged every hour it exists, plus per GB, so delete it when you're not using it.

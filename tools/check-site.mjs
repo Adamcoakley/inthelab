@@ -24,6 +24,7 @@ for (const page of pages) {
     if (url !== '/' && url.endsWith('/')) say(`link ends in a slash, which causes a redirect: ${url}`);
   }
   if (!/<title>[^<]+<\/title>/.test(html)) say('no title');
+  if (html.includes('{{')) say('a {{placeholder}} was not filled in');
   const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1] ?? '';
   if (!canonical || canonical.endsWith('.html')) say(`bad canonical address "${canonical}"`);
   // The security policy blocks code in attributes, so a button that relies on it would do nothing

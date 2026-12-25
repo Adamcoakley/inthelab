@@ -22,7 +22,7 @@ questions:
     hint: "Check the log after you rebooted, if you're curious."
     explain: "User data runs once, the first time the server boots, as the root user. That's why it can install things and set up services without sudo."
 
-  - q: "You terminated <code>web-1</code> and everything you set up by hand was gone. Why?"
+  - q: "You terminated <code>{{ns}}-web-1</code> and everything you set up by hand was gone. Why?"
     options:
       - "Terminating wipes your security group"
       - "The app was only saved in memory"

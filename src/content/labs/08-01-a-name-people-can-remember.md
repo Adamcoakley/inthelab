@@ -93,7 +93,7 @@ A hosted zone costs $0.50 a month, but Route 53 doesn't charge for one you delet
 
 The zone has two records already:
 
-- **NS** (name server) lists four servers, with names like `ns-655.awsdns-17.net`. These are the Route 53 servers that answer for your zone. Yours will be different. Copy one of them: you'll need it in Step 3.
+- **NS** (name server) lists four servers, with names like `ns-936.awsdns-53.net`. These are the Route 53 servers that answer for your zone. Yours will be different. Copy one of them: you'll need it in Step 3.
 - **SOA** (start of authority) holds settings about the zone itself. Leave it alone.
 
 ## Step 2: Point a name at your load balancer
@@ -128,7 +128,7 @@ An **alias record** is a Route 53 feature that points a name at an AWS resource 
 Use `nslookup` on your own computer, as you did in Lab 0.6. This time, give it a second name: the server to ask. Use the one you copied in Step 1, and put your own digits in the name.
 
 ```bash
-nslookup app.{{ns}}-lab-YOUR_DIGITS.test ns-655.awsdns-17.net
+nslookup app.{{ns}}-lab-YOUR_DIGITS.test ns-936.awsdns-53.net
 ```
 
 The end of the answer looks something like this, with different addresses (Windows lays it out slightly differently):

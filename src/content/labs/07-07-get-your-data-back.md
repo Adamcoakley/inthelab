@@ -149,7 +149,7 @@ You can't restore *into* the database you have. RDS always makes a new one besid
 <figure class="screenshot">
   <img
     src="/images/labs/07-07/restore-network.png"
-    alt="Connectivity: the db-subnets group, Public access set to No, and db-sg as the only security group."
+    alt="Connectivity: the {{ns}}-db-subnets group, Public access set to No, and {{ns}}-db-sg as the only security group."
   />
 </figure>
 

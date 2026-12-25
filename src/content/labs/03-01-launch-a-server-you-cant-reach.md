@@ -225,5 +225,5 @@ You stop paying for the server and its public IP. Its disk still costs about 2 c
 ## Summary
 
 - An EC2 instance is built from an AMI, an instance type, a key pair, a network, a public IP setting and a security group.
-- `{{ns}}-web-1` is running in `public-a`, with a public and a private IP.
+- `{{ns}}-web-1` is running in `{{ns}}-public-a`, with a public and a private IP.
 - You can't connect, and the first reason is the route table.

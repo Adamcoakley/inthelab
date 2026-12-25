@@ -45,7 +45,7 @@ questions:
     explain: "Routes apply to every packet, not just the first one. Without the route, the server's replies to your laptop have nowhere to go, so the connection stops responding."
 ---
 
-**What you'll do:** Add a route to the internet gateway, which turns `public-a` into a public subnet, and test the connection again.
+**What you'll do:** Add a route to the internet gateway, which turns `{{ns}}-public-a` into a public subnet, and test the connection again.
 
 ---
 
@@ -80,7 +80,7 @@ Your route table now has two routes:
 
 Traffic to anywhere in your VPC still matches the more specific `/16` route and stays local. Everything else now goes to the internet gateway.
 
-<div class="callout why"><b>That one route is what made public-a public.</b> Nothing else about the subnet changed. In Phase 4, you'll build a private subnet, and the difference will be exactly this: no route to the internet gateway.</div>
+<div class="callout why"><b>That one route is what made {{ns}}-public-a public.</b> Nothing else about the subnet changed. In Phase 4, you'll build a private subnet, and the difference will be exactly this: no route to the internet gateway.</div>
 
 ## Routes work in both directions
 

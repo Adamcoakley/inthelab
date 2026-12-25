@@ -12,7 +12,7 @@ docs:
     url: https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
 draft: false
 questions:
-  - q: "Which route does <code>public-rt</code> have that <code>private-rt</code> doesn't?"
+  - q: "Which route does <code>{{ns}}-public-rt</code> have that <code>{{ns}}-private-rt</code> doesn't?"
     options:
       - "10.0.0.0/16 → local"
       - "10.0.2.0/24 → local"
@@ -20,9 +20,9 @@ questions:
       - "0.0.0.0/0 → local"
     correct: 2
     hint: "Both have the local route. What's the other one?"
-    explain: "Both route tables have the local route, which connects every subnet in the VPC. Only public-rt has 0.0.0.0/0 to the internet gateway. That one route is the whole difference between public and private."
+    explain: "Both route tables have the local route, which connects every subnet in the VPC. Only {{ns}}-public-rt has 0.0.0.0/0 to the internet gateway. That one route is the whole difference between public and private."
 
-  - q: "<code>private-a</code> was already private the moment you created it. Why?"
+  - q: "<code>{{ns}}-private-a</code> was already private the moment you created it. Why?"
     options:
       - "New subnets are always private"
       - "It used the main route table, with no way out"
@@ -32,9 +32,9 @@ questions:
     hint: "Which route table does a subnet use before you associate it with one?"
     explain: "A subnet with no route table of its own uses the main route table. Yours only has the local route, so every new subnet starts with no way out. That's why you kept the main route table closed."
 
-  - q: "Someone adds <code>0.0.0.0/0 → igw</code> to <code>private-rt</code>. What happens to <code>private-a</code>?"
+  - q: "Someone adds <code>0.0.0.0/0 → igw</code> to <code>{{ns}}-private-rt</code>. What happens to <code>{{ns}}-private-a</code>?"
     options:
-      - "Nothing, because its name is private-a"
+      - "Nothing, because its name is {{ns}}-private-a"
       - "AWS refuses the change"
       - "Only outbound traffic changes"
       - "It becomes a public subnet"
@@ -43,13 +43,13 @@ questions:
     explain: "A subnet with a route to the internet gateway is a public subnet, whatever it's called. Names are just labels: the route table decides."
 ---
 
-**What you'll do:** Create `private-a`, a subnet with no route to the internet, and give it its own route table.
+**What you'll do:** Create `{{ns}}-private-a`, a subnet with no route to the internet, and give it its own route table.
 
 ---
 
 ## Where it goes
 
-You'll put `private-a` in the same Availability Zone as `public-a`, using the next range in your VPC: `10.0.2.0/24`. That's every address from `10.0.2.0` to `10.0.2.255`.
+You'll put `{{ns}}-private-a` in the same Availability Zone as `{{ns}}-public-a`, using the next range in your VPC: `10.0.2.0/24`. That's every address from `10.0.2.0` to `10.0.2.255`.
 
 ## Step 1: Create the subnet
 
@@ -63,7 +63,7 @@ You'll put `private-a` in the same Availability Zone as `public-a`, using the ne
 <figure class="screenshot">
   <img
     src="/images/labs/04-02/create-private-subnet.png"
-    alt="The Create subnet form with private-a, eu-west-1a and 10.0.2.0/24 filled in."
+    alt="The Create subnet form with {{ns}}-private-a, eu-west-1a and 10.0.2.0/24 filled in."
   />
 </figure>
 
@@ -95,7 +95,7 @@ Open the **Routes** tab. It has only the `local` route.
 <figure class="screenshot">
   <img
     src="/images/labs/04-02/private-rt-routes.png"
-    alt="The Routes tab of private-rt showing only the local route."
+    alt="The Routes tab of {{ns}}-private-rt showing only the local route."
   />
 </figure>
 
@@ -112,7 +112,7 @@ Your VPC now has two subnets in the same Availability Zone. The only difference 
   <div class="dcap">one route is the whole difference</div>
 </div>
 
-Both route tables have the `local` route, so servers in the two subnets can still reach each other. Only `public-a` can reach the internet.
+Both route tables have the `local` route, so servers in the two subnets can still reach each other. Only `{{ns}}-public-a` can reach the internet.
 
 ## Summary
 

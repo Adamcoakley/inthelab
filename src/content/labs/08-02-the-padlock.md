@@ -173,7 +173,7 @@ Keep `lab.crt`: you'll use it in Step 6. In the console, the certificate list sh
 <figure class="screenshot">
   <img
     src="/images/labs/08-02/https-listener.png"
-    alt="An HTTPS listener on port 443 forwarding to app-tg, with the security policy and the imported ACM certificate."
+    alt="Secure listener settings: the recommended security policy, and From ACM chosen with the certificate for app.{{ns}}-lab-48213907.test."
   />
 </figure>
 

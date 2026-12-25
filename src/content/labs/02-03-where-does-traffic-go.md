@@ -26,7 +26,7 @@ questions:
     hint: "Look at the destination it's paired with."
     explain: "The local route covers the whole VPC range, 10.0.0.0/16. Any traffic to an address in that range is delivered inside the VPC. It's why every subnet in a VPC can reach every other one, and you can't delete it."
 
-  - q: "Why give <code>public-a</code> its own route table, instead of adding routes to the main one?"
+  - q: "Why give <code>{{ns}}-public-a</code> its own route table, instead of adding routes to the main one?"
     options:
       - "Each subnet must have a different route table"
       - "The main route table can't hold more than one route"
@@ -36,7 +36,7 @@ questions:
     hint: "What happens to a new subnet that you don't associate with anything?"
     explain: "Any subnet without an explicit association falls back to the main route table. Keeping the main one with only the local route means new subnets start out private. You choose which ones get a way out."
 
-  - q: "Your internet gateway is attached, but the route table only has the <code>local</code> route. A server in <code>public-a</code> has a public IP. Can you reach it from the internet?"
+  - q: "Your internet gateway is attached, but the route table only has the <code>local</code> route. A server in <code>{{ns}}-public-a</code> has a public IP. Can you reach it from the internet?"
     options:
       - "Yes, attaching the gateway is enough"
       - "No, no route leads to the gateway"
@@ -95,7 +95,7 @@ So instead, leave the main route table with just the `local` route, and create y
 <figure class="screenshot">
   <img
     src="/images/labs/02-03/associate-subnet.png"
-    alt="The Edit subnet associations page with public-a ticked."
+    alt="The Edit subnet associations page with {{ns}}-public-a ticked."
   />
 </figure>
 
@@ -125,7 +125,7 @@ The state changes to **Attached**.
 
 ## Is your subnet public now?
 
-<div class="callout break"><b>Think about it first.</b> Your VPC has an internet gateway attached. Look at <code>{{ns}}-public-rt</code> again. If you put a server in <code>public-a</code>, could anyone on the internet reach it?</div>
+<div class="callout break"><b>Think about it first.</b> Your VPC has an internet gateway attached. Look at <code>{{ns}}-public-rt</code> again. If you put a server in <code>{{ns}}-public-a</code>, could anyone on the internet reach it?</div>
 
 No. Your VPC has a door, but no route leads to it.
 
@@ -173,7 +173,7 @@ Then delete it: select `{{ns}}-again-vpc`, choose **Actions**, then **Delete VPC
 
 - Every subnet uses a route table. If you don't choose one, it uses the main route table.
 - `local` delivers traffic inside the VPC, and it's in every route table.
-- `public-a` now uses `{{ns}}-public-rt`, and the main route table stays closed.
+- `{{ns}}-public-a` now uses `{{ns}}-public-rt`, and the main route table stays closed.
 - Your VPC has an internet gateway attached, but nothing routes to it yet.
 
 That's the network built: a VPC, a subnet, a route table and an internet gateway. All of them are free, so keep everything in `{{ns}}-vpc` for Phase 3.

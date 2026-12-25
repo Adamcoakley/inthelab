@@ -41,7 +41,7 @@ questions:
 
   - q: "You choose both private subnets for the group and set desired capacity to 2. Where do the servers go?"
     options:
-      - "Both in private-a"
+      - "Both in {{ns}}-private-a"
       - "One in each zone"
       - "Wherever is cheapest"
       - "In the public subnets"
@@ -87,7 +87,7 @@ If you deleted `{{ns}}-alb` at the end of Phase 6, create it again now: follow S
 
 1. In the EC2 console, under **Auto Scaling**, choose **Auto Scaling Groups**, then **Create Auto Scaling group**.
 2. **Auto Scaling group name:** `{{ns}}-app-asg`
-3. **Launch template:** `{{ns}}-app-lt`. Check the summary underneath shows your AMI, `t3.micro` and `app-sg`.
+3. **Launch template:** `{{ns}}-app-lt`. Check the summary underneath shows your AMI, `t3.micro` and `{{ns}}-app-sg`.
 4. Choose **Next**.
 
 ## Step 2: Choose the zones
@@ -98,7 +98,7 @@ If you deleted `{{ns}}-alb` at the end of Phase 6, create it again now: follow S
 <figure class="screenshot">
   <img
     src="/images/labs/07-02/asg-subnets.png"
-    alt="The VPC and the two private subnets, private-a in eu-west-1a and private-b in eu-west-1b."
+    alt="The VPC and the two private subnets, {{ns}}-private-a in eu-west-1a and {{ns}}-private-b in eu-west-1b."
   />
 </figure>
 
@@ -114,7 +114,7 @@ Only the private subnets: the servers stay private, and the load balancer is the
 <figure class="screenshot">
   <img
     src="/images/labs/07-02/asg-load-balancer.png"
-    alt="Load balancing: attach to an existing load balancer, with the target group app-tg chosen."
+    alt="Load balancing: attach to an existing load balancer, with the target group {{ns}}-app-tg chosen."
   />
 </figure>
 
@@ -165,7 +165,7 @@ Select `{{ns}}-app-asg` and open the **Activity** tab. Within about three minute
 
 Open the **Instance management** tab. There are two servers, one in `eu-west-1a` and one in `eu-west-1b`. The group spreads servers as evenly as it can across the zones you gave it.
 
-They don't have names like `app-1`: in **Instances**, their **Name** column is empty. The group replaces them freely, so you stop thinking about individual servers and think about the group. (If you want names in the list, you can add a `Name` tag to the group, and it copies the tag to every server it launches.)
+They don't have names like `{{ns}}-app-1`: in **Instances**, their **Name** column is empty. The group replaces them freely, so you stop thinking about individual servers and think about the group. (If you want names in the list, you can add a `Name` tag to the group, and it copies the tag to every server it launches.)
 
 Now open **Target Groups**, `{{ns}}-app-tg`, **Targets**. The two new servers are there: the group registered them. Within a minute or two they're **Healthy**.
 

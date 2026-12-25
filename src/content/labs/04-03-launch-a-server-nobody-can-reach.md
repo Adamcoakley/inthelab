@@ -12,7 +12,7 @@ docs:
     url: https://docs.aws.amazon.com/en_us/vpc/latest/userguide/vpc-igw-internet-access.html
 draft: false
 questions:
-  - q: "Why does <code>app-1</code> show no <b>Public IPv4 address</b>?"
+  - q: "Why does <code>{{ns}}-app-1</code> show no <b>Public IPv4 address</b>?"
     options:
       - "Private subnets delete public IPs"
       - "You turned it off at launch"
@@ -20,7 +20,7 @@ questions:
       - "The security group hides it"
     correct: 1
     hint: "Look at the network settings you chose."
-    explain: "You set Auto-assign public IP to Disable, so the server only has a private IP from private-a's range. That's half of what makes it private. The other half is the subnet's route table."
+    explain: "You set Auto-assign public IP to Disable, so the server only has a private IP from {{ns}}-private-a's range. That's half of what makes it private. The other half is the subnet's route table."
 
   - q: "You try to SSH to <code>10.0.2.37</code> from your laptop, and it times out. Why?"
     options:
@@ -32,7 +32,7 @@ questions:
     hint: "Where does your laptop send traffic for an address outside your home network?"
     explain: "Your laptop sends it to your home router, which sends it to your internet provider. Private addresses aren't routed across the internet, so it goes nowhere. Inside your VPC, 10.0.2.37 is reachable. Outside it, the address means nothing."
 
-  - q: "Is the hello app running on <code>app-1</code> right now, even though nobody can reach it?"
+  - q: "Is the hello app running on <code>{{ns}}-app-1</code> right now, even though nobody can reach it?"
     options:
       - "Yes, it's on the AMI and starts at boot"
       - "No, you need to log in and start it"
@@ -40,10 +40,10 @@ questions:
       - "Only once a public IP is added"
     correct: 0
     hint: "What was on the disk when you made the AMI?"
-    explain: "The AMI copied a disk with the app installed and its service enabled. So app-1 started the app on its first boot, with nothing to download. You'll check this in the next lab."
+    explain: "The AMI copied a disk with the app installed and its service enabled. So {{ns}}-app-1 started the app on its first boot, with nothing to download. You'll check this in the next lab."
 ---
 
-**What you'll do:** Launch your app into `private-a` from the AMI you made, then try to reach it.
+**What you'll do:** Launch your app into `{{ns}}-private-a` from the AMI you made, then try to reach it.
 
 ---
 
@@ -60,7 +60,7 @@ Keep your AMI, `{{ns}}-web-ami`. You're about to use it.
 
 ## Step 1: Launch from your AMI
 
-Your AMI already has the app installed and set to start on boot. That matters here: a server in `private-a` won't be able to download anything.
+Your AMI already has the app installed and set to start on boot. That matters here: a server in `{{ns}}-private-a` won't be able to download anything.
 
 1. In the left menu, choose **AMIs**.
 2. Select `{{ns}}-web-ami`, then choose **Launch instance from AMI**.
@@ -83,7 +83,7 @@ Your AMI already has the app installed and set to start on boot. That matters he
 <figure class="screenshot">
   <img
     src="/images/labs/04-03/network-settings.png"
-    alt="The network settings with private-a selected, Auto-assign public IP disabled and app-sg with no rules."
+    alt="The network settings with {{ns}}-private-a selected, Auto-assign public IP disabled and {{ns}}-app-sg with no rules."
   />
 </figure>
 
@@ -92,7 +92,7 @@ Your AMI already has the app installed and set to start on boot. That matters he
 Wait until `{{ns}}-app-1` is **Running**, then select it.
 
 - **Public IPv4 address:** empty.
-- **Private IPv4 addresses:** something like `10.0.2.37`, from `private-a`'s range.
+- **Private IPv4 addresses:** something like `10.0.2.37`, from `{{ns}}-private-a`'s range.
 
 Note down the private IP. You'll use it for the rest of this phase.
 
@@ -156,6 +156,6 @@ Keep `{{ns}}-app-1` for the next lab. If you're stopping for the day, stop it (*
 
 ## Summary
 
-- `{{ns}}-app-1` runs in `private-a`, launched from your AMI.
+- `{{ns}}-app-1` runs in `{{ns}}-private-a`, launched from your AMI.
 - It has no public IP, and its subnet has no route to the internet.
 - Nobody on the internet can reach it, including you.

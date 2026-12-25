@@ -27,19 +27,19 @@ questions:
   - q: "You tried to create a subnet with <code>10.0.1.128/25</code> and AWS refused. Why?"
     options:
       - "/25 subnets aren't allowed in AWS"
-      - "It overlaps with public-a's range"
+      - "It overlaps with {{ns}}-public-a's range"
       - "It's outside the VPC's range"
       - "You can only have one subnet per VPC"
     correct: 1
     hint: "Each block starts where the last one ended: no gap and no overlap."
-    explain: "10.0.1.128/25 covers 10.0.1.128 to 10.0.1.255, which is already part of public-a. Two subnets in the same VPC can never share addresses."
+    explain: "10.0.1.128/25 covers 10.0.1.128 to 10.0.1.255, which is already part of {{ns}}-public-a. Two subnets in the same VPC can never share addresses."
 
-  - q: "You want a server to run in <code>eu-west-1b</code>. Can you launch it into <code>public-a</code>?"
+  - q: "You want a server to run in <code>eu-west-1b</code>. Can you launch it into <code>{{ns}}-public-a</code>?"
     options:
       - "Yes, subnets cover the whole Region"
       - "Yes, if you pick eu-west-1b during launch"
       - "Only if the VPC is in eu-west-1b"
-      - "No, public-a only exists in eu-west-1a"
+      - "No, {{ns}}-public-a only exists in eu-west-1a"
     correct: 3
     hint: "Which one spans every AZ: the VPC or the subnet?"
     explain: "The VPC spans every AZ, but each subnet lives in exactly one. Choosing a subnet is how you choose where a server physically runs. You'll create a subnet in eu-west-1b in Phase 6."
@@ -68,7 +68,7 @@ You'll build four subnets over the course, but only one today.
   <div class="dcap">the four subnets this course builds, and when</div>
 </div>
 
-You'll call this one `public-a`, even though it isn't public yet. In AWS, a subnet doesn't become public through a setting.
+You'll call this one `{{ns}}-public-a`, even though it isn't public yet. In AWS, a subnet doesn't become public through a setting.
 
 ## Step 1: Create the subnet
 
@@ -147,7 +147,7 @@ A subnet has to be carved out of the VPC, so its first two numbers must be the V
 
 ### A subnet that overlaps public-a
 
-Remember, `public-a` is `10.0.1.0/24`: every address from `10.0.1.0` up to `10.0.1.255`.
+Remember, `{{ns}}-public-a` is `10.0.1.0/24`: every address from `10.0.1.0` up to `10.0.1.255`.
 
 1. Choose **Create subnet** and pick `{{ns}}-vpc`.
 2. **Subnet name:** `test`
@@ -156,12 +156,12 @@ Remember, `public-a` is `10.0.1.0/24`: every address from `10.0.1.0` up to `10.0
 
 This one starts with `10.0`, so unlike the last attempt, it's inside your VPC. AWS still refuses.
 
-A `/25` is half the size of a `/24`: 128 addresses instead of 256. Starting at `10.0.1.128`, it runs up to `10.0.1.255`. That's the second half of `public-a`, and those addresses are already taken.
+A `/25` is half the size of a `/24`: 128 addresses instead of 256. Starting at `10.0.1.128`, it runs up to `10.0.1.255`. That's the second half of `{{ns}}-public-a`, and those addresses are already taken.
 
 <figure class="screenshot">
   <img
     src="/images/labs/02-02/overlap-error.png"
-    alt="The error shown when the subnet overlaps public-a."
+    alt="The error shown when the subnet overlaps {{ns}}-public-a."
   />
 </figure>
 

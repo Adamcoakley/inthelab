@@ -22,7 +22,7 @@ questions:
     hint: "Which server did you SSH to first?"
     explain: "A bastion host sits in a public subnet and accepts SSH from a small set of addresses. You connect to it, and from there to private servers. It's the one controlled way in."
 
-  - q: "Why does the rule on <code>app-sg</code> use <code>bastion-sg</code> as its source, instead of the bastion's private IP?"
+  - q: "Why does the rule on <code>{{ns}}-app-sg</code> use <code>{{ns}}-bastion-sg</code> as its source, instead of the bastion's private IP?"
     options:
       - "Security groups can't use private IPs"
       - "It's faster"
@@ -32,18 +32,18 @@ questions:
     hint: "What happens to the rule if you launch a new bastion?"
     explain: "A rule with a group as its source allows any server in that group, whatever its IP. Replace the bastion, or add a second one, and the rule still works without being edited."
 
-  - q: "You launch a second server and put it in <code>bastion-sg</code>. Can it SSH to <code>app-1</code> without changing <code>app-sg</code>?"
+  - q: "You launch a second server and put it in <code>{{ns}}-bastion-sg</code>. Can it SSH to <code>{{ns}}-app-1</code> without changing <code>{{ns}}-app-sg</code>?"
     options:
-      - "No, you need to add its IP to app-sg"
-      - "Yes, any server in bastion-sg is allowed"
-      - "Only if it's in private-a"
+      - "No, you need to add its IP to {{ns}}-app-sg"
+      - "Yes, any server in {{ns}}-bastion-sg is allowed"
+      - "Only if it's in {{ns}}-private-a"
       - "Only after a reboot"
     correct: 1
     hint: "The rule names a group, not a server."
-    explain: "The rule allows SSH from anything in bastion-sg. Put another server in that group and it's allowed straight away. That's also why you only put servers in a group like this deliberately."
+    explain: "The rule allows SSH from anything in {{ns}}-bastion-sg. Put another server in that group and it's allowed straight away. That's also why you only put servers in a group like this deliberately."
 ---
 
-**What you'll do:** Launch a bastion host in `public-a`, connect through it to your private server, and allow that with a security group rule that names a group instead of an address.
+**What you'll do:** Launch a bastion host in `{{ns}}-public-a`, connect through it to your private server, and allow that with a security group rule that names a group instead of an address.
 
 ---
 
@@ -82,7 +82,7 @@ The bastion only needs SSH, so it uses the standard Amazon Linux image, not your
 <figure class="screenshot">
   <img
     src="/images/labs/04-04/bastion-network.png"
-    alt="The bastion's network settings with public-a, a public IP, and an SSH rule from My IP."
+    alt="The bastion's network settings with {{ns}}-public-a, a public IP, and an SSH rule from My IP."
   />
 </figure>
 
@@ -221,7 +221,7 @@ A security group rule can name **another security group** as its source instead.
 <figure class="screenshot">
   <img
     src="/images/labs/04-04/app-sg-rule.png"
-    alt="The app-sg inbound rule allowing SSH with bastion-sg as the source."
+    alt="The {{ns}}-app-sg inbound rule allowing SSH with {{ns}}-bastion-sg as the source."
   />
 </figure>
 
@@ -233,7 +233,7 @@ Try again:
 ssh 10.0.2.37
 ```
 
-Type `yes` when asked. You're in. Your prompt shows `ip-10-0-2-37`, an address in `private-a`.
+Type `yes` when asked. You're in. Your prompt shows `ip-10-0-2-37`, an address in `{{ns}}-private-a`.
 
 Now ask the app on this server for its page:
 

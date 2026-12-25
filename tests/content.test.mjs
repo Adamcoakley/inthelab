@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { withNames, toSlug } from '../src/lib/names.js';
+import { withNames } from '../src/lib/names.js';
 import { warmups } from '../src/data/warmups.js';
 
 const dir = 'src/content/labs/';
@@ -10,14 +10,13 @@ const labs = readdirSync(dir).map((f) => [f, readFileSync(dir + f, 'utf8')]);
 
 const field = (text, name) => (text.match(new RegExp(`^${name}: (.*)$`, 'm')) || [])[1];
 
-test('every name starts with the course prefix, and stays plain inside a tag', () => {
-  assert.equal(withNames('<p>{{ns}}-vpc</p>'), '<p><span data-ns>inthelab</span>-vpc</p>');
+test('every name starts with the course prefix, in text and in descriptions', () => {
+  assert.equal(withNames('<p>{{ns}}-vpc</p>'), '<p>inthelab-vpc</p>');
   assert.equal(withNames('<img alt="{{ns}}-vpc">'), '<img alt="inthelab-vpc">');
 });
-test("a name saved by an earlier visitor can't run as code, and is safe for AWS", () => {
-  assert.equal(toSlug('Adam'), 'adam');
-  assert.match(toSlug('<img src=x onerror=alert(1)>'), /^[a-z0-9-]+$/);
-  assert.equal(toSlug('  '), 'inthelab');
+test("no lab, picture description or download uses somebody's own name for a resource", () => {
+  const files = [...labs, ...readdirSync('public/files').map((f) => [f, readFileSync(`public/files/${f}`, 'utf8')])];
+  for (const [f, text] of files) assert.doesNotMatch(text, /\badam[-/]/i, `${f} should say {{ns}}-`);
 });
 test('the checksum in the labs matches the file people download', () => {
   const sum = createHash('sha256').update(readFileSync('public/files/hello-server.py')).digest('hex');

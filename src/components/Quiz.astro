@@ -1,10 +1,13 @@
 ---
+import { withNames } from '../lib/names.js';
 // Quick questions: the recap at the end of a lab, the warm-up at the start of a phase, and the networking check.
 // Takes `questions` in the shape used in a lab's frontmatter. `id` keeps two on one page apart.
 // Behaviour: pick an answer -> if wrong, show a hint and let them retry ->
 // after a second wrong try (or on correct), reveal the full explanation.
+const { questions: written = [] } = Astro.props;
+// the questions, with {{ns}} filled in
+const questions = JSON.parse(withNames(JSON.stringify(written)));
 const {
-  questions = [],
   id = 'check-yourself',
   title = 'Check yourself',
   sub = `${questions.length === 1 ? 'One quick question' : `${questions.length} quick questions`} on what you just did. A wrong answer gives you a hint first, then the explanation.`,
@@ -56,7 +59,7 @@ const mixed = (item) => {
 .q-num{font-size:14px;color:var(--ink-faint);margin-bottom:6px}
 .q-text{font-size:17px;font-weight:600;margin-bottom:14px;line-height:1.5}
 .q-options{display:flex;flex-direction:column;gap:8px}
-.q-opt{text-align:left;background:var(--canvas);border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-family:inherit;font-size:16px;color:var(--ink);cursor:pointer;transition:.13s}
+.q-opt{text-align:left;overflow-wrap:anywhere;background:var(--canvas);border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-family:inherit;font-size:16px;color:var(--ink);cursor:pointer;transition:.13s}
 :global([data-theme="dark"]) .q-opt{background:var(--panel)}
 .q-opt:hover:not(:disabled){border-color:var(--accent)}
 .q-opt:disabled{cursor:default}

@@ -37,7 +37,7 @@ questions:
     hint: "Lab 0.4."
     explain: "When several routes match, the most specific one wins. 0.0.0.0/0 matches everything, so it's the least specific. S3's ranges in the prefix list are smaller, so they win."
 
-  - q: "You remove the NAT route and leave the endpoint. Which of these still works on <code>app-1</code>?"
+  - q: "You remove the NAT route and leave the endpoint. Which of these still works on <code>{{ns}}-app-1</code>?"
     options:
       - "Downloading updates with dnf"
       - "curl https://checkip.amazonaws.com"
@@ -60,7 +60,7 @@ Look back at the error from Lab 4.5:
 Curl error (28): Timeout was reached for https://al2023-repos-eu-west-1-de612dc2.s3.dualstack.eu-west-1.amazonaws.com/...
 ```
 
-That address has `s3` in it. Amazon Linux keeps its updates in S3, the storage service you used in Lab 3.10. So right now, every update `app-1` downloads leaves your VPC through the NAT gateway, is charged per GB on the way, and comes back in to reach an AWS service in the same Region.
+That address has `s3` in it. Amazon Linux keeps its updates in S3, the storage service you used in Lab 3.10. So right now, every update `{{ns}}-app-1` downloads leaves your VPC through the NAT gateway, is charged per GB on the way, and comes back in to reach an AWS service in the same Region.
 
 AWS has a shortcut for that.
 
@@ -96,12 +96,12 @@ There are only two of them, for S3 and for DynamoDB (an AWS database you won't n
 <div class="callout why"><b>What's the Interface one?</b> An <b>interface endpoint</b> is the other kind of VPC endpoint. It puts a network card for the service inside your subnet, and it's charged by the hour, like a NAT gateway. For S3 from inside your VPC, the gateway endpoint does the job for free.</div>
 
 5. **VPC:** `{{ns}}-vpc`
-6. **Route tables:** tick `{{ns}}-private-rt`. This is where AWS adds the new route. `public-rt` doesn't need it: nothing in your public subnet downloads much from S3.
+6. **Route tables:** tick `{{ns}}-private-rt`. This is where AWS adds the new route. `{{ns}}-public-rt` doesn't need it: nothing in your public subnet downloads much from S3.
 
 <figure class="screenshot">
   <img
     src="/images/labs/05-02/endpoint-route-table.png"
-    alt="The route tables list with private-rt ticked, and AWS's note that traffic to S3 will come from private IP addresses."
+    alt="The route tables list with {{ns}}-private-rt ticked."
   />
 </figure>
 
@@ -117,7 +117,7 @@ Open **Route tables**, select `{{ns}}-private-rt`, and open the **Routes** tab. 
 <figure class="screenshot">
   <img
     src="/images/labs/05-02/prefix-list-route.png"
-    alt="private-rt's routes: pl-6da54004 to the endpoint, 0.0.0.0/0 to the NAT gateway, and 10.0.0.0/16 local."
+    alt="{{ns}}-private-rt's routes: pl-6da54004 to the endpoint, 0.0.0.0/0 to the NAT gateway, and 10.0.0.0/16 local."
   />
 </figure>
 
@@ -133,7 +133,7 @@ The best way to know the updates use the endpoint is to take the NAT gateway awa
 1. In `{{ns}}-private-rt`'s **Routes** tab, choose **Edit routes**.
 2. Next to `0.0.0.0/0`, choose **Remove**, then **Save changes**.
 
-Connect to `app-1` (replace the IP with yours):
+Connect to `{{ns}}-app-1` (replace the IP with yours):
 
 ```bash
 ssh 10.0.2.37
@@ -163,7 +163,7 @@ curl: (28) Connection timed out after 10001 milliseconds
 <figure class="screenshot">
   <img
     src="/images/labs/05-02/s3-only.png"
-    alt="The terminal on app-1: dnf check-update works, and curl to checkip.amazonaws.com times out."
+    alt="The terminal on {{ns}}-app-1: dnf check-update works, and curl to checkip.amazonaws.com times out."
   />
 </figure>
 
@@ -177,7 +177,7 @@ Your server still needs the internet for things that aren't in S3, including the
 2. **Destination:** `0.0.0.0/0`, **Target:** **NAT Gateway**, `{{ns}}-nat`.
 3. Choose **Save changes**.
 
-`curl https://checkip.amazonaws.com` on `app-1` returns your NAT gateway's IP again.
+`curl https://checkip.amazonaws.com` on `{{ns}}-app-1` returns your NAT gateway's IP again.
 
 <div class="callout why"><b>Do I still need the NAT gateway?</b> For this server, it depends on what else it talks to. If everything it needs is in S3, the endpoint alone is enough, and you've saved yourself a NAT gateway. Most real servers also call other services and websites, so most VPCs have both: the endpoint for S3, and a NAT gateway for the rest. Checking what goes through your NAT gateway, and whether an endpoint could take it, is one of the easiest ways to cut an AWS bill.</div>
 

@@ -27,7 +27,7 @@ questions:
     hint: "What did you delete at the end of Phase 5?"
     explain: "The route still points at the NAT gateway you deleted. Traffic that matches it has nowhere to go, so it's dropped. Removing the route tidies the table and makes it honest about what works."
 
-  - q: "You launched <code>app-2</code> from the plain Amazon Linux image instead of your AMI. It's running, but the website never appears. Why?"
+  - q: "You launched <code>{{ns}}-app-2</code> from the plain Amazon Linux image instead of your AMI. It's running, but the website never appears. Why?"
     options:
       - "Plain Amazon Linux can't run in eu-west-1b"
       - "The app isn't on it, and can't be downloaded"
@@ -58,14 +58,14 @@ If you stopped `{{ns}}-app-1` at the end of Phase 5, start it again: in the EC2 
 
 ## Step 1: Clear out the broken route
 
-At the end of Phase 5 you deleted the NAT gateway but left its route in `private-rt`. Have a look at it.
+At the end of Phase 5 you deleted the NAT gateway but left its route in `{{ns}}-private-rt`. Have a look at it.
 
 1. In the VPC console, choose **Route tables**, select `{{ns}}-private-rt`, and open the **Routes** tab.
 
 <figure class="screenshot">
   <img
     src="/images/labs/06-02/blackhole-route.png"
-    alt="private-rt's routes: the S3 prefix list to the endpoint (Active), 0.0.0.0/0 to the deleted NAT gateway (Blackhole), and the local route (Active)."
+    alt="{{ns}}-private-rt's routes: the S3 prefix list to the endpoint (Active), 0.0.0.0/0 to the deleted NAT gateway (Blackhole), and the local route (Active)."
   />
 </figure>
 
@@ -76,13 +76,13 @@ It isn't doing any harm, but a route that looks like it works and doesn't is the
 2. Choose **Edit routes**.
 3. Next to `0.0.0.0/0`, choose **Remove**, then **Save changes**.
 
-`private-rt` is back to two routes: `local`, and the S3 endpoint.
+`{{ns}}-private-rt` is back to two routes: `local`, and the S3 endpoint.
 
-<div class="callout why"><b>What about a NAT gateway in each zone?</b> In Lab 5.1 you put one NAT gateway in <code>public-a</code>. With servers in both zones, that NAT gateway would be a single point of failure for zone b too: if zone a went down, servers in zone b would lose their way out. The fix is a NAT gateway in each zone, with a route table per private subnet, or the <b>Regional</b> mode you saw in Lab 5.1, which spreads one NAT gateway across zones for you. Your app doesn't need the internet (its updates come through the S3 endpoint), so you won't add one now.</div>
+<div class="callout why"><b>What about a NAT gateway in each zone?</b> In Lab 5.1 you put one NAT gateway in <code>{{ns}}-public-a</code>. With servers in both zones, that NAT gateway would be a single point of failure for zone b too: if zone a went down, servers in zone b would lose their way out. The fix is a NAT gateway in each zone, with a route table per private subnet, or the <b>Regional</b> mode you saw in Lab 5.1, which spreads one NAT gateway across zones for you. Your app doesn't need the internet (its updates come through the S3 endpoint), so you won't add one now.</div>
 
 ## Step 2: Launch app-2 from your AMI
 
-This is the same AMI you used for `app-1` in Lab 4.3. It already has the app installed and set to start on boot, so the new server doesn't need to download anything.
+This is the same AMI you used for `{{ns}}-app-1` in Lab 4.3. It already has the app installed and set to start on boot, so the new server doesn't need to download anything.
 
 1. In the EC2 console, choose **AMIs**.
 2. Select `{{ns}}-web-ami`, then choose **Launch instance from AMI**.
@@ -100,13 +100,13 @@ Under **Network settings**, choose **Edit**:
 <figure class="screenshot">
   <img
     src="/images/labs/06-02/app-2-network.png"
-    alt="Network settings for app-2: subnet private-b in eu-west-1b, public IP disabled, and app-sg selected."
+    alt="Network settings for {{ns}}-app-2: subnet {{ns}}-private-b in eu-west-1b, public IP disabled, and {{ns}}-app-sg selected."
   />
 </figure>
 
 Both servers share one security group. They do the same job, so they need the same rules, and when you change the rules in the next lab, both get the change.
 
-10. Open **Advanced details**. **IAM instance profile:** `{{ns}}-ssm-role`. This lets you use Session Manager on `app-2` whenever it has a way out, the same as `app-1`.
+10. Open **Advanced details**. **IAM instance profile:** `{{ns}}-ssm-role`. This lets you use Session Manager on `{{ns}}-app-2` whenever it has a way out, the same as `{{ns}}-app-1`.
 11. Choose **Launch instance**.
 
 ## Step 3: Check your work
@@ -116,7 +116,7 @@ Choose **Instances**. You have two app servers, in different zones:
 <figure class="screenshot">
   <img
     src="/images/labs/06-02/two-servers.png"
-    alt="The instances list: app-1 in eu-west-1a and app-2 in eu-west-1b, both running, neither with a public IP."
+    alt="The instances list: {{ns}}-app-1 in eu-west-1a and {{ns}}-app-2 in eu-west-1b, both running."
   />
 </figure>
 
@@ -125,14 +125,14 @@ Choose **Instances**. You have two app servers, in different zones:
 | `{{ns}}-app-1` | eu-west-1a | `10.0.2.x` |
 | `{{ns}}-app-2` | eu-west-1b | `10.0.4.x` |
 
-Each private IP comes from its own subnet's range: `10.0.2.x` from `private-a`, `10.0.4.x` from `private-b`.
+Each private IP comes from its own subnet's range: `10.0.2.x` from `{{ns}}-private-a`, `10.0.4.x` from `{{ns}}-private-b`.
 
 ## Two servers, no way in
 
 You have two copies of your app now, in two zones. But nobody can use either of them:
 
 - They have no public IPs, so nobody on the internet can reach them.
-- `app-sg` has no inbound rules (Lab 5.3), so nothing inside the VPC can reach them either.
+- `{{ns}}-app-sg` has no inbound rules (Lab 5.3), so nothing inside the VPC can reach them either.
 - Even if people could reach them, you'd be handing out two addresses, and you'd need to tell everyone which to use when one is down.
 
 What you need is a single public address that sits in front of both servers, sends each visitor to one that's working, and stops sending them to one that isn't. That's a **load balancer**, and it's the next lab.

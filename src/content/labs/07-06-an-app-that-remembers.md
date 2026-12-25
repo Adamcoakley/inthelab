@@ -137,7 +137,7 @@ Launch a server the same way as before, with these settings:
 <figure class="screenshot">
   <img
     src="/images/labs/07-06/two-groups.png"
-    alt="Network settings: your VPC, public-a, Auto-assign public IP enabled, and both web-sg and app-sg selected."
+    alt="Network settings: your VPC, {{ns}}-public-a, Auto-assign public IP enabled, and both {{ns}}-web-sg and {{ns}}-app-sg selected."
   />
 </figure>
 
@@ -167,7 +167,7 @@ You know most of it from Lab 3.8. These lines are new:
 - `pip install pymysql` adds what Python needs to talk to MySQL.
 - `SECRET_ID` is the app's only setting. It's the name of a secret, not the secret.
 
-<div class="callout why"><b>Why two security groups?</b> A server can have more than one, and their rules add up. <code>web-sg</code> lets visitors in on port 80. <code>app-sg</code> is the one the database's rule looks for.</div>
+<div class="callout why"><b>Why two security groups?</b> A server can have more than one, and their rules add up. <code>{{ns}}-web-sg</code> lets visitors in on port 80. <code>{{ns}}-app-sg</code> is the one the database's rule looks for.</div>
 
 <div class="callout why"><b>Why a public subnet this time?</b> To keep this lab cheap. The app has to reach Secrets Manager, and from a private subnet that takes a NAT gateway or a VPC endpoint, which you'd pay for by the hour as well. For a real shop, it's worth it: the servers would be in private subnets, behind your load balancer.</div>
 
@@ -182,7 +182,7 @@ Give it a minute after it says **Running**. Then open `http://YOUR_PUBLIC_IP`, w
   />
 </figure>
 
-<div class="callout break"><b>Think about it first.</b> The server has a role, <code>ssm-role</code>. What does that role allow? What would you have to add?</div>
+<div class="callout break"><b>Think about it first.</b> The server has a role, <code>{{ns}}-ssm-role</code>. What does that role allow? What would you have to add?</div>
 
 The role was made for Session Manager, and that's all it can do. Nothing in it mentions secrets, so the answer is no. You've had this before, with S3.
 

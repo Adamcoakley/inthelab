@@ -37,7 +37,7 @@ questions:
     hint: "What does the group listen to, once ELB health checks are on?"
     explain: "With ELB health checks on, a server the load balancer can't check is replaced after the grace period, and so is its replacement. When servers keep being replaced, check the target group's health status details first."
 
-  - q: "In Lab 6.4, stopping <code>app-1</code> left you with one server until you started it again. What's different now?"
+  - q: "In Lab 6.4, stopping <code>{{ns}}-app-1</code> left you with one server until you started it again. What's different now?"
     options:
       - "Nothing"
       - "The group launches a replacement for you"
@@ -48,13 +48,13 @@ questions:
     explain: "The load balancer still routes around the broken server, as in Lab 6.4. The difference is the group: it sees it has one server instead of two, and builds another."
 ---
 
-**What you'll do:** Do to one of the group's servers what you did to `app-1` in Lab 6.4, and see what's different.
+**What you'll do:** Do to one of the group's servers what you did to `{{ns}}-app-1` in Lab 6.4, and see what's different.
 
 ---
 
 ## Same test, different result
 
-In Lab 6.4, you stopped `app-1`. The load balancer routed around it, but nothing replaced it: your site ran on one server until you started it again.
+In Lab 6.4, you stopped `{{ns}}-app-1`. The load balancer routed around it, but nothing replaced it: your site ran on one server until you started it again.
 
 Now your servers belong to an Auto Scaling group. To the group, any server that isn't **running** is **unhealthy**, and an unhealthy server gets replaced. Not restarted: replaced with a fresh one from the launch template.
 
@@ -70,7 +70,7 @@ You see both zones. Note the two private IPs: you'll see a new one soon.
 
 ## Step 2: Stop a server
 
-1. In the EC2 console, choose **Instances**. Find the group's server in `eu-west-1a` (no name, `t3.micro`, in `private-a`).
+1. In the EC2 console, choose **Instances**. Find the group's server in `eu-west-1a` (no name, `t3.micro`, in `{{ns}}-private-a`).
 2. Choose **Instance state**, **Stop instance**, and confirm.
 
 <div class="callout break"><b>Think about it first.</b> The group wants 2 servers. It has 2, but one is stopping. What will it do?</div>
@@ -129,7 +129,7 @@ The group decides a server is broken in two ways:
 - **EC2 health checks** (always on): the server isn't running, or AWS has found a problem with the hardware underneath it. These are replaced straight away.
 - **ELB health checks** (you turned these on in Lab 7.2): the load balancer says the server is unhealthy, such as when the app has crashed but the server is still running. These are replaced once the server is past its grace period.
 
-<div class="callout break"><b>When health checks are wrong.</b> If the load balancer's check is broken, not the app, the group still believes it. For example, if you removed the <code>alb-sg</code> rule from <code>app-sg</code>, every check would time out (Lab 6.3), and the group would replace every server, then every replacement, five minutes at a time. If a group keeps replacing servers that look fine, check the target group's <b>Health status details</b> before anything else.</div>
+<div class="callout break"><b>When health checks are wrong.</b> If the load balancer's check is broken, not the app, the group still believes it. For example, if you removed the <code>{{ns}}-alb-sg</code> rule from <code>{{ns}}-app-sg</code>, every check would time out (Lab 6.3), and the group would replace every server, then every replacement, five minutes at a time. If a group keeps replacing servers that look fine, check the target group's <b>Health status details</b> before anything else.</div>
 
 ## Keep or delete
 

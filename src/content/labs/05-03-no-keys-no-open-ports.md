@@ -37,7 +37,7 @@ questions:
     hint: "The agent was already running before it had a role."
     explain: "The agent checks for credentials on a timer, and after failing it can wait a while before checking again. Rebooting restarts it, so it finds the role straight away. Inbound rules have nothing to do with it: the agent only connects out."
 
-  - q: "You delete the NAT gateway and keep everything else. Will Session Manager still connect to <code>app-1</code>?"
+  - q: "You delete the NAT gateway and keep everything else. Will Session Manager still connect to <code>{{ns}}-app-1</code>?"
     options:
       - "Yes, Session Manager doesn't need the network"
       - "Yes, it goes through the S3 endpoint"
@@ -137,7 +137,7 @@ This AWS managed policy holds what the agent needs to register with Systems Mana
 <figure class="screenshot">
   <img
     src="/images/labs/05-03/attach-role.png"
-    alt="The Modify IAM role page for app-1, with ssm-role chosen."
+    alt="The Modify IAM role page for {{ns}}-app-1, with {{ns}}-ssm-role chosen."
   />
 </figure>
 
@@ -195,7 +195,7 @@ Session Manager doesn't need any inbound rules, so remove the one you added for 
 <figure class="screenshot">
   <img
     src="/images/labs/05-03/no-inbound.png"
-    alt="Editing app-sg's inbound rules: This security group has no inbound rules."
+    alt="Editing {{ns}}-app-sg's inbound rules: This security group has no inbound rules."
   />
 </figure>
 
@@ -243,7 +243,7 @@ The NAT gateway is the expensive part, so delete it now:
 1. In the VPC console, choose **NAT gateways**, select `{{ns}}-nat`, then **Actions**, **Delete NAT gateway**, type `delete` and confirm.
 2. When its state is **Deleted**, choose **Elastic IPs**, select its address, then **Actions**, **Release Elastic IP addresses**.
 
-Keep everything else for Phase 6: your VPC, subnets, route tables, the S3 endpoint, `{{ns}}-ssm-role`, and your AMI. Stop `{{ns}}-app-1` to save money: **Instance state**, **Stop instance**. The broken `0.0.0.0/0` route in `private-rt` is fine to leave; you'll deal with it in Phase 6.
+Keep everything else for Phase 6: your VPC, subnets, route tables, the S3 endpoint, `{{ns}}-ssm-role`, and your AMI. Stop `{{ns}}-app-1` to save money: **Instance state**, **Stop instance**. The broken `0.0.0.0/0` route in `{{ns}}-private-rt` is fine to leave; you'll deal with it in Phase 6.
 
 ## Summary
 

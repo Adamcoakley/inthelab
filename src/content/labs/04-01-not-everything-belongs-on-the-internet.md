@@ -95,7 +95,7 @@ There's no setting called "private". Like a public subnet, it's defined by its r
 
 ## What you'll do in this phase
 
-1. Build a private subnet next to `public-a`.
+1. Build a private subnet next to `{{ns}}-public-a`.
 2. Launch a server in it, and find that nobody can reach it, including you.
 3. Get in safely, through a server built for exactly that.
 4. Find out what being private costs you.

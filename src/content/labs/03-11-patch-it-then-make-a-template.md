@@ -20,28 +20,28 @@ questions:
       - "You launch an instance from an AMI"
       - "An AMI is an instance that's been stopped"
     correct: 2
-    hint: "You launched web-3 from one, without setting anything up."
+    hint: "You launched {{ns}}-web-3 from one, without setting anything up."
     explain: "An instance is a running server. An AMI is a saved disk image you start new instances from. One AMI can launch as many identical instances as you want."
 
-  - q: "You launched <code>web-3</code> from your AMI with no user data, and the website worked straight away. Why?"
+  - q: "You launched <code>{{ns}}-web-3</code> from your AMI with no user data, and the website worked straight away. Why?"
     options:
       - "The app was already on the image"
-      - "AWS copied web-2's user data"
+      - "AWS copied {{ns}}-web-2's user data"
       - "The AMI downloads the app on boot"
-      - "web-3 is sharing web-2's disk"
+      - "{{ns}}-web-3 is sharing {{ns}}-web-2's disk"
     correct: 0
     hint: "What did the AMI copy?"
-    explain: "The AMI is a copy of web-2's disk, with the app installed and the service enabled. web-3 started with an exact copy, so systemd started the app on its first boot."
+    explain: "The AMI is a copy of {{ns}}-web-2's disk, with the app installed and the service enabled. {{ns}}-web-3 started with an exact copy, so systemd started the app on its first boot."
 
-  - q: "On <code>web-3</code>, you run <code>aws sts get-caller-identity</code>. What happens?"
+  - q: "On <code>{{ns}}-web-3</code>, you run <code>aws sts get-caller-identity</code>. What happens?"
     options:
-      - "It shows web-role, copied from web-2"
+      - "It shows {{ns}}-web-role, copied from {{ns}}-web-2"
       - "It shows your admin user"
-      - "It shows web-2's instance ID"
+      - "It shows {{ns}}-web-2's instance ID"
       - "It can't find any credentials"
     correct: 3
     hint: "Where does the role live: on the disk, or on the instance?"
-    explain: "A role is attached to an instance in AWS, not stored on its disk, so the AMI didn't copy it. web-3 has no role until you attach one. That's a good thing: copying a disk never copies permissions."
+    explain: "A role is attached to an instance in AWS, not stored on its disk, so the AMI didn't copy it. {{ns}}-web-3 has no role until you attach one. That's a good thing: copying a disk never copies permissions."
 ---
 
 **What you'll do:** Install the latest updates on your server, save it as an AMI, and launch an identical server from it. Then clean up Phase 3.
@@ -66,7 +66,7 @@ Then install them:
 sudo dnf update -y
 ```
 
-`dnf` is Amazon Linux's package manager. It downloads updates from the internet, which works because `public-a` has a route out.
+`dnf` is Amazon Linux's package manager. It downloads updates from the internet, which works because `{{ns}}-public-a` has a route out.
 
 If nothing needs updating, that's fine: your AMI was recent. On a real server, you'd do this regularly.
 
@@ -108,7 +108,7 @@ The Amazon Linux 2023 image you've been launching is an AMI too. Now you're maki
 1. In the left menu, choose **AMIs**, under **Images**.
 2. Wait for your AMI's **Status** to go from **Pending** to **Available**. This takes a few minutes.
 
-Then choose **Snapshots**, under **Elastic Block Store**. There's a new snapshot: the copy of `web-2`'s disk that your AMI is built from.
+Then choose **Snapshots**, under **Elastic Block Store**. There's a new snapshot: the copy of `{{ns}}-web-2`'s disk that your AMI is built from.
 
 ## Step 4: Launch from your AMI
 
@@ -126,7 +126,7 @@ Once it's running, open `http://WEB_3_PUBLIC_IP`.
 
 The page loads straight away, with a new server name. There was no script and nothing to download: the app and its service were already on the disk.
 
-<div class="callout break"><b>An AMI copies everything on the disk.</b> If you'd saved access keys or passwords on <code>web-2</code>, every server launched from this AMI would have them too. That's one more reason to give servers permissions with a role, not saved keys.</div>
+<div class="callout break"><b>An AMI copies everything on the disk.</b> If you'd saved access keys or passwords on <code>{{ns}}-web-2</code>, every server launched from this AMI would have them too. That's one more reason to give servers permissions with a role, not saved keys.</div>
 
 ## User data or AMI?
 

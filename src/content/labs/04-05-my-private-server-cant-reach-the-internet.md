@@ -24,25 +24,25 @@ questions:
     hint: "To try an address, curl must already know it."
     explain: "curl only tries an IP address once DNS has turned the name into one. So DNS worked, and the connection failed after that."
 
-  - q: "<code>app-sg</code> allows all outbound traffic. Why can't <code>dnf</code> reach the internet?"
+  - q: "<code>{{ns}}-app-sg</code> allows all outbound traffic. Why can't <code>dnf</code> reach the internet?"
     options:
       - "dnf is blocked on Amazon Linux"
       - "The security group's outbound rules are ignored"
       - "DNS is broken"
-      - "private-rt has no route out of the VPC"
+      - "{{ns}}-private-rt has no route out of the VPC"
     correct: 3
     hint: "The firewall allowed it. Which stop comes after the firewall on the way out?"
     explain: "The security group let the traffic leave the server, but the subnet's route table only has the local route. Nothing tells the traffic how to get beyond the VPC, so it goes nowhere."
 
-  - q: "You add <code>0.0.0.0/0 → igw</code> to <code>private-rt</code>. Can <code>app-1</code> download updates now?"
+  - q: "You add <code>0.0.0.0/0 → igw</code> to <code>{{ns}}-private-rt</code>. Can <code>{{ns}}-app-1</code> download updates now?"
     options:
       - "Yes, it now has a route out"
       - "Yes, but only from the bastion"
-      - "No, app-1 has no public IP"
+      - "No, {{ns}}-app-1 has no public IP"
       - "No, because of DNS"
     correct: 2
     hint: "What does the internet gateway swap for the private IP on the way out?"
-    explain: "The internet gateway swaps a server's private IP for its public IP. app-1 has no public IP, so the gateway can't do that and its traffic still doesn't get out. And giving it a public IP would make it public, the thing you're trying to avoid."
+    explain: "The internet gateway swaps a server's private IP for its public IP. {{ns}}-app-1 has no public IP, so the gateway can't do that and its traffic still doesn't get out. And giving it a public IP would make it public, the thing you're trying to avoid."
 ---
 
 **What you'll do:** Try to install updates on your private server, see it fail, and find out exactly which stop is broken.
@@ -129,7 +129,7 @@ The traffic left the server, but the route table has nowhere to send anything ou
 <figure class="screenshot">
   <img
     src="/images/labs/04-05/app-sg-outbound.png"
-    alt="The outbound rules of app-sg allowing all traffic."
+    alt="The outbound rules of {{ns}}-app-sg allowing all traffic."
   />
 </figure>
 
@@ -186,6 +186,6 @@ In **nano**, use the arrow keys to move to the line, change the IP, then press <
 ## Summary
 
 - DNS works in a private subnet, because AWS runs DNS inside your VPC.
-- Your security group lets traffic out, but `private-rt` has no route to anywhere outside the VPC.
+- Your security group lets traffic out, but `{{ns}}-private-rt` has no route to anywhere outside the VPC.
 - A private subnet blocks connections in both directions.
 - You need a way out that isn't a way in.

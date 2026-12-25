@@ -89,7 +89,7 @@ What those two commands do:
 - `mkdir -p /opt/hello` makes a folder (`mkdir` is short for "make directory"). `-p` means it's fine if the folder already exists.
 - `curl` downloads whatever is at a web address. `-fsSL` makes it stop with a clear error if something goes wrong, stay quiet otherwise, and follow redirects. `-o` says where to save the file.
 
-That download worked because `public-a` has a route to the internet, and the security group allows all outbound traffic. Remember that in Phase 4.
+That download worked because `{{ns}}-public-a` has a route to the internet, and the security group allows all outbound traffic. Remember that in Phase 4.
 
 You're about to run this file as root, so check it's the right one first:
 

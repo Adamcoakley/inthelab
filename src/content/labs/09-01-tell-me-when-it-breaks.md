@@ -116,12 +116,12 @@ You could stare at the graphs. Instead, tell CloudWatch what "broken" looks like
 1. Open **CloudWatch**, choose **Alarms**, then **Create alarm**.
 2. Leave **Metrics** and **Classic**, and choose **Select metric**.
 3. Choose **ApplicationELB**, then **Per AppELB, per TG Metrics**. (TG is target group.)
-4. Search for `UnHealthyHostCount` and tick the one for your load balancer.
+4. Search for `UnHealthyHostCount` and press <kbd>Enter</kbd>, then do the same with `{{ns}}-alb`. Tick the one for your load balancer.
 
 <figure class="screenshot">
   <img
     src="/images/labs/09-01/metric.png"
-    alt="Searching for UnHealthyHostCount: two load balancers named adam-alb are listed, and the current one is ticked."
+    alt="The metrics filtered by UnHealthyHostCount and {{ns}}-alb: two load balancers with that name are listed, and the current one is ticked."
   />
 </figure>
 
@@ -155,7 +155,7 @@ An alarm doesn't send email itself. It sends a message to an **SNS topic**. **Am
 <figure class="screenshot">
   <img
     src="/images/labs/09-01/topic.png"
-    alt="Creating a new SNS topic called adam-alarms, with an email address to notify."
+    alt="Creating a new SNS topic called {{ns}}-alarms, with an email address to notify."
   />
 </figure>
 

@@ -102,10 +102,8 @@ import boldFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-no
     @media (max-width:430px){.foot-inner{grid-template-columns:1fr;row-gap:8px}.foot-tag{grid-row:auto}.foot-links{margin-left:0;flex-wrap:wrap}}
   </style>
 
-  <!-- Shared client behaviour: the theme button, and names saved by earlier visitors -->
+  <!-- Shared client behaviour: the theme button -->
   <script>
-    import { keepOldName } from '../lib/names.js';
-
     // --- theme toggle ---
     const themeBtn = document.getElementById('themeBtn');
     const iconTheme = document.getElementById('iconTheme');
@@ -124,8 +122,6 @@ import boldFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-no
       try { localStorage.setItem('bp_theme', next); } catch {}
       syncThemeIcon();
     });
-
-    keepOldName();
   </script>
 </body>
 </html>

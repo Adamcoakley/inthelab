@@ -47,7 +47,7 @@ questions:
       - "Security groups let everything in by default"
     correct: 1
     hint: "What did you choose as the source of the rule on port 3306?"
-    explain: "The rule on <code>db-sg</code> doesn't name an address. It names <code>app-sg</code>, so anything wearing that group gets in on port 3306, and nothing else does. That's why it keeps working when servers are replaced and their addresses change."
+    explain: "The rule on <code>{{ns}}-db-sg</code> doesn't name an address. It names <code>{{ns}}-app-sg</code>, so anything wearing that group gets in on port 3306, and nothing else does. That's why it keeps working when servers are replaced and their addresses change."
 ---
 
 **What you'll do:** Build the last tier from Lab 4.1, a private database, and store something in it that no server failure can take away.
@@ -95,13 +95,13 @@ Only your app servers should be able to reach the database. MySQL listens on por
 <figure class="screenshot">
   <img
     src="/images/labs/07-05/db-sg.png"
-    alt="Creating db-sg in your VPC, with one inbound rule: MYSQL/Aurora on port 3306 from the app-sg security group."
+    alt="Creating {{ns}}-db-sg in your VPC, with one inbound rule: MYSQL/Aurora on port 3306 from the {{ns}}-app-sg security group."
   />
 </figure>
 
 6. Choose **Create security group**.
 
-It's the same trick as the load balancer and the app servers in Lab 6.3. You now have a chain: the internet reaches `alb-sg`, only `alb-sg` reaches `app-sg`, and only `app-sg` reaches `db-sg`.
+It's the same trick as the load balancer and the app servers in Lab 6.3. You now have a chain: the internet reaches `{{ns}}-alb-sg`, only `{{ns}}-alb-sg` reaches `{{ns}}-app-sg`, and only `{{ns}}-app-sg` reaches `{{ns}}-db-sg`.
 
 ## Step 2: Tell RDS which subnets to use
 
@@ -117,7 +117,7 @@ RDS picks the subnet itself, from a list you give it called a **DB subnet group*
 <figure class="screenshot">
   <img
     src="/images/labs/07-05/subnet-group.png"
-    alt="Creating a DB subnet group with your VPC, two Availability Zones, and private-a and private-b selected."
+    alt="Creating a DB subnet group with your VPC, two Availability Zones, and {{ns}}-private-a and {{ns}}-private-b selected."
   />
 </figure>
 
@@ -156,7 +156,7 @@ Under **Connectivity**:
 <figure class="screenshot">
   <img
     src="/images/labs/07-05/connectivity.png"
-    alt="Connectivity: your VPC, the db-subnets group, Public access set to No, and db-sg as the only security group."
+    alt="Connectivity: your VPC, the {{ns}}-db-subnets group, Public access set to No, and {{ns}}-db-sg as the only security group."
   />
 </figure>
 
@@ -200,7 +200,7 @@ CloudShell can also run **inside** one of your subnets, with one of your securit
 <figure class="screenshot">
   <img
     src="/images/labs/07-05/vpc-shell.png"
-    alt="Creating a CloudShell VPC environment in your VPC, in private-a, with the app-sg security group."
+    alt="Creating a CloudShell VPC environment in your VPC, in {{ns}}-private-a, with the {{ns}}-app-sg security group."
   />
 </figure>
 

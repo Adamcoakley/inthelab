@@ -31,7 +31,7 @@ questions:
 
   - q: "The agent is installed and running, but no log group appears. Its own log says <b>AccessDeniedException</b>. What's missing?"
     options:
-      - "An inbound rule in app-sg"
+      - "An inbound rule in {{ns}}-app-sg"
       - "A policy on the server's role"
       - "A public IP on the server"
       - "A bigger instance type"
@@ -118,7 +118,7 @@ Sending logs is a request to AWS, so the server's role has to allow it.
 <figure class="screenshot">
   <img
     src="/images/labs/09-02/agent-policy.png"
-    alt="Attaching CloudWatchAgentServerPolicy to adam-ssm-role."
+    alt="Attaching CloudWatchAgentServerPolicy to {{ns}}-ssm-role."
   />
 </figure>
 
@@ -217,7 +217,7 @@ There's one stream for each server. This picture has three, because one of them 
 <figure class="screenshot">
   <img
     src="/images/labs/09-02/streams.png"
-    alt="The log group /adam/hello with a log stream for each server, named after its instance ID."
+    alt="The log group /{{ns}}/hello with a log stream for each server, named after its instance ID."
   />
 </figure>
 

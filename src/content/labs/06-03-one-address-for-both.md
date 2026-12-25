@@ -32,14 +32,14 @@ questions:
   - q: "Both targets show <b>Unhealthy</b> with <b>Request timed out</b>. The app is running on both. What's wrong?"
     options:
       - "The health check path should be /health"
-      - "app-sg doesn't allow the load balancer in"
+      - "{{ns}}-app-sg doesn't allow the load balancer in"
       - "The servers need public IPs"
       - "The load balancer is in the wrong Region"
     correct: 1
-    hint: "What did you do to app-sg at the end of Lab 5.3?"
-    explain: "You removed every inbound rule from app-sg. The health checks are new connections to port 80, so the security group drops them and they time out. Allowing port 80 from alb-sg fixes it."
+    hint: "What did you do to {{ns}}-app-sg at the end of Lab 5.3?"
+    explain: "You removed every inbound rule from {{ns}}-app-sg. The health checks are new connections to port 80, so the security group drops them and they time out. Allowing port 80 from {{ns}}-alb-sg fixes it."
 
-  - q: "Why allow port 80 from <code>alb-sg</code> instead of from <code>0.0.0.0/0</code>?"
+  - q: "Why allow port 80 from <code>{{ns}}-alb-sg</code> instead of from <code>0.0.0.0/0</code>?"
     options:
       - "It's the same thing"
       - "Nobody can go around the load balancer"
@@ -47,7 +47,7 @@ questions:
       - "It's required for health checks to pass"
     correct: 1
     hint: "Lab 4.4 did the same with the bastion."
-    explain: "Referencing alb-sg means only things in that security group (the load balancer) can connect. Everything has to come through the front door, where you can add HTTPS and a firewall in Phase 8."
+    explain: "Referencing {{ns}}-alb-sg means only things in that security group (the load balancer) can connect. Everything has to come through the front door, where you can add HTTPS and a firewall in Phase 8."
 ---
 
 **What you'll do:** Create an **Application Load Balancer**, give it both servers, find out why it says they're broken, and fix it.
@@ -94,7 +94,7 @@ The load balancer needs its own security group: anyone may connect on port 80.
 <figure class="screenshot">
   <img
     src="/images/labs/06-03/alb-sg.png"
-    alt="Creating alb-sg in your VPC with an inbound rule allowing HTTP on port 80 from 0.0.0.0/0."
+    alt="Creating {{ns}}-alb-sg in your VPC with an inbound rule allowing HTTP on port 80 from 0.0.0.0/0."
   />
 </figure>
 
@@ -113,7 +113,7 @@ AWS shows a yellow warning about `0.0.0.0/0`. For a public website that's what y
 <figure class="screenshot">
   <img
     src="/images/labs/06-03/target-group.png"
-    alt="The target group settings: Instances, the name app-tg, HTTP on port 80, and your VPC."
+    alt="The target group settings: Instances, the name {{ns}}-app-tg, HTTP on port 80, and your VPC."
   />
 </figure>
 
@@ -140,7 +140,7 @@ So it's quick to take a server out (about a minute) and slower to trust it again
 <figure class="screenshot">
   <img
     src="/images/labs/06-03/register-targets.png"
-    alt="Register targets: app-1 and app-2 listed under Review targets, both on port 80."
+    alt="Register targets: {{ns}}-app-1 and {{ns}}-app-2 listed under Review targets, both on port 80."
   />
 </figure>
 
@@ -162,7 +162,7 @@ Under **Network mapping**:
 <figure class="screenshot">
   <img
     src="/images/labs/06-03/alb-mapping.png"
-    alt="Network mapping: eu-west-1a with public-a and eu-west-1b with public-b."
+    alt="Network mapping: eu-west-1a with {{ns}}-public-a and eu-west-1b with {{ns}}-public-b."
   />
 </figure>
 
@@ -174,7 +174,7 @@ An ALB needs at least two zones. That's not a coincidence: it's built to keep wo
 <figure class="screenshot">
   <img
     src="/images/labs/06-03/alb-listener.png"
-    alt="Security group alb-sg, and an HTTP listener on port 80 forwarding to app-tg."
+    alt="Security group {{ns}}-alb-sg, and an HTTP listener on port 80 forwarding to {{ns}}-app-tg."
   />
 </figure>
 
@@ -205,7 +205,7 @@ Choose **Target Groups**, select `{{ns}}-app-tg`, and open the **Targets** tab.
 
 Both are **Unhealthy**, and the reason is **Request timed out**. The health checks aren't getting an answer at all.
 
-You've seen "timed out" before. In Lab 3.3 it was a security group with no rule for SSH. Here it's the same thing: at the end of Lab 5.3 you removed every inbound rule from `app-sg`. The health checks are new connections to port 80, and `app-sg` drops them.
+You've seen "timed out" before. In Lab 3.3 it was a security group with no rule for SSH. Here it's the same thing: at the end of Lab 5.3 you removed every inbound rule from `{{ns}}-app-sg`. The health checks are new connections to port 80, and `{{ns}}-app-sg` drops them.
 
 ## Step 5: Let the load balancer in
 
@@ -220,7 +220,7 @@ You could allow port 80 from anywhere, but then anyone inside your VPC could go 
 <figure class="screenshot">
   <img
     src="/images/labs/06-03/app-sg-from-alb.png"
-    alt="app-sg's inbound rules: HTTP on port 80 from the alb-sg security group."
+    alt="{{ns}}-app-sg's inbound rules: HTTP on port 80 from the {{ns}}-alb-sg security group."
   />
 </figure>
 
@@ -231,7 +231,7 @@ The checks now get through, but remember the healthy threshold: 5 good answers, 
 <figure class="screenshot">
   <img
     src="/images/labs/06-03/targets-healthy.png"
-    alt="Both targets Healthy: app-1 in eu-west-1a and app-2 in eu-west-1b."
+    alt="Both targets Healthy: {{ns}}-app-1 in eu-west-1a and {{ns}}-app-2 in eu-west-1b."
   />
 </figure>
 
@@ -246,7 +246,7 @@ Open the load balancer's DNS name in your browser again. This time you see your 
   />
 </figure>
 
-The page tells you which server answered and which zone it's in. Refresh a few times. Sometimes it's `app-1` in `eu-west-1a`, sometimes `app-2` in `eu-west-1b`. The pattern can look uneven, because your browser also makes requests you don't see, such as one for the little icon in the tab, and each of those goes to the next server too.
+The page tells you which server answered and which zone it's in. Refresh a few times. Sometimes it's `{{ns}}-app-1` in `eu-west-1a`, sometimes `{{ns}}-app-2` in `eu-west-1b`. The pattern can look uneven, because your browser also makes requests you don't see, such as one for the little icon in the tab, and each of those goes to the next server too.
 
 A terminal shows it more clearly. The app replies with one short line when you use `curl`. Open **CloudShell** (the terminal icon at the top of the console, from Lab 1.4), so the command is the same whatever computer you're on, and run this with your DNS name:
 

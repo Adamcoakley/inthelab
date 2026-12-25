@@ -26,25 +26,25 @@ questions:
     hint: "What is an Availability Zone?"
     explain: "Each Availability Zone is a separate location with its own power, cooling and networking. Spreading across two means one zone's problem leaves the other running."
 
-  - q: "You created <code>private-b</code> but forgot to associate it with <code>private-rt</code>. Which route table does it use?"
+  - q: "You created <code>{{ns}}-private-b</code> but forgot to associate it with <code>{{ns}}-private-rt</code>. Which route table does it use?"
     options:
-      - "private-rt, because the name matches"
+      - "{{ns}}-private-rt, because the name matches"
       - "None; it has no routes"
       - "The VPC's main route table"
-      - "public-rt"
+      - "{{ns}}-public-rt"
     correct: 2
     hint: "Lab 2.3."
-    explain: "A subnet you don't associate with a route table uses the main one. Yours only has the local route, so the subnet would be private anyway, but it wouldn't get any route you add to private-rt later, like the S3 endpoint's."
+    explain: "A subnet you don't associate with a route table uses the main one. Yours only has the local route, so the subnet would be private anyway, but it wouldn't get any route you add to {{ns}}-private-rt later, like the S3 endpoint's."
 
-  - q: "Your new subnets use 10.0.3.0/24 and 10.0.4.0/24. What happens if you try 10.0.2.0/24 for <code>private-b</code>?"
+  - q: "Your new subnets use 10.0.3.0/24 and 10.0.4.0/24. What happens if you try 10.0.2.0/24 for <code>{{ns}}-private-b</code>?"
     options:
       - "It works, because it's in a different zone"
-      - "AWS refuses it, because it overlaps private-a"
-      - "AWS moves private-a to eu-west-1b"
+      - "AWS refuses it, because it overlaps {{ns}}-private-a"
+      - "AWS moves {{ns}}-private-a to eu-west-1b"
       - "It works, but only for 128 addresses"
     correct: 1
     hint: "Lab 2.2."
-    explain: "Subnets in a VPC can't overlap, whichever zone they're in. 10.0.2.0/24 is already private-a's, so AWS refuses it."
+    explain: "Subnets in a VPC can't overlap, whichever zone they're in. 10.0.2.0/24 is already {{ns}}-private-a's, so AWS refuses it."
 ---
 
 **What you'll do:** Find the weak point in what you've built, then add a second public and private subnet in another Availability Zone.
@@ -98,7 +98,7 @@ You can create both in one go.
 <figure class="screenshot">
   <img
     src="/images/labs/06-01/create-private-b.png"
-    alt="The second subnet in the Create subnet form: private-b in eu-west-1b with 10.0.4.0/24."
+    alt="The second subnet in the Create subnet form: {{ns}}-private-b in eu-west-1b with 10.0.4.0/24."
   />
 </figure>
 
@@ -106,7 +106,7 @@ The numbering carries on from where you were: `.1` and `.2` are in zone a, `.3` 
 
 ## Step 2: Make public-b public
 
-Both new subnets start on the main route table, which only has the local route. `public-b` needs the route to the internet gateway, so give it the same route table as `public-a`.
+Both new subnets start on the main route table, which only has the local route. `{{ns}}-public-b` needs the route to the internet gateway, so give it the same route table as `{{ns}}-public-a`.
 
 1. Choose **Route tables** and select `{{ns}}-public-rt`.
 2. Open the **Subnet associations** tab, then **Edit subnet associations**.
@@ -116,7 +116,7 @@ Both new subnets start on the main route table, which only has the local route. 
 <figure class="screenshot">
   <img
     src="/images/labs/06-01/public-b-association.png"
-    alt="Editing public-rt's subnet associations with public-a and public-b both ticked. public-b still shows the main route table."
+    alt="Editing {{ns}}-public-rt's subnet associations with {{ns}}-public-a and {{ns}}-public-b both ticked. {{ns}}-public-b still shows the main route table."
   />
 </figure>
 
@@ -130,7 +130,7 @@ Do the same for the private side:
 2. Tick `{{ns}}-private-b` as well as `{{ns}}-private-a`.
 3. Choose **Save associations**.
 
-`private-b` now gets everything `private-rt` has, including the route to your S3 endpoint from Lab 5.2.
+`{{ns}}-private-b` now gets everything `{{ns}}-private-rt` has, including the route to your S3 endpoint from Lab 5.2.
 
 ## Check your work
 
@@ -154,4 +154,4 @@ Keep everything. Subnets and route tables are free.
 - A **single point of failure** is anything that takes everything down when it fails.
 - Running in one Availability Zone makes the zone a single point of failure.
 - A subnet lives in one zone, so each zone needs its own public and private subnets.
-- One route table can serve several subnets: both public subnets use `public-rt`, both private ones use `private-rt`.
+- One route table can serve several subnets: both public subnets use `{{ns}}-public-rt`, both private ones use `{{ns}}-private-rt`.

@@ -39,7 +39,7 @@ questions:
     hint: "Which of the two firewalls remembers connections?"
     explain: "A security group is stateful: if it let the request in, it lets the reply out. A network ACL is stateless and checks each direction on its own. Accepted in and rejected out means the network ACL."
 
-  - q: "In Lab 9.1 you deleted the port 80 rule from app-sg. What would the flow log have shown?"
+  - q: "In Lab 9.1 you deleted the port 80 rule from {{ns}}-app-sg. What would the flow log have shown?"
     options:
       - "The request ACCEPT, the reply REJECT"
       - "The request REJECT, and no reply at all"
@@ -80,7 +80,7 @@ A flow log records each connection to and from the network interfaces in your VP
 <figure class="screenshot">
   <img
     src="/images/labs/09-03/create-flow-log.png"
-    alt="Creating a flow log: filter All, interval 1 minute, log group /adam/flow-logs, and a new service role."
+    alt="Creating a flow log: filter All, interval 1 minute, log group /{{ns}}/flow-logs, and a new service role."
   />
 </figure>
 
