@@ -10,12 +10,13 @@ const links = [
 <nav>
   <div class="nav-inner">
     <a href="/" class="logo" aria-label="inthelab home">
-      <span class="wm"><span class="wm-a">inthe</span><span class="wm-b">lab</span></span>
-      <svg class="logo-mark" viewBox="0 0 28 32" fill="none" aria-hidden="true">
-        <path d="M11 5 L11 14 L4.5 27 A2.5 2.5 0 0 0 6.7 30.5 L21.3 30.5 A2.5 2.5 0 0 0 23.5 27 L17 14 L17 5" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
-        <line x1="8.8" y1="5" x2="19.2" y2="5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-        <path d="M8 22.5 L20 22.5 L23.5 27 A2.5 2.5 0 0 1 21.3 30.5 L6.7 30.5 A2.5 2.5 0 0 1 4.5 27 Z" fill="var(--accent)"/>
+      <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="7.5" fill="var(--accent)"/>
+        <path d="M10.9 19 H21.1 L23.9 23.9 A1.7 1.7 0 0 1 22.4 26.4 H9.6 A1.7 1.7 0 0 1 8.1 23.9 Z" fill="var(--canvas)"/>
+        <path d="M13.3 7 V13.6 L7.6 23.4 A2.2 2.2 0 0 0 9.5 26.7 H22.5 A2.2 2.2 0 0 0 24.4 23.4 L18.7 13.6 V7" stroke="var(--canvas)" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="M11.6 6.6 H20.4" stroke="var(--canvas)" stroke-width="2.5" stroke-linecap="round"/>
       </svg>
+      <span class="wm"><span class="wm-a">inthe</span><span class="wm-b">lab</span></span>
     </a>
     <div class="nav-links">
       {links.map((l) => (
@@ -33,11 +34,11 @@ const links = [
 <style>
 nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--canvas) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav-inner{max-width:var(--page);margin:0 auto;padding:11px 24px;display:flex;align-items:center;gap:22px}
-.logo{display:flex;align-items:center;gap:9px;padding:6px 0}
+.logo{display:flex;align-items:center;gap:7px;padding:6px 0}
 .logo .wm{font-family:var(--f-display);font-weight:800;font-size:20px;font-stretch:112%;font-variation-settings:"wdth" 112;letter-spacing:-.01em;line-height:1}
 .logo .wm-a{color:var(--ink)}
 .logo .wm-b{color:var(--accent)}
-.logo-mark{width:19px;height:22px;flex:none;color:var(--ink)}
+.logo-mark{width:24px;height:24px;flex:none}
 .nav-links{display:flex;gap:2px;margin-left:4px}
 .nav-links a{font-size:14px;font-weight:500;color:var(--ink-dim);padding:8px 12px;border-radius:8px;transition:.14s}
 .nav-links a:hover{color:var(--ink);background:var(--panel)}
@@ -48,8 +49,10 @@ nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--canvas) 
 /* phones: one row. With only two links there's no need for a menu button, so they're never hidden.
    It only wraps for people who have made their text much bigger or wider. */
 @media(max-width:560px){.nav-inner{flex-wrap:wrap;padding-top:8px;padding-bottom:8px;gap:8px}.nav-links{margin-left:auto;gap:0}.nav-links a{padding:9px 11px}.nav-right{margin-left:0}}
-/* small phones: the flask goes first */
-@media(max-width:392px){.logo-mark{display:none}.nav-links a{padding:9px 9px}}
+/* small phones: tighter links, so the whole logo still fits */
+@media(max-width:411px){.nav-links a{padding:9px 6px}}
+/* smaller again: the name stays, the flask goes */
+@media(max-width:374px){.logo-mark{display:none}.nav-links a{padding:9px 9px}}
 /* the smallest phones: a little tighter, so the theme button stays on the screen */
 @media(max-width:359px){.nav-inner{gap:4px}.logo .wm{font-size:18px}.nav-links a{font-size:13.5px;padding:9px 5px}}
 </style>
